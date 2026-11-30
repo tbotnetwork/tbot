@@ -97,33 +97,31 @@
   }
 
   /* ---------- Case zone: rides at the BOTTOM of the screen now,
-     in the info stack underneath the tool buttons — the case bar +
-     treatment progress, then the chair patient's speech + patience,
-     with the HUD pills at the very foot. The top of the screen is
-     all game: the picture of the case is the X-ray lit on the
-     operating-room wall (drawn on the canvas). ---------- */
+     in the info stack underneath the tool buttons — the chair
+     patient's patience first, then the case bar + treatment
+     progress in the freed space at the foot of the strip, with
+     the HUD pills at the very foot. The chair patient's spoken
+     line has no bubble down here any more: the case bar already
+     names the case, so the line is voice only (the waiting-room
+     caption bubbles up in the scene are a different element and
+     stay). The top of the screen is all game: the picture of the
+     case is the X-ray lit on the operating-room wall (drawn on
+     the canvas). ---------- */
   .treat{
     position:fixed; left:50%; transform:translateX(-50%);
     bottom:calc(52px + env(safe-area-inset-bottom));
-    width:min(96vw, 470px); height:148px; z-index:5; overflow:hidden;
+    width:min(96vw, 470px); height:118px; z-index:5; overflow:hidden;
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px;
     pointer-events:none;
   }
 
-  /* ---------- Chair patient strip: speech + patience ---------- */
+  /* ---------- Chair patient strip: patience ---------- */
   .patient-strip{
     width:min(94vw, 460px); display:none; text-align:center;
   }
   .patient-strip.show{ display:block; }
-  .bubble{
-    display:inline-block; background:var(--panel-bg); border:1.5px solid var(--pill-border);
-    border-radius:16px; padding:8px 16px 9px; font-weight:800; font-size:16px; line-height:1.25;
-    box-shadow:0 8px 22px rgba(6,30,36,.22); max-width:100%;
-  }
-  .bubble .prob{ color:#c22e28; }
-  @media (prefers-color-scheme: dark){ .bubble .prob{ color:#ff9a86; } }
   .patience{
-    margin:8px auto 0; height:14px; border-radius:999px; overflow:hidden;
+    margin:2px auto 0; height:14px; border-radius:999px; overflow:hidden;
     background:rgba(10,40,46,.28); border:1.5px solid var(--pill-border);
   }
   .patience .fill{
@@ -198,33 +196,35 @@
     background:#2a9d8f; transition:width .18s ease;
   }
   .tprog-lab{ font-size:10px; font-weight:800; letter-spacing:.14em; opacity:.75; text-align:center; margin:-3px 0 7px; }
-  /* ---------- Tool buttons: six tools, two rows, fixed at the very
-     bottom of the screen — the foot of the waiting room ---------- */
+  /* ---------- Tool buttons: six tools, one row of six, fixed at
+     the very bottom of the screen — the foot of the waiting
+     room. The row runs BIG now: a tall 88px button per tool, the
+     tool photograph large on top, labels grown with it — still
+     bold, still high-legibility, still one row of six. ---------- */
   .tools{
     position:fixed; left:50%; transform:translateX(-50%);
-    bottom:calc(208px + env(safe-area-inset-bottom));
+    bottom:calc(178px + env(safe-area-inset-bottom));
     width:min(98vw, 560px); z-index:5;
     display:none; pointer-events:auto;
     grid-template-columns:repeat(6, 1fr); gap:6px;
   }
   .tools.show{ display:grid; }
   .tool{
-    background:var(--tool-bg); border:2.5px solid var(--tool-border); border-radius:12px;
-    padding:3px 1px 2px; display:flex; flex-direction:column; align-items:center; gap:0;
-    color:var(--ink); box-shadow:0 6px 14px rgba(6,30,36,.30); min-height:62px;
+    background:var(--tool-bg); border:2.5px solid var(--tool-border); border-radius:14px;
+    padding:6px 1px 5px; display:flex; flex-direction:column; align-items:center; gap:0;
+    color:var(--ink); box-shadow:0 6px 14px rgba(6,30,36,.30); min-height:88px;
   }
   .tool svg{ width:20px; height:20px; display:block; }
   /* the tools are REAL tools now: a real photograph of each tool
      fills the top of its button */
   .tool img.timg{
-    width:100%; height:27px; object-fit:contain; display:block;
+    width:100%; height:42px; object-fit:contain; display:block;
     background:#ffffff; border-radius:6px; pointer-events:none;
   }
-  /* bolder, not taller: heavier border and shadow, larger and
-     stronger labels — the photo gives up a few pixels so the
-     row keeps its slim 62px height */
-  .tool .tl{ font-weight:900; font-size:13.5px; line-height:1.1; }
-  .tool .ts{ font-weight:800; font-size:9.5px; color:var(--ink); line-height:1.1; opacity:.78; }
+  /* bigger all through: heavier border and shadow, a larger tool
+     photograph and larger, stronger labels in the taller row */
+  .tool .tl{ font-weight:900; font-size:16px; line-height:1.1; }
+  .tool .ts{ font-weight:800; font-size:11px; color:var(--ink); line-height:1.1; opacity:.78; }
   .tool:active{ transform:scale(.95); }
   .tool.right{ border-color:#39b54a; background:#e4f7e6; animation:toolpop .3s ease; }
   .tool.wrong{ border-color:var(--red); background:#fdeceb; }
@@ -240,16 +240,17 @@
   /* short screens: the bottom stack compacts a little more so the
      room above it always keeps its room */
   @media (max-height: 760px){
-    .tool{ min-height:56px; }
-    .treat{ height:136px; }
-    .tools{ bottom:calc(196px + env(safe-area-inset-bottom)); }
-    .popup{ bottom:calc(264px + env(safe-area-inset-bottom)); }
+    .tool{ min-height:76px; }
+    .tool img.timg{ height:34px; }
+    .treat{ height:108px; }
+    .tools{ bottom:calc(168px + env(safe-area-inset-bottom)); }
+    .popup{ bottom:calc(256px + env(safe-area-inset-bottom)); }
   }
 
   /* ---------- Fix popup: floats just above the bottom stack, at
      the foot of the room ---------- */
   .popup{
-    position:fixed; left:50%; bottom:calc(282px + env(safe-area-inset-bottom));
+    position:fixed; left:50%; bottom:calc(280px + env(safe-area-inset-bottom));
     transform:translate(-50%, 10px); opacity:0; z-index:6; pointer-events:none;
     transition:opacity .16s ease, transform .16s ease;
     background:#0b1026; color:#fff; border-radius:999px; padding:9px 18px 10px;
@@ -380,23 +381,25 @@
 <div class="wbubble s2" id="wb2"></div>
 
 <!-- Case zone in the bottom info stack, underneath the tool buttons:
-     case + treatment progress + the chair patient's speech and
-     patience, with the HUD at the very foot. The game scene fills
-     the screen from the top; the picture of the case is the X-ray
-     on the operating-room wall in the canvas scene above. -->
+     the chair patient's patience, then the case + treatment
+     progress moved down into the foot of the strip, with the HUD
+     at the very foot. The chair patient's spoken line has no
+     bubble down here — the case bar already names the case, so
+     the line is voice only. The game scene fills the screen from
+     the top; the picture of the case is the X-ray on the
+     operating-room wall in the canvas scene above. -->
 <div class="treat">
-  <!-- Case + treatment progress -->
+  <!-- Chair patient patience -->
+  <div class="patient-strip" id="patientStrip">
+    <div class="patience"><div class="fill" id="patienceFill"></div></div>
+    <div class="patience-lab">IN THE CHAIR — PATIENCE</div>
+  </div>
+
+  <!-- Case + treatment progress, down at the foot of the strip -->
   <div class="case-wrap" id="caseWrap">
     <div class="casebar" id="caseBar">CASE · <b id="caseName">—</b></div>
     <div class="tprog"><div class="tfill" id="treatFill"></div></div>
     <div class="tprog-lab" id="treatLab">TREATMENT</div>
-  </div>
-
-  <!-- Chair patient speech + patience -->
-  <div class="patient-strip" id="patientStrip">
-    <div class="bubble" id="bubble">…</div>
-    <div class="patience"><div class="fill" id="patienceFill"></div></div>
-    <div class="patience-lab">IN THE CHAIR — PATIENCE</div>
   </div>
 
   <!-- Fix popup -->
@@ -404,8 +407,9 @@
 </div>
 
 <!-- Tool buttons: the top row of the bottom stack — the info strip
-     (case, treatment, HUD) sits underneath them at the very foot of
-     the screen, and the game fills everything above. One screen. -->
+     (patience, case, treatment, HUD) sits underneath them at the
+     very foot of the screen, and the game fills everything above.
+     One screen. -->
 <div class="tools" id="tools" role="group" aria-label="Dental tools"></div>
 
 <!-- LOBBY -->
@@ -713,7 +717,10 @@ var workToolId = null, workToolUntil = 0;
    through ONE shared channel — one patient speaking at a time, ever.
    Lines are tied to patience stage: chat while calm, grumble as it
    hurts, mad when urgent, a complaint on the way out, thanks when
-   fixed. The bubble always shows the exact line being spoken. All of
+   fixed. A waiting patient's caption bubble always shows the exact
+   line being spoken; the chair patient's lines are voice only —
+   the big white line-bubble that used to sit at the bottom of the
+   screen is gone, the case bar names their case instead. All of
    it runs under the game's sound toggle. Where a line names the
    doctor, the bubble spells it "Dr. TBOT" but the clip was rendered
    with "Teebot" — the name is always SPOKEN as one word, never
@@ -777,7 +784,11 @@ function stopVoice(){
   currentSpeaker = null;
 }
 function bubbleElFor(p){
-  if (p === chairP) return document.getElementById("bubble");
+  /* the chair patient has no caption bubble any more — the big
+     white line-bubble at the bottom is gone (the case bar already
+     names the case), so a chair line is voice only. The waiting
+     room's caption bubbles are untouched. */
+  if (p === chairP) return null;
   return document.getElementById("wb" + p.slot);
 }
 function showSpeakBubble(p, text, holdMs){
@@ -1209,7 +1220,8 @@ function seatPatient(p, instant){
   p.stepsDone = 0; /* every job starts at step zero — bigger jobs run longer */
   p.patience = Math.min(p.pmax, p.patience + 8); /* a little relief at being called */
   chairP = p;
-  document.getElementById("bubble").innerHTML = p.caseObj.say;
+  /* no line-bubble to fill any more: the case bar at the foot of
+     the strip names this patient's case (updateCaseBar below) */
   updateCaseBar();
   updatePatienceBar();
   if (!instant && Math.random() < 0.5) speak(p, stageCat(p.stage), false);
@@ -1649,13 +1661,15 @@ function chairRect(){
 function chairGeom(){
   /* the patient's line on the REAL chair, measured off the unit
      photograph itself and remapped into the cropped frame: head
-     on the headrest (source ≈ 0.07, 0.40), feet at the very end
+     resting ON the headrest (source ≈ 0.06, 0.42 — its padded
+     centre, a touch lower than the old anchor, which left the
+     head hovering off the rest's top edge), feet at the very end
      of the leg rest (source ≈ 0.70, 0.64) — so whoever is in the
-     chair reclines on it properly, on the shared people scale,
-     their body spanning the bed head-to-foot */
+     chair reclines along the chair's own contour, on the shared
+     people scale, their body spanning the bed head-to-foot */
   var r = chairRect();
   return {
-    headX: r.x + r.w * 0.07, headY: r.y + r.h * 0.09,
+    headX: r.x + r.w * 0.06, headY: r.y + r.h * 0.12,
     footX: r.x + r.w * 0.70, footY: r.y + r.h * 0.45,
     rect: r
   };
@@ -1936,7 +1950,7 @@ function drawChairPatient(now){
   if (!im || !im.complete || !im.naturalWidth) return;
   var dx = g.footX - g.headX, dy = g.footY - g.headY;
   var len = Math.sqrt(dx * dx + dy * dy);
-  var figH = len * 1.18 * (chairP.scale || 1); /* scaled UP to the shared people scale: a full person of the doctor's own size filling the bed — the extra length is centred on the head-to-foot line (see the anchor below), so the head stays on the headrest end and the feet reach just past the leg-rest end the way a real person's do */
+  var figH = len * 1.10 * (chairP.scale || 1); /* scaled UP to the shared people scale: a full person of the doctor's own size filling the bed — the extra length runs mostly past the feet (see the anchor below), so the head stays resting on the headrest and the feet reach just past the leg-rest end the way a real person's do */
   var figW = figH * (im.naturalWidth / im.naturalHeight);
   var ux = dx / len, uy = dy / len;
   var theta = Math.atan2(-ux, uy);
@@ -1946,8 +1960,17 @@ function drawChairPatient(now){
   var bob = 0;
   if (chairP.state === "chair" && !reduced) bob = Math.sin(now * 0.0022) * 2.2;
   if (chairP.state === "fixed" && !reduced) bob = -Math.abs(Math.sin(now * 0.02)) * 5;
-  var over = figH - len * (chairP.scale || 1); /* how far the full-size body runs past the head-to-foot line, split evenly at both ends */
-  var hx = g.headX - 8 + ux * (off - over / 2), hy = g.headY - figH * 0.055 + uy * (off - over / 2);
+  var over = figH - len * (chairP.scale || 1); /* how far the full-size body runs past the head-to-foot line — weighted to the FEET (only 30% behind the head) so the head stays on the headrest instead of overshooting it into the air */
+  /* SETTLED IN, not hovering: the body is shifted off its centre
+     line along the normal that points down into the chair —
+     (−uy, ux), the body's back side — by a good share of its own
+     width, so the back rests ON the backrest and the seat of the
+     chair instead of the whole figure floating centred over the
+     recline line, stiff and diagonal above the vinyl. The old
+     upward head lift is gone with it: the head lies on the rest. */
+  var settle = figW * 0.22;
+  var hx = g.headX - 8 + ux * (off - over * 0.3) - uy * settle;
+  var hy = g.headY - figH * 0.01 + uy * (off - over * 0.3) + ux * settle;
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.translate(hx, hy + bob);
