@@ -847,6 +847,17 @@ function stopVoice(){
   voiceBusyUntil = 0;
   pendingVoice = null;
   currentSpeaker = null;
+  /* the caption slot clears with the voice: no bubble — showing
+     or queued — outlives the shift or a sound toggle-off */
+  bubbleQueue = [];
+  if (bubbleNow){
+    if (bubbleNow.bubbleTimer) { clearTimeout(bubbleNow.bubbleTimer); bubbleNow.bubbleTimer = null; }
+    bubbleNow = null;
+  }
+  for (var bi = 0; bi < 3; bi++){
+    var bel = document.getElementById("wb" + bi);
+    if (bel) bel.classList.remove("show");
+  }
 }
 function bubbleElFor(p){
   /* the chair patient has no caption bubble any more — the big
@@ -856,22 +867,68 @@ function bubbleElFor(p){
   if (p === chairP) return null;
   return document.getElementById("wb" + p.slot);
 }
-function showSpeakBubble(p, text, holdMs){
+/* ONE waiting-room caption on screen at a time, ever: the
+   bubbles sit in shared gaps between the seats, so two up at
+   once run over each other (the elder's grumble printed across
+   another patient's chat line in the Nov 30 screenshot). A
+   single slot owns the room — a new line QUEUES behind the
+   caption showing and takes the slot when it clears. The one
+   exception: a line whose voice is actually starting to play
+   takes the slot at once, because the caption must always be
+   the exact line being spoken. Placement is untouched: the
+   slot only decides WHOSE caption is up, never where it sits. */
+var bubbleNow = null;      /* the patient whose caption is up */
+var bubbleQueue = [];      /* queued captions: {p, text, holdMs} */
+function showSpeakBubble(p, text, holdMs, takeSlot){
   var el = bubbleElFor(p);
   if (!el) return;
+  if (bubbleNow && bubbleNow !== p && !takeSlot){
+    /* another patient's caption is up: this line waits its
+       turn — one queued line per patient, the latest wins */
+    for (var qi = 0; qi < bubbleQueue.length; qi++){
+      if (bubbleQueue[qi].p === p){ bubbleQueue[qi].text = text; bubbleQueue[qi].holdMs = holdMs || 2400; return; }
+    }
+    if (bubbleQueue.length < 3) bubbleQueue.push({ p: p, text: text, holdMs: holdMs || 2400 });
+    return;
+  }
+  if (bubbleNow && bubbleNow !== p){
+    /* the speaking line takes the slot: the caption it
+       displaces has had its say and clears */
+    var old = bubbleNow; bubbleNow = null;
+    if (old.bubbleTimer) { clearTimeout(old.bubbleTimer); old.bubbleTimer = null; }
+    var oel = bubbleElFor(old);
+    if (oel) oel.classList.remove("show");
+  }
   if (p.bubbleTimer) { clearTimeout(p.bubbleTimer); p.bubbleTimer = null; }
-  if (p === chairP){ el.textContent = text; }
-  else { el.textContent = text; el.classList.add("show"); }
+  el.textContent = text;
+  el.classList.add("show");
+  bubbleNow = p;
   p.bubbleTimer = setTimeout(function(){
     p.bubbleTimer = null;
-    if (p === chairP){ if (chairP === p && (p.state === "chair" || p.state === "toChair")) el.innerHTML = p.caseObj.say; }
-    else el.classList.remove("show");
+    el.classList.remove("show");
+    if (bubbleNow === p) bubbleNow = null;
+    pumpBubbleQueue();
   }, holdMs || 2400);
 }
+function pumpBubbleQueue(){
+  if (bubbleNow) return;
+  while (bubbleQueue.length){
+    var q = bubbleQueue.shift();
+    /* a queued caption takes the slot only if its patient is
+       still in the room to say it — seated, gone or walking-out
+       patients drop out of the queue */
+    if (q.p !== chairP && waiting.indexOf(q.p) >= 0 && (q.p.state === "wait" || q.p.state === "arrive")){
+      showSpeakBubble(q.p, q.text, q.holdMs);
+      return;
+    }
+  }
+}
 function hideSpeakBubble(p){
-  var el = bubbleElFor(p);
   if (p.bubbleTimer) { clearTimeout(p.bubbleTimer); p.bubbleTimer = null; }
+  bubbleQueue = bubbleQueue.filter(function(q){ return q.p !== p; });
+  var el = bubbleElFor(p);
   if (el && p !== chairP) el.classList.remove("show");
+  if (bubbleNow === p){ bubbleNow = null; pumpBubbleQueue(); }
 }
 function playLine(p, cat, idx, text){
   currentSpeaker = p;
@@ -880,7 +937,7 @@ function playLine(p, cat, idx, text){
   voiceEl.volume = 1.0;
   voiceEl.muted = false;
   voiceBusyUntil = performance.now() + 2600; /* refined by loadedmetadata */
-  showSpeakBubble(p, text, 2700);
+  showSpeakBubble(p, text, 2700, true); /* the speaking line takes the caption slot */
   var pr = voiceEl.play();
   if (pr && pr.catch) pr.catch(function(err){
     if (err && err.name === "NotAllowedError"){
@@ -920,7 +977,9 @@ function speak(p, cat, force){
     playLine(p, cat, idx, text);
   } else if (force){
     pendingVoice = { p: p, cat: cat, idx: idx, text: text };
-    showSpeakBubble(p, text, 2300);
+    /* no caption yet: the bubble shows when the queued line
+       actually plays (playLine takes the slot then) — showing
+       it now would put two captions up at once */
   }
 }
 function stageCat(stage){ return stage >= 2 ? "mad" : (stage === 1 ? "grumble" : "chat"); }
@@ -1278,6 +1337,7 @@ function fillCast(withChair){
   }
 }
 function seatPatient(p, instant){
+  hideSpeakBubble(p); /* their waiting-room caption clears as they're called — the chair patient's lines are voice only */
   p.state = "toChair"; p.animT = 0;
   p.stepsDone = 0; /* every job starts at step zero — bigger jobs run longer */
   p.patience = Math.min(p.pmax, p.patience + 8); /* a little relief at being called */
@@ -2003,67 +2063,101 @@ function drawWaitingPatient(p, now){
 }
 function drawChairPatient(now){
   if (!chairP) return;
-  var g = chairGeom();
   var pose = poseOf(chairP);
   var im = figImgs[chairP.fig][pose];
   if (!im || !im.complete || !im.naturalWidth) return;
   var an = anatomyOf(chairP.fig, pose);
-  var r = g.rect;
-  /* THE CHAIR'S OWN SURFACE, measured off the unit photograph
+  var r = chairGeom().rect;
+  /* THE CHAIR'S OWN CONTOUR, measured off the unit photograph
      itself and remapped into the cropped frame it is drawn in:
-     the headrest pad's centre (source ≈ 0.043, 0.407) and the
-     leg rest's tip (source ≈ 0.700, 0.712). The patient is laid
-     on THIS line — head on the pad, soles at the tip — not on
-     the older, shallower guess of a line, which ran high across
-     the chair and left the body planking over it. */
-  var hcx = r.x + r.w * 0.043, hcy = r.y + r.h * 0.102;
-  var tpx = r.x + r.w * 0.700, tpy = r.y + r.h * 0.564;
-  var dx = tpx - hcx, dy = tpy - hcy;
-  var len = Math.sqrt(dx * dx + dy * dy);
-  var ux = dx / len, uy = dy / len;
-  var theta = Math.atan2(-ux, uy);
-  /* SIZED BY THE PERSON, not by the bed: the sprite stretch from
-     the head's centre (its red eyes, see anatomyOf) to the soles
-     spans the headrest-to-tip line, so the head lands ON the pad
-     and the feet end AT the tip for every figure — a kid, sized
-     by their own scale, ends short of the tip the way a kid
-     does. The raised-arms poses carry their extra height in the
-     arms, so their span is floored: the body keeps the standing
-     size and the arms reach past the head, as arms do. */
-  var span = Math.max(an.bot - an.head, 0.72);
-  var figH = len * 1.03 * (chairP.scale || 1) / span;
+     the headrest pad's centre (source ≈ 0.046, 0.397), the seat
+     hinge (source ≈ 0.185, 0.645) where the backrest meets the
+     seat, and the leg rest's tip (source ≈ 0.695, 0.695). The
+     chair is BENT at the hinge — the backrest reclines steeply,
+     the seat runs nearly flat — so the patient is laid along
+     the contour in two pieces that meet at their own hips:
+     torso reclined on the backrest, legs flat on the seat.
+     One straight head-to-tip line bridges high above the hinge
+     (the hinge sits ~0.18 of the frame below that line), so a
+     rigid body laid on it planks across the bend, hovering over
+     the seat, whatever anchors it is given — that was the
+     stiff diagonal in every screenshot of the old seating. */
+  var padX = r.x + r.w * 0.046, padY = r.y + r.h * 0.086;
+  var hipX = r.x + r.w * 0.185, hipY = r.y + r.h * 0.462;
+  var tipX = r.x + r.w * 0.695, tipY = r.y + r.h * 0.538;
+  var bdx = hipX - padX, bdy = hipY - padY;
+  var backLen = Math.sqrt(bdx * bdx + bdy * bdy) || 1;
+  var bux = bdx / backLen, buy = bdy / backLen;      /* backrest direction, pad → hinge */
+  var sdx = tipX - hipX, sdy = tipY - hipY;
+  var seatLen = Math.sqrt(sdx * sdx + sdy * sdy) || 1;
+  var sux = sdx / seatLen, suy = sdy / seatLen;      /* seat direction, hinge → tip */
+  /* SIZED BY THE PEOPLE, not by the bed: the figure keeps the
+     waiting room's own height (peopleFigH × their scale), grown
+     by half again for the recline — a laid-out person fills
+     most of a real chair — and capped so the head-to-soles span
+     never outruns the chair's own contour. (Sizing off the bed
+     itself stretched the patient to ~2.2× their standing
+     height: a giant plank laid over the whole unit.) */
+  var span = Math.max(an.bot - an.head, 0.5);
+  var figH = peopleFigH() * (chairP.scale || 1) * 1.55;
+  var maxFigH = (backLen + seatLen) * 0.98 / span;
+  if (figH > maxFigH) figH = maxFigH;
   var figW = figH * (im.naturalWidth / im.naturalHeight);
+  /* the figure's own hip line, where the legs meet the torso:
+     ~52% down the visible body (see anatomyOf) */
+  var hipF = an.top + (an.bot - an.top) * 0.52;
+  /* slide-in / walk-out travel runs along the chair's length */
+  var ldx = tipX - padX, ldy = tipY - padY;
+  var llen = Math.sqrt(ldx * ldx + ldy * ldy) || 1;
+  var lux = ldx / llen, luy = ldy / llen;
   var off = 0, alpha = 1;
   if (chairP.state === "toChair"){ var p = Math.min(1, chairP.animT / 0.45); off = (1 - p) * 90; alpha = p; }
   if (chairP.state === "leaving"){ var q = Math.min(1, chairP.animT / 0.5); off = q * 150; alpha = 1 - q; }
   var bob = 0;
   if (chairP.state === "chair" && !reduced) bob = Math.sin(now * 0.0022) * 2.2;
   if (chairP.state === "fixed" && !reduced) bob = -Math.abs(Math.sin(now * 0.02)) * 5;
-  /* SETTLED IN, not hovering: the head's centre is placed on the
-     headrest pad's centre, and the whole body is then sunk a
-     little along the normal that points down into the chair —
-     (−uy, ux), the body's back side — so the back and the legs
-     press into the cushions instead of floating centred over
-     the recline line, stiff and diagonal above the vinyl. The
-     sprite's top-centre is walked back from the head point by
-     the head's own share of the sprite, so the head — not the
-     sprite's edge — is what lands on the pad. */
-  var settle = figH * 0.04;
-  var hx = hcx - ux * (an.head * figH) + ux * off - uy * settle;
-  var hy = hcy - uy * (an.head * figH) + uy * off + ux * settle;
+  /* the head's centre rests ON the headrest pad; the figure's
+     hips are walked down the backrest by their own head-to-hip
+     length, so the bend lands at the chair's hinge for every
+     figure — kid, adult, elder — by their own proportions */
+  var ax = padX + lux * off, ay = padY + luy * off + bob;
+  var hipDist = Math.min((hipF - an.head) * figH, backLen * 1.03);
+  var phx = ax + bux * hipDist, phy = ay + buy * hipDist;
+  /* SETTLED IN, not hovering: each piece is sunk a little along
+     its own cushion's normal — (−uy, ux), the body's back side —
+     so the back presses into the backrest and the legs press
+     into the seat instead of floating over the vinyl */
+  var settle = figH * 0.045;
+  var thetaT = Math.atan2(-bux, buy);   /* torso frame: local +y runs head → hips, down the backrest */
+  var thetaL = Math.atan2(-sux, suy);   /* legs frame: local +y runs hips → soles, along the seat */
+  /* sprite top-centre origins: the torso's head centre lands on
+     the (settled) pad point; the legs' hip point lands on the
+     (settled) figure hip */
+  var tOx = ax - buy * settle - bux * (an.head * figH);
+  var tOy = ay + bux * settle - buy * (an.head * figH);
+  var lOx = phx - suy * settle - sux * (hipF * figH);
+  var lOy = phy + sux * settle - suy * (hipF * figH);
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.translate(hx, hy + bob);
-  ctx.rotate(theta);
-  /* the patient's contact shadow on the chair's vinyl: a slim
-     shade hugging the body's underside — in this frame the
-     chair side is local −x — long along the body and thin
-     across it, so it reads as weight on the cushion. (The old
-     shade was a tall oval centred on the body: it wrapped the
-     patient in a grey pod and lifted them off the chair.) */
-  ctx.fillStyle = "rgba(22,36,36,.16)";
-  ctx.beginPath(); ctx.ellipse(-figW * 0.16, figH * 0.52, figW * 0.24, figH * 0.40, 0, 0, 7); ctx.fill();
-  ctx.drawImage(im, -figW / 2, 0, figW, figH);
+  /* one body piece: a slim contact shadow hugging its underside
+     (local −x is the chair side), then the sprite rows it owns,
+     clipped at the hip line. The legs piece reaches a little
+     past the hip under the torso piece, so the bend never opens
+     a gap at the outside of the hinge. */
+  function drawPiece(ox, oy, theta, rowTop, rowBot, midRow, halfLen){
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(theta);
+    ctx.fillStyle = "rgba(22,36,36,.16)";
+    ctx.beginPath(); ctx.ellipse(-figW * 0.15, midRow, figW * 0.23, halfLen, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.rect(-figW / 2, rowTop, figW, rowBot - rowTop); ctx.clip();
+    ctx.drawImage(im, -figW / 2, 0, figW, figH);
+    ctx.restore();
+  }
+  drawPiece(lOx, lOy, thetaL, (hipF - 0.10) * figH, figH,
+            (hipF + an.bot) * 0.5 * figH, (an.bot - hipF) * figH * 0.55);
+  drawPiece(tOx, tOy, thetaT, 0, (hipF + 0.02) * figH,
+            (an.head + hipF) * 0.5 * figH, (hipF - an.head) * figH * 0.55);
   ctx.restore();
 }
 function drawTBOT(now){
