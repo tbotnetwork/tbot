@@ -703,19 +703,6 @@ function tone(freq0, freq1, dur, type, vol, delay){
   g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
   o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
 }
-function sndDrill(){
-  if (!soundOn) return;
-  var ac = audio(); if (!ac) return;
-  var t0 = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-  o.type = "sawtooth";
-  o.frequency.setValueAtTime(1150, t0);
-  for (var i = 0; i < 6; i++){
-    o.frequency.linearRampToValueAtTime(i % 2 ? 900 : 1250, t0 + 0.05 * (i + 1));
-  }
-  g.gain.setValueAtTime(0.045, t0);
-  g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
-  o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.34);
-}
 function sndFix(){ tone(660, 660, 0.1, "triangle", 0.14); tone(880, 880, 0.12, "triangle", 0.14, 0.09); tone(1318, 1318, 0.2, "triangle", 0.12, 0.18); }
 function sndWrong(){ tone(170, 130, 0.2, "square", 0.10); }
 function sndWalkout(){ tone(330, 330, 0.16, "triangle", 0.12); tone(262, 262, 0.16, "triangle", 0.12, 0.15); tone(196, 180, 0.3, "triangle", 0.12, 0.3); }
@@ -731,7 +718,7 @@ document.addEventListener("click", function(e){
   if (!b) return;
   soundOn = !soundOn;
   if (soundOn){ audio(); tone(660, 880, 0.09, "triangle", 0.1); }
-  else { stopVoice(); }
+  else { stopVoice(); stopToolSfx(); }
   renderSound();
 });
 renderSound();
@@ -775,6 +762,43 @@ var toolImgs = {};
 TOOLS.forEach(function(tool){
   var im = new Image(); im.src = tool.img; toolImgs[tool.id] = im;
 });
+/* ---------------- Tool sounds: REAL recordings ----------------
+   Each tool button plays the REAL recorded sound of that tool
+   when it lands a treatment step — no synth, no generic beep:
+   the brush scrubs real teeth, the drill is a real dental
+   turbine whining, the crown seats with two real ceramic taps,
+   the pull pops like a real cork coming out, the braces work
+   with real metal tool clicks, and the polish buzzes with a
+   real dental slow handpiece (the prophy tool itself). Clips
+   are trimmed from Creative Commons 0 field recordings
+   (Freesound): brushing 501233, drill 707330, ceramic taps
+   855306, cork pop 575527, metal tool click 81267, slow
+   handpiece 707344. They run under the same sound toggle as
+   everything else, and a re-tap restarts the tool's sound. */
+var toolSfx = {};
+TOOLS.forEach(function(tool){
+  var a = new Audio();
+  a.preload = "auto";
+  a.src = "assets/sfx/tool-" + tool.id + ".mp3";
+  a.volume = 0.9;
+  toolSfx[tool.id] = a;
+});
+function sndTool(id){
+  if (!soundOn) return;
+  var a = toolSfx[id];
+  if (!a) return;
+  try {
+    a.pause();
+    a.currentTime = 0;
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(function(){});
+  } catch(e) {}
+}
+function stopToolSfx(){
+  for (var k in toolSfx){
+    try { toolSfx[k].pause(); toolSfx[k].currentTime = 0; } catch(e) {}
+  }
+}
 /* the tool currently at work at the chair, shown while a step lands */
 var workToolId = null, workToolUntil = 0;
 
@@ -1401,7 +1425,7 @@ function useTool(tool, btn){
   if (mode !== "playing" || !chairP || chairP.state !== "chair") return;
   audio();
   if (tool.id === chairP.caseObj.tool){
-    if (tool.id === "drill") sndDrill();
+    sndTool(tool.id); /* the tapped tool's own real sound, on the tap */
     chairP.stepsDone++;
     workToolId = tool.id; workToolUntil = performance.now() + 550; /* the real tool shows at the chair while it works */
     nurseStepReact(); /* the nurse turns in toward the chair as the step lands */
@@ -1424,7 +1448,6 @@ function useTool(tool, btn){
     } else {
       /* one step of a longer job: progress shows, the clock and the
          patient's patience keep running — that's the big-job tradeoff */
-      tone(520, 700, 0.09, "triangle", 0.11);
       updateCaseBar(); /* and the X-ray on the wall clears a step with it */
       showPopup("Step " + chairP.stepsDone + " of " + chairP.caseObj.steps + " — keep going!");
     }
@@ -1497,6 +1520,7 @@ function endRound(){
   mode = "over";
   measureVH();
   stopVoice();
+  stopToolSfx();
   for (var i = 0; i < 3; i++) document.getElementById("wb" + i).classList.remove("show");
   sndEnd();
   document.getElementById("hud").classList.remove("show");
