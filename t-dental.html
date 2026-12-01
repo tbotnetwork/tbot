@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>T Dental</title>
-<meta name="description" content="T Dental — the TBOT dental office game. Dr. TBOT, in his doctor's gown, is your dentist, assisted by his nurse. The waiting room is full of patients in pain, each needing their own procedure. Fix them before patience runs out. 60-second shift." />
+<meta name="description" content="T Dental — the TBOT dental office game. Dr. TBOT, in his doctor's gown, is your dentist, assisted by his nurse. The waiting room is full of patients in pain, each needing their own procedure. Fix them before patience runs out. 2-minute shift." />
 <style>
   :root{
     color-scheme: light dark;
@@ -78,7 +78,7 @@
   .pill.time{ font-size:20px; min-width:92px; justify-content:center; }
   .pill.time.low{ background:#e5322d; color:#fff; border-color:#b71f1b; animation:pulse .5s ease-in-out infinite alternate; }
   @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.07);} }
-  /* ---------- First-time-fix bonus floater: +3s by the clock ---------- */
+  /* ---------- Finished-patient bonus floater: +5s by the clock ---------- */
   .timewrap{ position:relative; display:inline-flex; }
   .tbonus{
     position:absolute; bottom:calc(100% + 7px); left:50%;
@@ -372,7 +372,7 @@
     <span class="pill"><span class="lab">TEETH FIXED</span><span id="hudFixed">0</span></span>
     <span class="pill"><span class="lab">SUN CHIPS</span><span class="chips" id="hudChips">0</span></span>
   </div>
-  <span class="timewrap"><span class="pill time" id="hudTime">1:00</span><span class="tbonus" id="timeBonus" aria-hidden="true">+3s</span></span>
+  <span class="timewrap"><span class="pill time" id="hudTime">2:00</span><span class="tbonus" id="timeBonus" aria-hidden="true">+5s</span></span>
   <button class="sound-btn" id="btn-sound-game" type="button">SOUND: ON</button>
 </div>
 
@@ -1291,10 +1291,10 @@ function drawPrize(){
    alike; the body language escalates with it (stand → hands-on-hips
    and rocking → arms up, foot tapping, pain star). An empty bar
    walks out untreated, from the bench or from the chair. */
-var ROUND_MS = 60000;
+var ROUND_MS = 120000;
 var mode = "lobby"; /* lobby | playing | over */
 var fixed = 0, chips = 0, walkedOut = 0;
-var timeLeft = 60, lastTickSec = -1, elapsed = 0;
+var timeLeft = 120, lastTickSec = -1, elapsed = 0;
 var waiting = [];       /* up to 3 patients, front first */
 var chairP = null;      /* the patient in the chair */
 var seatTimer = 0, spawnTimer = 0;
@@ -1312,7 +1312,7 @@ function makePatient(slot, stagger){
     patience: pmax, pmax: pmax, stage: 0,
     state: "arrive", slot: slot, animT: 0,
     dispX: W + 50, alpha: 0, phase: Math.random() * 6.28,
-    lastVoice: {}, bubbleTimer: null, perfect: true
+    lastVoice: {}, bubbleTimer: null
   };
 }
 function stageOf(p){
@@ -1412,14 +1412,13 @@ function useTool(tool, btn){
       var earned = chairP.caseObj.chips; /* the case's own points, like a fish's */
       chips += earned;
       fixed++;
-      /* correct the first time: a patient finished without a single
-         wrong tap earns +3 seconds on the clock, shown by the clock */
-      var perfectFix = chairP.perfect !== false;
-      if (perfectFix){ timeLeft += 3; showTimeBonus(); }
+      /* every finished patient earns +5 seconds on the clock,
+         shown by the clock — no conditions, no stacking */
+      timeLeft += 5; showTimeBonus();
       nurseCelebrate(); /* and the nurse does her small pleased hop */
       chairP.state = "fixed"; chairP.animT = 0;
       updateCaseBar();
-      showPopup("Fixed! <span class=&quot;pc&quot;>+" + earned + " Sun Chips</span>" + (perfectFix ? " <span class=&quot;pc&quot;>+3s</span>" : ""));
+      showPopup("Fixed! <span class=&quot;pc&quot;>+" + earned + " Sun Chips</span> <span class=&quot;pc&quot;>+5s</span>");
       speak(chairP, "thanks", true);
       updateHUD(timeLeft);
     } else {
@@ -1431,7 +1430,6 @@ function useTool(tool, btn){
     }
   } else {
     sndWrong();
-    chairP.perfect = false; /* one wrong tap forfeits this patient's +3s bonus — nothing else changes */
     chairP.patience = Math.max(0.1, chairP.patience - 1.5);
     btn.classList.add("wrong");
     var card = document.getElementById("caseWrap");
@@ -1492,7 +1490,7 @@ function startRound(){
   toolsEl.classList.add("show");
   clearToolMarks();
   fillCast(true);
-  updateHUD(60);
+  updateHUD(120);
   requestAnimationFrame(measureVH); /* the scene moves up above the bottom stack */
 }
 function endRound(){
