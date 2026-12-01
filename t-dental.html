@@ -430,7 +430,6 @@
     </div>
     <button class="cta" id="startBtn" type="button">Start Shift</button>
     <p class="bestpill" id="lobbyBeat">NUMBER TO BEAT<strong id="lobbyBeatNum">0</strong></p>
-    <p class="bestpill" id="lobbyBest">BEST SHIFT ON THIS DEVICE<strong id="lobbyBestNum">0</strong></p>
     <br /><button class="sound-btn" id="btn-sound-lobby" type="button">SOUND: ON</button>
   </div>
 </div>
@@ -442,7 +441,6 @@
     <h2 class="over-title">T DENTAL</h2>
     <p class="bigscore"><span class="chips" id="finalScore">0 SUN CHIPS</span></p>
     <p class="fixedline" id="finalFixed">You fixed 0 teeth</p>
-    <p class="newbest" id="newBest">★ New best shift on this device!</p>
     <p class="substats" id="subStats"></p>
     <p class="rankline" id="rankLine"></p>
     <div class="top5" id="top5">
@@ -611,6 +609,73 @@ function pickFigType(){
   var r = Math.random() * total;
   for (var i = 0; i < FIG_TYPES.length; i++){ r -= FIG_TYPES[i].w; if (r <= 0) return FIG_TYPES[i]; }
   return FIG_TYPES[1];
+}
+/* Sprite anatomy, measured once per figure from its own pixels:
+   where the opaque body starts (top) and ends (bot), and where
+   the head's centre sits (head) — all as fractions of the
+   sprite's height. The head is found by its two red eyes, the
+   one feature every TBOT person carries in the same place: the
+   densest band of eye-red rows in the upper body is the head,
+   and its weighted centre is the head's centre. The chair
+   patient is placed by these numbers (see drawChairPatient),
+   so each different person — kid, adult, elder — lands on the
+   chair by their own proportions, not by one shared guess. */
+var figAnat = {};
+function anatomyOf(key, pose){
+  var id = key + "/" + pose;
+  if (figAnat[id]) return figAnat[id];
+  var a = { top: 0.10, bot: 0.996, head: 0.24 }; /* fallback if a sprite can't be read */
+  var im = figImgs[key] && figImgs[key][pose];
+  if (im && im.complete && im.naturalWidth){
+    try {
+      var c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      var g2 = c.getContext("2d");
+      g2.drawImage(im, 0, 0);
+      var w = c.width, h = c.height;
+      var data = g2.getImageData(0, 0, w, h).data;
+      var top = -1, bot = -1;
+      var redRows = new Float32Array(h);
+      for (var y = 0; y < h; y++){
+        var rowBase = y * w * 4, red = 0, any = false;
+        for (var x = 0; x < w; x++){
+          var o = rowBase + x * 4;
+          if (data[o + 3] > 40){
+            any = true;
+            if (data[o] > 150 && data[o + 1] < 110 && data[o + 2] < 110) red++;
+          }
+        }
+        if (any){ if (top < 0) top = y; bot = y; }
+        redRows[y] = red;
+      }
+      if (top >= 0){
+        a.top = top / h; a.bot = bot / h;
+        /* cluster the eye-red rows (small gaps allowed) and take
+           the heaviest cluster in the upper two-thirds: the eyes */
+        var gapMax = Math.max(3, Math.round(h * 0.012));
+        var bestStart = -1, bestEnd = -1, bestSum = 0;
+        var cs = -1, csum = 0, lastRed = -1;
+        for (var y2 = 0; y2 < h; y2++){
+          if (redRows[y2] >= 3){
+            if (cs < 0 || y2 - lastRed > gapMax){
+              if (csum > bestSum){ bestSum = csum; bestStart = cs; bestEnd = lastRed; }
+              cs = y2; csum = 0;
+            }
+            csum += redRows[y2]; lastRed = y2;
+          }
+        }
+        if (csum > bestSum){ bestSum = csum; bestStart = cs; bestEnd = lastRed; }
+        if (bestStart >= 0 && bestSum > 0){
+          var wsum = 0, ysum = 0;
+          for (var y3 = bestStart; y3 <= bestEnd; y3++){ wsum += redRows[y3]; ysum += y3 * redRows[y3]; }
+          var headF = (ysum / wsum) / h;
+          if (headF > a.top && headF < a.top + (a.bot - a.top) * 0.62) a.head = headF;
+        }
+      }
+    } catch(e) { /* unreadable sprite — the fallback stands */ }
+  }
+  figAnat[id] = a;
+  return a;
 }
 
 /* ---------------- Sound: fleet law ----------------
@@ -860,9 +925,12 @@ function speak(p, cat, force){
 }
 function stageCat(stage){ return stage >= 2 ? "mad" : (stage === 1 ? "grumble" : "chat"); }
 
-/* ---------------- Best shift: this device only, by Sun Chips ----------------
-   The score is the point total, the Sun Lake way — so the device
-   best is the best point total from one shift. */
+/* ---------------- The player's own best shift, by Sun Chips ----------------
+   Kept on this device so the end card's rank and top-5 board
+   can count the player's own best the moment a shift ends,
+   before the shared book's feed reads their posted row back
+   (see renderRank). It is never shown as a device best: the
+   lobby's number to beat and the board come from the book. */
 var BEST_KEY = "t-dental-best-points";
 var best = 0;
 try {
@@ -871,11 +939,6 @@ try {
 } catch(e) {}
 function saveBest(){
   try { window.localStorage.setItem(BEST_KEY, String(best)); } catch(e) {}
-}
-function renderLobbyBest(){
-  var pill = document.getElementById("lobbyBest");
-  if (best > 0){ pill.classList.add("show"); document.getElementById("lobbyBestNum").textContent = best + " SUN CHIPS"; }
-  else pill.classList.remove("show");
 }
 
 /* ---------------- Scorebook: T Dental's own shared book ----------------
@@ -916,13 +979,12 @@ var bookTop = 0;        /* the best single-shift Sun Chips total in the book */
 
 /* ---------------- Number to beat ----------------
    The lobby's number to beat is the best single-shift Sun Chips
-   total in the book. While the book is empty or unreachable,
-   the device best stands in — and play is never blocked on it. */
+   total in the shared book — and play is never blocked on it. */
 function renderBeat(){
   var pill = document.getElementById("lobbyBeat");
   if (!pill) return;
   pill.classList.add("show"); /* the number to beat is always on the lobby card */
-  var n = Math.max(bookTop || 0, best);
+  var n = bookTop || 0;
   document.getElementById("lobbyBeatNum").textContent = n + " SUN CHIPS";
 }
 function cellNum(c, idx){
@@ -1379,12 +1441,10 @@ function endRound(){
   if (isBest){ best = chips; saveBest(); }
   document.getElementById("finalScore").textContent = chips + (chips === 1 ? " SUN CHIP" : " SUN CHIPS");
   document.getElementById("finalFixed").textContent = "You fixed " + fixed + (fixed === 1 ? " tooth" : " teeth");
-  document.getElementById("newBest").classList.toggle("show", isBest && chips > 0);
-  var sub = "Best shift on this device: " + best + (best === 1 ? " Sun Chip" : " Sun Chips");
-  if (walkedOut > 0) sub += " · Walked out this shift: " + walkedOut;
-  if (fixed === 0) sub = "No teeth fixed that shift — the chair is ready when you are. " + sub;
+  var sub = "";
+  if (walkedOut > 0) sub = "Walked out this shift: " + walkedOut;
+  if (fixed === 0) sub = "No teeth fixed that shift — the chair is ready when you are." + (sub ? " " + sub : "");
   document.getElementById("subStats").textContent = sub;
-  renderLobbyBest();
   renderBeat();
   /* Scorebook: post the finished shift to the book, then read
      the book back for the rank and the top-5 board. All silent
@@ -1416,10 +1476,8 @@ document.getElementById("lobbyBtn").addEventListener("click", function(){
   mode = "lobby";
   measureVH();
   fillCast(false);
-  renderLobbyBest();
   renderBeat();
 });
-renderLobbyBest();
 renderBeat();
 fetchBook(null); /* the lobby's number to beat, straight from the book — silent if it can't be read */
 fillCast(false);
@@ -1946,40 +2004,65 @@ function drawWaitingPatient(p, now){
 function drawChairPatient(now){
   if (!chairP) return;
   var g = chairGeom();
-  var im = figImgs[chairP.fig][poseOf(chairP)];
+  var pose = poseOf(chairP);
+  var im = figImgs[chairP.fig][pose];
   if (!im || !im.complete || !im.naturalWidth) return;
-  var dx = g.footX - g.headX, dy = g.footY - g.headY;
+  var an = anatomyOf(chairP.fig, pose);
+  var r = g.rect;
+  /* THE CHAIR'S OWN SURFACE, measured off the unit photograph
+     itself and remapped into the cropped frame it is drawn in:
+     the headrest pad's centre (source ≈ 0.043, 0.407) and the
+     leg rest's tip (source ≈ 0.700, 0.712). The patient is laid
+     on THIS line — head on the pad, soles at the tip — not on
+     the older, shallower guess of a line, which ran high across
+     the chair and left the body planking over it. */
+  var hcx = r.x + r.w * 0.043, hcy = r.y + r.h * 0.102;
+  var tpx = r.x + r.w * 0.700, tpy = r.y + r.h * 0.564;
+  var dx = tpx - hcx, dy = tpy - hcy;
   var len = Math.sqrt(dx * dx + dy * dy);
-  var figH = len * 1.10 * (chairP.scale || 1); /* scaled UP to the shared people scale: a full person of the doctor's own size filling the bed — the extra length runs mostly past the feet (see the anchor below), so the head stays resting on the headrest and the feet reach just past the leg-rest end the way a real person's do */
-  var figW = figH * (im.naturalWidth / im.naturalHeight);
   var ux = dx / len, uy = dy / len;
   var theta = Math.atan2(-ux, uy);
+  /* SIZED BY THE PERSON, not by the bed: the sprite stretch from
+     the head's centre (its red eyes, see anatomyOf) to the soles
+     spans the headrest-to-tip line, so the head lands ON the pad
+     and the feet end AT the tip for every figure — a kid, sized
+     by their own scale, ends short of the tip the way a kid
+     does. The raised-arms poses carry their extra height in the
+     arms, so their span is floored: the body keeps the standing
+     size and the arms reach past the head, as arms do. */
+  var span = Math.max(an.bot - an.head, 0.72);
+  var figH = len * 1.03 * (chairP.scale || 1) / span;
+  var figW = figH * (im.naturalWidth / im.naturalHeight);
   var off = 0, alpha = 1;
   if (chairP.state === "toChair"){ var p = Math.min(1, chairP.animT / 0.45); off = (1 - p) * 90; alpha = p; }
   if (chairP.state === "leaving"){ var q = Math.min(1, chairP.animT / 0.5); off = q * 150; alpha = 1 - q; }
   var bob = 0;
   if (chairP.state === "chair" && !reduced) bob = Math.sin(now * 0.0022) * 2.2;
   if (chairP.state === "fixed" && !reduced) bob = -Math.abs(Math.sin(now * 0.02)) * 5;
-  var over = figH - len * (chairP.scale || 1); /* how far the full-size body runs past the head-to-foot line — weighted to the FEET (only 30% behind the head) so the head stays on the headrest instead of overshooting it into the air */
-  /* SETTLED IN, not hovering: the body is shifted off its centre
-     line along the normal that points down into the chair —
-     (−uy, ux), the body's back side — by a good share of its own
-     width, so the back rests ON the backrest and the seat of the
-     chair instead of the whole figure floating centred over the
-     recline line, stiff and diagonal above the vinyl. The old
-     upward head lift is gone with it: the head lies on the rest. */
-  var settle = figW * 0.22;
-  var hx = g.headX - 8 + ux * (off - over * 0.3) - uy * settle;
-  var hy = g.headY - figH * 0.01 + uy * (off - over * 0.3) + ux * settle;
+  /* SETTLED IN, not hovering: the head's centre is placed on the
+     headrest pad's centre, and the whole body is then sunk a
+     little along the normal that points down into the chair —
+     (−uy, ux), the body's back side — so the back and the legs
+     press into the cushions instead of floating centred over
+     the recline line, stiff and diagonal above the vinyl. The
+     sprite's top-centre is walked back from the head point by
+     the head's own share of the sprite, so the head — not the
+     sprite's edge — is what lands on the pad. */
+  var settle = figH * 0.04;
+  var hx = hcx - ux * (an.head * figH) + ux * off - uy * settle;
+  var hy = hcy - uy * (an.head * figH) + uy * off + ux * settle;
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.translate(hx, hy + bob);
   ctx.rotate(theta);
-  /* the patient's own contact shadow on the chair's vinyl: a soft
-     shade spread along the seat under the body, so the patient
-     lies ON the bed — weight on the cushion — not over it */
-  ctx.fillStyle = "rgba(22,36,36,.20)";
-  ctx.beginPath(); ctx.ellipse(0, figH * 0.52, figW * 0.54, figH * 0.47, 0, 0, 7); ctx.fill();
+  /* the patient's contact shadow on the chair's vinyl: a slim
+     shade hugging the body's underside — in this frame the
+     chair side is local −x — long along the body and thin
+     across it, so it reads as weight on the cushion. (The old
+     shade was a tall oval centred on the body: it wrapped the
+     patient in a grey pod and lifted them off the chair.) */
+  ctx.fillStyle = "rgba(22,36,36,.16)";
+  ctx.beginPath(); ctx.ellipse(-figW * 0.16, figH * 0.52, figW * 0.24, figH * 0.40, 0, 0, 7); ctx.fill();
   ctx.drawImage(im, -figW / 2, 0, figW, figH);
   ctx.restore();
 }
