@@ -1747,30 +1747,37 @@ function gradedChair(){
 }
 function chairRect(){
   /* where the cropped dental-unit photograph sits in the scene:
-     the unit STANDS on the operating room's floor line just
-     behind the counter — only the pedestal's foot tucks behind
-     the countertop, with its contact shadow spread on the floor
-     line above it (see drawScene). The composition FILLS the
-     operating room now: the unit is sized to span the whole
-     wall from just under the X-ray lightbox down to the desk
-     line, so the band between the film and the chair is working
-     space, not dead air — the bed, the patient on it (sized off
-     this rect, see chairGeom) and Dr. TBOT (sized off this rect,
-     see drawTBOT) all scale up together on their shared people
-     scale. The unit sits shifted right so the doctor, standing
-     at the head, fits on the wall whole; its tray side runs past
-     the right edge toward the nurse's station, and the lightbox
-     is drawn AFTER the unit (see drawScene), so the panel stays
-     its own smaller size, whole and readable, in front of the
-     unit's top corner. Two caps remain: the frame never runs
-     wider than W * 1.16, and the height never lifts Dr. TBOT's
-     crown off the top of the wall — his top sits at
-     floorY − rh · (1 − 0.09 + 0.96 · 0.46) ≈ floorY − 1.35 · rh. */
+     the unit STANDS on the operating room's floor line — the
+     line the nurse's feet plant on (deskBottomY + 6), where the
+     reception counter's front meets the marble floor — with its
+     pedestal base resting on that line and its contact shadow
+     spread on it (see drawScene). It used to stand on a line
+     just under the countertop (deskTopY + 26): the pedestal
+     never reached the room's floor, the unit's strong white
+     mass ended high above the counter with only a ghost of
+     column behind the frosted glass, and the whole chair read
+     as hovering. The unit's SIZE is unchanged — it is still
+     measured off the countertop line it was tuned on, so the
+     bed, the patient on it (sized off this rect, see
+     chairGeom) and Dr. TBOT (sized off this rect, see drawTBOT)
+     keep their scale; only the placement drops, until the base
+     sits on the floor. The composition still fills the
+     operating room: the unit sits shifted right so the doctor,
+     standing at the head, fits on the wall whole; its tray side
+     runs past the right edge toward the nurse's station, and
+     the lightbox is drawn AFTER the unit (see drawScene), so
+     the panel stays its own smaller size, whole and readable,
+     in front of the unit's top corner. Two caps remain: the
+     frame never runs wider than W * 1.16, and the height never
+     lifts Dr. TBOT's crown off the top of the wall — his top
+     sits at floorY − rh · (1 − 0.098 + 0.96 · 0.46) ≈
+     floorY − 1.34 · rh, checked against the size line. */
   var aspect = chairAspect();
-  var floorY = deskTopY() + 26;
+  var floorY = deskBottomY() + 6;   /* the operatory floor line: the base rests here */
+  var sizeLine = deskTopY() + 26;   /* the line the unit's size is measured off — unchanged */
   var topLimit = VH * 0.015;
-  var rh = Math.max(60, floorY - topLimit);
-  var maxRh = (floorY - 2) / 1.3516; /* Dr. TBOT's crown stays on the wall */
+  var rh = Math.max(60, sizeLine - topLimit);
+  var maxRh = (sizeLine - 2) / 1.3516; /* Dr. TBOT's crown stays on the wall */
   if (maxRh > 60 && rh > maxRh) rh = maxRh;
   var rw = rh * aspect;
   if (rw > W * 1.16){ rw = W * 1.16; rh = rw / aspect; }
@@ -1779,16 +1786,15 @@ function chairRect(){
 function chairGeom(){
   /* the patient's line on the REAL chair, measured off the unit
      photograph itself and remapped into the cropped frame: head
-     resting ON the headrest (source ≈ 0.06, 0.42 — its padded
-     centre, a touch lower than the old anchor, which left the
-     head hovering off the rest's top edge), feet at the very end
-     of the leg rest (source ≈ 0.70, 0.64) — so whoever is in the
-     chair reclines along the chair's own contour, on the shared
-     people scale, their body spanning the bed head-to-foot */
+     resting ON the headrest pad's centre (source ≈ 0.045,
+     0.405), feet at the end of the leg rest's cushion (source
+     ≈ 0.565, 0.660) — the same anchors drawChairPatient seats
+     the patient by, so Dr. TBOT stands at the patient's head
+     and the working tool shows at the head, wherever it rests */
   var r = chairRect();
   return {
-    headX: r.x + r.w * 0.06, headY: r.y + r.h * 0.12,
-    footX: r.x + r.w * 0.70, footY: r.y + r.h * 0.45,
+    headX: r.x + r.w * 0.045, headY: r.y + r.h * 0.098,
+    footX: r.x + r.w * 0.565, footY: r.y + r.h * 0.485,
     rect: r
   };
 }
@@ -1999,7 +2005,7 @@ function drawScene(now){
     var sH = Math.min(cr.h * 0.55, VH * 0.32);
     if (sH >= 36){
       var sW = sH * (stoolImg.naturalWidth / stoolImg.naturalHeight);
-      var sFloorY = deskTopY() + 26; /* the chair unit's own floor line */
+      var sFloorY = deskBottomY() + 6; /* the chair unit's own floor line */
       var rightCx = cr.x + cr.w + sW * 0.18;
       var sCx = (rightCx + sW / 2 <= W * 0.845 - W * 0.06)
         ? rightCx
@@ -2070,36 +2076,48 @@ function drawChairPatient(now){
   var r = chairGeom().rect;
   /* THE CHAIR'S OWN CONTOUR, measured off the unit photograph
      itself and remapped into the cropped frame it is drawn in:
-     the headrest pad's centre (source ≈ 0.046, 0.397), the seat
-     hinge (source ≈ 0.185, 0.645) where the backrest meets the
-     seat, and the leg rest's tip (source ≈ 0.695, 0.695). The
-     chair is BENT at the hinge — the backrest reclines steeply,
-     the seat runs nearly flat — so the patient is laid along
-     the contour in two pieces that meet at their own hips:
-     torso reclined on the backrest, legs flat on the seat.
-     One straight head-to-tip line bridges high above the hinge
-     (the hinge sits ~0.18 of the frame below that line), so a
-     rigid body laid on it planks across the bend, hovering over
-     the seat, whatever anchors it is given — that was the
-     stiff diagonal in every screenshot of the old seating. */
-  var padX = r.x + r.w * 0.046, padY = r.y + r.h * 0.086;
+     the headrest pad's centre (source ≈ 0.045, 0.405 — the pad
+     itself spans only ≈ 0.007–0.079 of the frame's width), the
+     seat hinge (source ≈ 0.185, 0.645) where the backrest meets
+     the seat, and the leg rest's tip where the grey cushion
+     actually ends (source ≈ 0.565, 0.660 — the old anchor ran
+     past the cushion onto the white underbody). The chair is
+     BENT at the hinge — the backrest reclines steeply, the seat
+     runs nearly flat — so the patient is laid along the contour
+     in two pieces that meet at their own hips: torso reclined
+     on the backrest, legs flat on the seat. One straight
+     head-to-tip line bridges high above the hinge (the hinge
+     sits ~0.18 of the frame below that line), so a rigid body
+     laid on it planks across the bend, hovering over the seat,
+     whatever anchors it is given — that was the stiff diagonal
+     in every screenshot of the old seating. */
+  var padX = r.x + r.w * 0.045, padY = r.y + r.h * 0.098;
   var hipX = r.x + r.w * 0.185, hipY = r.y + r.h * 0.462;
-  var tipX = r.x + r.w * 0.695, tipY = r.y + r.h * 0.538;
+  var tipX = r.x + r.w * 0.565, tipY = r.y + r.h * 0.485;
   var bdx = hipX - padX, bdy = hipY - padY;
   var backLen = Math.sqrt(bdx * bdx + bdy * bdy) || 1;
   var bux = bdx / backLen, buy = bdy / backLen;      /* backrest direction, pad → hinge */
   var sdx = tipX - hipX, sdy = tipY - hipY;
   var seatLen = Math.sqrt(sdx * sdx + sdy * sdy) || 1;
   var sux = sdx / seatLen, suy = sdy / seatLen;      /* seat direction, hinge → tip */
-  /* SIZED BY THE PEOPLE, not by the bed: the figure keeps the
-     waiting room's own height (peopleFigH × their scale), grown
-     by half again for the recline — a laid-out person fills
-     most of a real chair — and capped so the head-to-soles span
-     never outruns the chair's own contour. (Sizing off the bed
-     itself stretched the patient to ~2.2× their standing
-     height: a giant plank laid over the whole unit.) */
+  /* SIZED TO THE CHAIR PHOTOGRAPH'S OWN SCALE, by the head:
+     the headrest pad is a small pad (≈0.072 of the frame's
+     width), and the patient is scaled so their head — measured
+     at the eye row of their own sprite, per figure type below —
+     rests on it at the pad's own size, a head's natural slight
+     overhang over a small pad (×1.35) and no more. Sizing the
+     body up to fill the bed instead (the old people-scale ×
+     1.55, capped by the contour) blew the head up to two to
+     four times the pad's width — a giant head towering over
+     the headrest, the body sprawling wider than the chair.
+     At the pad's scale the figure sits WITHIN the chair: head
+     on the pad, torso on the backrest, legs on the seat, the
+     feet ending where that figure's own length ends. The
+     contour cap stays as a safety so no figure can ever
+     outrun the bed. */
+  var HEAD_W = { kid:0.37, m:0.17, f:0.16, heavy:0.19, elder:0.23 };
   var span = Math.max(an.bot - an.head, 0.5);
-  var figH = peopleFigH() * (chairP.scale || 1) * 1.55;
+  var figH = (r.w * 0.072 * 1.35) / (HEAD_W[chairP.fig] || 0.19);
   var maxFigH = (backLen + seatLen) * 0.98 / span;
   if (figH > maxFigH) figH = maxFigH;
   var figW = figH * (im.naturalWidth / im.naturalHeight);
@@ -2118,25 +2136,47 @@ function drawChairPatient(now){
   if (chairP.state === "fixed" && !reduced) bob = -Math.abs(Math.sin(now * 0.02)) * 5;
   /* the head's centre rests ON the headrest pad; the figure's
      hips are walked down the backrest by their own head-to-hip
-     length, so the bend lands at the chair's hinge for every
-     figure — kid, adult, elder — by their own proportions */
+     length — at the pad's scale a smaller figure's hips land
+     partway down the backrest, a tall figure's at the chair's
+     hinge itself (the cap), each by their own proportions */
   var ax = padX + lux * off, ay = padY + luy * off + bob;
   var hipDist = Math.min((hipF - an.head) * figH, backLen * 1.03);
   var phx = ax + bux * hipDist, phy = ay + buy * hipDist;
+  /* the legs run from the figure's hips to wherever the
+     figure's own length lands ON THE CHAIR'S CONTOUR: the feet
+     point is walked along the contour (down the backrest, then
+     along the seat) by the figure's hip-to-soles length, and
+     the legs piece is laid on the chord from the hips to that
+     point. A tall figure's hips reach the hinge and its legs
+     lie flat on the seat; a smaller figure's hips land partway
+     down the backrest and its legs slope across the chair's
+     corner onto the seat — or, for the smallest, continue down
+     the backrest itself, feet dangling short of the seat the
+     way a kid's do on a grown-up's chair. Either way the two
+     pieces stay joined at the hips and the feet end on the
+     chair, never in the air and never past the cushion. */
+  var feetArc = hipDist + (an.bot - hipF) * figH;
+  var ftx, fty;
+  if (feetArc <= backLen){ ftx = ax + bux * feetArc; fty = ay + buy * feetArc; }
+  else { ftx = hipX + sux * (feetArc - backLen); fty = hipY + suy * (feetArc - backLen); }
+  var cdx = ftx - phx, cdy = fty - phy;
+  var clen = Math.sqrt(cdx * cdx + cdy * cdy);
+  var lux2 = sux, luy2 = suy;   /* degenerate case: fall back to the seat direction */
+  if (clen > 1){ lux2 = cdx / clen; luy2 = cdy / clen; }
   /* SETTLED IN, not hovering: each piece is sunk a little along
      its own cushion's normal — (−uy, ux), the body's back side —
      so the back presses into the backrest and the legs press
      into the seat instead of floating over the vinyl */
   var settle = figH * 0.045;
   var thetaT = Math.atan2(-bux, buy);   /* torso frame: local +y runs head → hips, down the backrest */
-  var thetaL = Math.atan2(-sux, suy);   /* legs frame: local +y runs hips → soles, along the seat */
+  var thetaL = Math.atan2(-lux2, luy2); /* legs frame: local +y runs hips → soles, along the contour chord */
   /* sprite top-centre origins: the torso's head centre lands on
      the (settled) pad point; the legs' hip point lands on the
      (settled) figure hip */
   var tOx = ax - buy * settle - bux * (an.head * figH);
   var tOy = ay + bux * settle - buy * (an.head * figH);
-  var lOx = phx - suy * settle - sux * (hipF * figH);
-  var lOy = phy + sux * settle - suy * (hipF * figH);
+  var lOx = phx - luy2 * settle - lux2 * (hipF * figH);
+  var lOy = phy + lux2 * settle - luy2 * (hipF * figH);
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   /* one body piece: a slim contact shadow hugging its underside
