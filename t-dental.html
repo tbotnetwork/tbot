@@ -1352,8 +1352,7 @@ function seatPatient(p, instant){
 function updateCaseBar(){
   if (!chairP) return;
   document.getElementById("caseName").textContent =
-    chairP.caseObj.name + " · " + chairP.caseObj.chips + " SUN CHIPS · STEP " +
-    Math.min(chairP.stepsDone + 1, chairP.caseObj.steps) + " OF " + chairP.caseObj.steps;
+    chairP.caseObj.name + " · " + chairP.caseObj.chips + " SUN CHIPS";
   /* keep the enlarged one-line bar inside the phone's width:
      if a long case name would spill, ease the text down just
      enough to fit — shorter cases keep the full larger size */
