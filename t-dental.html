@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>T Dental</title>
-<meta name="description" content="T Dental — the TBOT dental office game. Dr. TBOT, in his doctor's gown, is your dentist, assisted by his nurse. The waiting room is full of patients in pain, each needing their own procedure. Fix them before patience runs out. 1:15 shift." />
+<meta name="description" content="T Dental — the TBOT dental office game. Dr. TBOT, in his doctor's gown, is your dentist, assisted by his nurse. The waiting room is full of patients in pain, each needing their own procedure. Fix them before patience runs out. 1:00 shift." />
 <style>
   :root{
     color-scheme: light dark;
@@ -374,7 +374,7 @@
     <span class="pill"><span class="lab">TEETH FIXED</span><span id="hudFixed">0</span></span>
     <span class="pill"><span class="lab">SUN CHIPS</span><span class="chips" id="hudChips">0</span></span>
   </div>
-  <span class="timewrap"><span class="pill time" id="hudTime">1:15</span><span class="tbonus" id="timeBonus" aria-hidden="true">+5s</span><span class="tbonus penalty" id="timePenalty" aria-hidden="true">−5s</span></span>
+  <span class="timewrap"><span class="pill time" id="hudTime">1:00</span><span class="tbonus" id="timeBonus" aria-hidden="true">+5s</span><span class="tbonus penalty" id="timePenalty" aria-hidden="true">−5s</span></span>
   <button class="sound-btn" id="btn-sound-game" type="button">SOUND: ON</button>
 </div>
 
@@ -1317,10 +1317,10 @@ function drawPrize(){
    alike; the body language escalates with it (stand → hands-on-hips
    and rocking → arms up, foot tapping, pain star). An empty bar
    walks out untreated, from the bench or from the chair. */
-var ROUND_MS = 75000;
+var ROUND_MS = 60000;
 var mode = "lobby"; /* lobby | playing | over */
 var fixed = 0, chips = 0, walkedOut = 0;
-var timeLeft = 75, lastTickSec = -1, elapsed = 0;
+var timeLeft = 60, lastTickSec = -1, elapsed = 0;
 var waiting = [];       /* up to 3 patients, front first */
 var chairP = null;      /* the patient in the chair */
 var seatTimer = 0, spawnTimer = 0;
@@ -1527,7 +1527,7 @@ function startRound(){
   toolsEl.classList.add("show");
   clearToolMarks();
   fillCast(true);
-  updateHUD(75);
+  updateHUD(timeLeft);
   requestAnimationFrame(measureVH); /* the scene moves up above the bottom stack */
 }
 function endRound(){
