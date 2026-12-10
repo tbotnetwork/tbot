@@ -188,6 +188,9 @@
   .wbubble.s0{ left:30%; }
   .wbubble.s1{ left:55%; }
   .wbubble.s2{ left:80%; }
+  /* on wide screens the slots are far apart, so captions may run
+     wider and shorter — fewer wrapped lines reaching downward */
+  @media (min-width:700px){ .wbubble{ max-width:216px; } }
 
   /* ---------- Job bar: what's in the bay ---------- */
   .job-wrap{
@@ -316,9 +319,6 @@
   .bestpill strong{ color:var(--gold); font-size:16px; letter-spacing:0; margin-left:6px; }
   .bestpill.show{ display:block; }
   .card .sound-btn{ margin-top:14px; box-shadow:none; }
-  .jobkey{ margin:14px auto 0; display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; max-width:400px; text-align:left; }
-  .jobkey div{ font-size:13px; font-weight:700; color:var(--ink-soft); }
-  .jobkey b{ color:var(--card-ink); }
 
   /* end card — the standard TBOT winner card, the same family
      as the Bar & Grill card: game-name title, result line, the
@@ -412,16 +412,6 @@
       <span>Tap the right tool for each car.</span>
       <span>Finish before patience runs out — or they drive off.</span>
       <span>60-second shift. Most SC wins.</span>
-    </div>
-    <div class="jobkey">
-      <div><b>Tire Swap</b> — 10 SC · quick</div>
-      <div><b>Headlight</b> — 10 SC · quick</div>
-      <div><b>Battery</b> — 15 SC</div>
-      <div><b>Oil Change</b> — 15 SC</div>
-      <div><b>Brakes</b> — 30 SC · big job</div>
-      <div><b>Engine Job</b> — 50 SC · big job</div>
-      <div><b>Transmission</b> — 60 SC · biggest</div>
-      <div><b>Big jobs</b> — more taps, more SC</div>
     </div>
     <button class="cta" id="startBtn" type="button">Start Shift</button>
     <p class="bestpill" id="lobbyBest">BEST SHIFT ON THIS DEVICE<strong id="lobbyBestNum">0</strong></p>
@@ -1057,8 +1047,12 @@ function layoutUI(){
   var strip = document.getElementById("bayStrip");
   var sign = document.getElementById("topSign");
   if (strip) strip.style.top = ((sign ? sign.offsetHeight : 54) + 4) + "px";
-  /* waiting captions float in the gap under the desk, above heads */
-  var wbTop = Math.max(Math.round(H * 0.31), Math.round(benchY() - H * 0.225 - 52));
+  /* waiting captions ride in the service-desk band: their tops
+     start a few px under the desk top (0.355H + BAY_DROP), which
+     sits just below the bay car's wheel line — so a caption can
+     never land on the bay car above it, nor reach the queue cars
+     behind the chairs below */
+  var wbTop = Math.round(H * 0.355 + (BAY_DROP || 36) + 4);
   for (var i = 0; i < 3; i++){
     var wb = document.getElementById("wb" + i);
     if (wb){ wb.style.top = wbTop + "px"; wb.style.left = slotX(i) + "px"; }
@@ -1653,27 +1647,9 @@ function drawBay(now){
     drawAntennas(bayP.fig, poseOf(bayP), custX - cfigW / 2, g.base + 4 - cfigH + cbob, cfigW, cfigH);
     ctx.restore();
   }
-  /* problem-spot marker: a pulsing wrench badge where the work is */
-  if (bayP.state === "bay" && !reduced || bayP.state === "bay"){
-    var spot = bayP.job.spot;
-    var fx = bayP.car.flip ? (1 - spot.a) : spot.a;
-    var mx = box.x + box.w * fx;
-    var my = box.y + box.h * spot.f;
-    var pulse = reduced ? 0 : Math.sin(now * 0.008) * 3;
-    var r = 13 + pulse * 0.4;
-    ctx.save();
-    ctx.globalAlpha = carAlpha;
-    ctx.strokeStyle = "rgba(232,106,23,.55)";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(mx, my, r + 6 + pulse, 0, 7); ctx.stroke();
-    ctx.fillStyle = "#e86a17";
-    ctx.beginPath(); ctx.arc(mx, my, r, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 " + Math.round(r * 1.15) + "px ui-rounded, system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("!", mx, my + r * 0.42);
-    ctx.restore();
-  }
+  /* no marker is drawn on the car itself: the job spot is shown
+     by TBOT hurrying to it and working there, and the Issue pill
+     up top names the problem — the car's body stays clean */
   /* fixed sparkle over the spot */
   if (bayP.state === "fixed"){
     var spot2 = bayP.job.spot;
