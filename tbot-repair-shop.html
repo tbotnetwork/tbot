@@ -339,6 +339,10 @@
   .newbest.show{ display:block; }
   .over-rank{ font-size:20px; font-weight:800; margin:0 0 6px; line-height:1.3; }
   .over-rank.note{ font-size:13.5px; font-weight:600; color:var(--ink-soft); }
+  /* the book rank line: hidden until a scorebook read lands —
+     a book that never answers leaves the card without a rank */
+  #rankLine{ display:none; }
+  #rankLine.show{ display:block; }
   .rate-box{ margin:0 0 10px; }
   .rate-label{ font-size:15px; font-weight:800; margin:0 0 4px; }
   .over-btns{ display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin-top:2px; }
@@ -414,6 +418,7 @@
       <span>60-second shift. Most SC wins.</span>
     </div>
     <button class="cta" id="startBtn" type="button">Start Shift</button>
+    <p class="bestpill" id="lobbyBeat">NUMBER TO BEAT<strong id="lobbyBeatNum"></strong></p>
     <p class="bestpill" id="lobbyBest">BEST SHIFT ON THIS DEVICE<strong id="lobbyBestNum">0</strong></p>
     <br /><button class="sound-btn" id="btn-sound-lobby" type="button">SOUND: ON</button>
   </div>
@@ -426,6 +431,7 @@
     <p class="over-result" id="finalJobs">You finished 0 jobs</p>
     <p class="over-tier" id="finalScore">0 SC</p>
     <p class="newbest" id="newBest">★ New best shift on this device!</p>
+    <p class="over-rank" id="rankLine"></p>
     <p class="over-rank note" id="subStats"></p>
     <div class="rate-box" id="starsBox">
       <p class="rate-label">Rate this game:</p>
@@ -1003,6 +1009,168 @@ function renderStars(){
   }
 })();
 
+/* ---------------- Ranking: the book read back ----------------
+   The same book the shifts post to, read back through its
+   public gviz feed — the fleet pattern the other book games
+   run. Feed columns are Timestamp / Name / Points / Jobs Done /
+   Drove Off / Stars: a row with Points and Jobs Done values is
+   one finished shift; a row carrying only Stars is a rating.
+   Two standings come out of the one read:
+   — the lobby's NUMBER TO BEAT: the best single shift in the
+     book, ranked by Jobs Done first with SC (Points) breaking
+     the tie — this game's $10 competition rule;
+   — the end card's rank: players are the DISTINCT device tags
+     in the book, each ranked by their own best shift (Jobs
+     Done, then SC), and the player is told "You rank #N of M
+     players" for the shift just played.
+   The read is fetch first with a script-tag (JSONP) fallback —
+   a gviz read loaded as a <script> with a responseHandler is
+   not a fetch, so CORS never gets a vote from inside the
+   sandboxed iframe the game ships in. Everything fails
+   silently: if the feed cannot be read, or the book holds no
+   finished shift yet, the pill and the rank line simply stay
+   hidden — the game never blocks and no number is invented. */
+var SCORE_FEED_URL = "https://docs.google.com/spreadsheets/d/1LyfLTset6uJGl39ll0jaAuLWKwwmiZOSsVmRdt8EybM/gviz/tq?tqx=out:json&sheet=Form%20Responses%201";
+var SCORE_JSONP_BASE = "https://docs.google.com/spreadsheets/d/1LyfLTset6uJGl39ll0jaAuLWKwwmiZOSsVmRdt8EybM/gviz/tq?tqx=out:json%3BresponseHandler:";
+var bookPlayers = null; /* bare Guest tag -> that player's best shift { jobs, pts }; null until a read lands */
+var bookTop = null;     /* the best single shift in the book { jobs, pts }; null until a read lands */
+
+/* One shift against another, this game's order: more jobs
+   wins; equal jobs, more SC wins. */
+function shiftBeats(a, b){ return a.jobs > b.jobs || (a.jobs === b.jobs && a.pts > b.pts); }
+
+function renderBeat(){
+  var pill = document.getElementById("lobbyBeat");
+  if (!pill) return;
+  if (!bookTop){ pill.classList.remove("show"); return; }
+  document.getElementById("lobbyBeatNum").textContent =
+    bookTop.jobs + (bookTop.jobs === 1 ? " JOB" : " JOBS") + " · " + bookTop.pts + " SC";
+  pill.classList.add("show");
+}
+/* One scorebook cell as a number, or null. gviz types each
+   column from the sheet's contents, so a value the form wrote
+   as a number can come back as a STRING ("15") whenever the
+   column reads as text — accept both, or whole rows silently
+   vanish and the ranking never loads. */
+function cellNum(c, idx){
+  if (!c || !c[idx]) return null;
+  var v = c[idx].v;
+  if (typeof v === "number") return v;
+  if (typeof v === "string" && v.trim() !== ""){
+    var n = Number(v);
+    if (isFinite(n)) return n;
+  }
+  return null;
+}
+function guestTagOf(name){
+  if (name == null) return null;
+  var m = /^Guest-([A-Za-z0-9]{8})$/.exec(String(name).trim());
+  return m ? m[1] : null;
+}
+/* One parsed gviz payload -> { players, top }, or null when the
+   payload carries no table (an error page, a sign-in wall) — a
+   failed read, not an empty book. A table with no finished-shift
+   rows is a good read of an empty book: players {} and top null,
+   and both standings stay hidden. */
+function bookFromGviz(data){
+  if (!data || !data.table || !data.table.rows) return null;
+  var players = {}, top = null;
+  data.table.rows.forEach(function(rw){
+    if (!rw || !rw.c) return;
+    var tag = guestTagOf(rw.c[1] && rw.c[1].v != null ? rw.c[1].v : null);
+    if (!tag) return; /* not a Guest-tag row — it belongs to no player */
+    var pts = cellNum(rw.c, 2), jobs = cellNum(rw.c, 3);
+    if (pts === null || jobs === null) return; /* a rating-only row carries no shift */
+    var shift = { jobs: jobs, pts: pts };
+    if (!players[tag] || shiftBeats(shift, players[tag])) players[tag] = shift;
+    if (!top || shiftBeats(shift, top)) top = shift;
+  });
+  return { players: players, top: top };
+}
+function applyBook(book){
+  bookPlayers = book.players;
+  bookTop = book.top;
+  renderBeat();
+  if (mode === "over") renderRank();
+}
+/* The script-tag road to the same feed (see the header note).
+   Same contract as the fetch read: cb(ok). */
+var jsonpSeq = 0;
+function fetchBookJsonp(cb){
+  var name = "__tbotRepairBookCb" + (++jsonpSeq);
+  var script = document.createElement("script");
+  var done = false;
+  var timer = setTimeout(function(){ finish(false); }, 9000);
+  function finish(ok){
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try { delete window[name]; } catch(e) { window[name] = undefined; }
+    if (script.parentNode) script.parentNode.removeChild(script);
+    cb(ok);
+  }
+  window[name] = function(data){
+    var book = null;
+    try { book = bookFromGviz(data); } catch(e) {}
+    if (book){ applyBook(book); finish(true); } else finish(false);
+  };
+  script.onerror = function(){ finish(false); };
+  script.src = SCORE_JSONP_BASE + name + "&sheet=Form%20Responses%201&_cb=" +
+    Date.now() + Math.floor(Math.random() * 1000000);
+  document.head.appendChild(script);
+}
+function fetchBook(cb){
+  var done = false;
+  function finish(ok){ if (done) return; done = true; if (cb) cb(ok); }
+  /* Cache-bust every read: without it the gviz endpoint (and
+     the phone's HTTP cache in front of it) can hand back a
+     snapshot taken before the latest rows landed. */
+  var url = SCORE_FEED_URL + "&_cb=" + Date.now() + Math.floor(Math.random() * 1000000);
+  try {
+    fetch(url).then(function(r){ return r.text(); }).then(function(text){
+      var a = text.indexOf("{"), b = text.lastIndexOf("}");
+      var book = null;
+      if (a >= 0 && b > a){
+        try { book = bookFromGviz(JSON.parse(text.slice(a, b + 1))); } catch(e) {}
+      }
+      if (book){ applyBook(book); finish(true); }
+      else fetchBookJsonp(finish);
+    }).catch(function(){ fetchBookJsonp(finish); });
+  } catch(e) { fetchBookJsonp(finish); }
+}
+/* The end card's standing: each player counted once, on their
+   best shift in the book. The shift just played counts in
+   locally for this player — their row may still be landing in
+   the book — so the rank answers for THIS shift, against the
+   book as read. */
+function renderRank(){
+  var line = document.getElementById("rankLine");
+  if (!line) return;
+  line.classList.remove("show");
+  if (!bookPlayers) return; /* the book never answered — the card stands without a rank */
+  var tags = Object.keys(bookPlayers);
+  if (!tags.length) return; /* an empty book ranks nobody */
+  var myTag = getDeviceTag();
+  var mine = { jobs: jobsDone, pts: points };
+  if (bookPlayers[myTag] && shiftBeats(bookPlayers[myTag], mine)) mine = bookPlayers[myTag];
+  var inBook = !!bookPlayers[myTag];
+  if (!inBook && mine.jobs === 0 && mine.pts === 0) return; /* a scoreless first shift has no standing yet */
+  var rows = [];
+  tags.forEach(function(t){ rows.push({ tag: t, best: t === myTag ? mine : bookPlayers[t] }); });
+  if (!inBook) rows.push({ tag: myTag, best: mine });
+  rows.sort(function(a, b){
+    if (shiftBeats(b.best, a.best)) return 1;
+    if (shiftBeats(a.best, b.best)) return -1;
+    return a.tag < b.tag ? -1 : 1;
+  });
+  var rank = 0;
+  rows.forEach(function(r, i){ if (r.tag === myTag) rank = i + 1; });
+  if (!rank) return;
+  line.textContent = "You rank #" + rank + " of " + rows.length + (rows.length === 1 ? " player" : " players");
+  line.classList.add("show");
+}
+fetchBook(); /* the lobby's number to beat reads at load; the game never waits on it */
+
 /* ---------------- Customers: the waiting area + the bay ----------------
    Every customer is a TBOT person with their OWN car and their OWN
    job. Patience drains in the waiting area and in the bay alike;
@@ -1291,6 +1459,8 @@ function endRound(){
   renderLobbyBest();
   renderSound();
   document.getElementById("endcard").hidden = false;
+  renderRank(); /* paints at once from any read already in hand */
+  fetchBook();  /* a fresh read of the book repaints the rank when it lands */
 }
 document.getElementById("startBtn").addEventListener("click", startRound);
 document.getElementById("againBtn").addEventListener("click", function(){ postShiftToScorebook(); startRound(); });
