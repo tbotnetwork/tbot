@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>The Debt — A Christmas Mafia Choice Story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0; background: #07080d; color: #f2ede3;
+        font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        touch-action: manipulation; overflow: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
+      #app { display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto; position: relative; background: #0b0d16; box-shadow: 0 0 60px rgba(0,0,0,.8); }
+
+      /* ============ HUD ============ */
+      #hud {
+        position: relative; z-index: 30; padding: 8px 10px 7px;
+        background: linear-gradient(180deg, #141726, #0d0f1a);
+        border-bottom: 2px solid #b3202a;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px;
+      }
+      .meter { display: flex; align-items: center; gap: 7px; min-height: 22px; border-radius: 6px; padding: 1px 4px; }
+      .meter label { font-family: "Bebas Neue", sans-serif; font-size: 14px; letter-spacing: 1.2px; color: #cfc8b8; flex: none; white-space: nowrap; }
+      .meter .bar { flex: 1; height: 10px; background: #23263a; border-radius: 5px; overflow: hidden; border: 1px solid #000; }
+      .meter .bar i { display: block; height: 100%; width: 50%; border-radius: 5px; transition: width .7s cubic-bezier(.2,.8,.3,1); }
+      #barLoyalty { background: linear-gradient(90deg, #2f6fb2, #57a7e8); }
+      #barHeat { background: linear-gradient(90deg, #c46a1b, #e02424); }
+      .meter .val { font-weight: 700; font-size: 15px; min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+      .meter.cash { grid-column: 1 / -1; }
+      .meter.cash label { color: #ffd97a; }
+      #barCash { background: linear-gradient(90deg, #8a6d1f, #f2c230); }
+      .meter.cash .val { color: #ffd97a; min-width: 44px; }
+      .meter .goal { font-size: 12.5px; color: #9d97a8; font-weight: 600; white-space: nowrap; }
+      .meter.flash { animation: mflash .8s ease; }
+      @keyframes mflash { 0%,100% { background: transparent; } 30% { background: rgba(242,194,48,.28); } }
+      .meter.flash-bad { animation: mflashbad .8s ease; }
+      @keyframes mflashbad { 0%,100% { background: transparent; } 30% { background: rgba(224,36,36,.30); } }
+      #giftrow { grid-column: 1 / -1; display: flex; gap: 10px; }
+      .giftchip {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+        background: #171a2c; border: 1px solid #33375a; border-radius: 8px; padding: 4px 6px;
+        font-family: "Bebas Neue", sans-serif; letter-spacing: 1.2px; font-size: 15px; color: #e8e2d2;
+      }
+      .giftchip b { color: #ff5b4d; font-size: 17px; }
+      .giftchip.banked b { color: #f2c230; }
+      .giftchip svg { flex: none; }
+
+      /* ============ STAGE ============ */
+      #stageWrap { position: relative; flex: 1; overflow: hidden; background: #0a0c14; }
+      #stageInner { position: absolute; inset: 0; transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+      #stageInner.pan-l { transform: translateX(5%) scale(1.07); }
+      #stageInner.pan-r { transform: translateX(-5%) scale(1.07); }
+      #stageInner.pan-c { transform: translateX(0) scale(1.02); }
+      .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+      .scene.active { display: block; }
+      .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; }
+
+      /* scene palettes */
+      .scene-home { background: linear-gradient(180deg, #2b2118 0%, #3a2c1e 55%, #241a12 100%); }
+      .scene-home .floor { background: #1c130c; }
+      .scene-street { background: linear-gradient(180deg, #10182e 0%, #1b2745 52%, #2c3a5e 78%, #46587e 100%); }
+      .scene-street .floor { background: linear-gradient(180deg, #dfe7f2, #aebdd2); height: 13%; }
+      .scene-lot { background: linear-gradient(180deg, #0d1424, #1a2542 55%, #28355a 100%); }
+      .scene-lot .floor { background: linear-gradient(180deg, #cfd9e8, #97a7c0); height: 13%; }
+      .scene-toystore { background: linear-gradient(180deg, #33231a 0%, #4a3220 60%, #2c1d12 100%); }
+      .scene-toystore .floor { background: #20140b; }
+      .scene-donhouse { background: linear-gradient(180deg, #2e1420 0%, #46202c 58%, #2a1219 100%); }
+      .scene-donhouse .floor { background: #1d0b11; }
+      .scene-alley { background: linear-gradient(180deg, #0a0d18 0%, #131828 60%, #0a0c14 100%); }
+      .scene-alley .floor { background: linear-gradient(180deg, #c3cede, #8b99b1); height: 12%; }
+      .scene-drive { background: linear-gradient(180deg, #0a1122 0%, #16223f 55%, #1f2c4e 100%); }
+
+      .deco { position: absolute; pointer-events: none; }
+      .lights { position: absolute; display: flex; justify-content: space-between; pointer-events: none; padding: 0 4px; }
+      .lights i { width: 8px; height: 8px; border-radius: 50%; flex: none; animation: twinkle 1.6s ease-in-out infinite; box-shadow: 0 0 8px 2px currentColor; }
+      @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+      .treelight { animation: twinkle 1.4s ease-in-out infinite; }
+      .lampglow { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,120,.5), rgba(255,214,120,0) 65%); pointer-events: none; }
+
+      /* snow */
+      .snowlayer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+      .flake { position: absolute; top: -4%; border-radius: 50%; background: #fff; opacity: .9; animation: snowfall linear infinite; }
+      @keyframes snowfall { 0% { transform: translate3d(0,-4vh,0); } 100% { transform: translate3d(var(--sway,20px), 108vh, 0); } }
+
+      /* driving scene */
+      .skyline { position: absolute; left: 0; width: 200%; display: flex; align-items: flex-end; pointer-events: none; }
+      .skyline.far { bottom: 26%; height: 46%; animation: scrollx 26s linear infinite; opacity: .55; }
+      .skyline.near { bottom: 24%; height: 58%; animation: scrollx 11s linear infinite; }
+      .skyline .bld { flex: none; margin-right: 14px; background: #0d1526; position: relative; border-top: 3px solid #1d2c4e; }
+      .skyline.near .bld { background: #131f38; }
+      .skyline .bld::after { content: ""; position: absolute; inset: 12% 14%; background-image: radial-gradient(circle, #ffd76e 1.6px, transparent 1.8px); background-size: 13px 15px; opacity: .8; }
+      @keyframes scrollx { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      .road { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(180deg, #39415c, #20263c 40%, #141828); overflow: hidden; }
+      .road::after { content: ""; position: absolute; left: 0; width: 200%; top: 46%; height: 7px; background-image: linear-gradient(90deg, #e8e2c8 0 46px, transparent 46px 92px); animation: scrollx 0.7s linear infinite; }
+      #car { position: absolute; bottom: 6.5%; left: 50%; width: min(78%, 400px); transform: translateX(-50%); z-index: 5; animation: carbob .5s ease-in-out infinite alternate; }
+      @keyframes carbob { from { margin-bottom: 0; } to { margin-bottom: 3px; } }
+      .wheel { transform-box: fill-box; transform-origin: center; animation: spin .55s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* ============ CHARACTERS ============ */
+      :root { --cw: clamp(118px, 36vw, 178px); }
+      .char { position: absolute; bottom: 9%; width: var(--cw); z-index: 8; transition: transform 1.15s cubic-bezier(.35,.05,.3,1), opacity .5s; will-change: transform; }
+      .char svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .char.pos-l { left: 2.5%; }
+      .char.pos-c { left: calc(50% - var(--cw) / 2); }
+      .char.pos-r { right: 2.5%; }
+      .char.enter-l { transform: translateX(-62vw); }
+      .char.enter-r { transform: translateX(62vw); }
+      .char.exit-l { transform: translateX(-62vw); opacity: .0; }
+      .char.exit-r { transform: translateX(62vw); opacity: .0; }
+      .char.in { transform: translateX(0); }
+      .char.dim { filter: brightness(.72) saturate(.85); }
+      .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
+      @keyframes breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.016); } }
+      .char.walking .fig { animation: walkbob .26s ease-in-out infinite alternate; }
+      @keyframes walkbob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+      .legL, .legR { transform-box: fill-box; transform-origin: 50% 0%; }
+      .char.walking .legL { animation: swing .26s ease-in-out infinite alternate; }
+      .char.walking .legR { animation: swing .26s ease-in-out infinite alternate-reverse; }
+      @keyframes swing { from { transform: rotate(13deg); } to { transform: rotate(-13deg); } }
+      .armR { transform-box: fill-box; transform-origin: 50% 6%; }
+      .char.speaking .armR { animation: gesture .55s ease-in-out infinite alternate; }
+      @keyframes gesture { from { transform: rotate(-4deg); } to { transform: rotate(-26deg); } }
+      .armL { transform-box: fill-box; transform-origin: 50% 6%; }
+      .char.speaking .armL { animation: gestureL .7s ease-in-out infinite alternate; }
+      @keyframes gestureL { from { transform: rotate(3deg); } to { transform: rotate(12deg); } }
+      .ant-ball { transition: opacity .07s ease, transform .07s ease; transform-box: fill-box; transform-origin: center; }
+      #stageWrap.blink .ant-ball { opacity: .15; transform: scale(.55); }
+      .char .shadow { position: absolute; bottom: -6px; left: 12%; width: 76%; height: 14px; background: radial-gradient(ellipse, rgba(0,0,0,.5), transparent 70%); }
+
+      /* ============ DIALOGUE ============ */
+      #dialogue {
+        position: relative; z-index: 30; margin: 0 10px; margin-bottom: 10px;
+        background: linear-gradient(180deg, rgba(16,18,30,.97), rgba(9,10,17,.98));
+        border: 2px solid #3a3f5e; border-top: 3px solid #b3202a; border-radius: 14px;
+        padding: 26px 16px 14px; min-height: 128px; cursor: pointer; user-select: none;
+      }
+      #nameplate {
+        position: absolute; top: -15px; left: 14px; background: #b3202a; color: #fff;
+        font-family: "Bebas Neue", sans-serif; letter-spacing: 2px; font-size: 17px;
+        padding: 4px 14px 2px; border-radius: 7px; border: 1.5px solid #ffd97a; white-space: nowrap;
+        max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis;
+      }
+      #nameplate.narr { background: #2b3050; border-color: #6a7194; }
+      #dlgText { font-size: 19.5px; line-height: 1.42; font-weight: 500; min-height: 82px; }
+      #dlgHint { position: absolute; right: 14px; bottom: 8px; font-size: 12.5px; color: #9d97a8; font-weight: 600; letter-spacing: .6px; animation: pulse 1.4s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+      /* ============ CHOICES ============ */
+      #choices { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); display: none; flex-direction: column; gap: 10px; background: linear-gradient(180deg, transparent, rgba(5,6,10,.88) 30%); }
+      #choices.show { display: flex; }
+      .choice-btn {
+        min-height: 60px; padding: 13px 16px; border-radius: 13px; text-align: left;
+        background: linear-gradient(180deg, #232842, #171b30); color: #fff;
+        border: 2px solid #f2c230; font-size: 18.5px; font-weight: 700; line-height: 1.25;
+        box-shadow: 0 4px 0 #7a5d10, 0 8px 18px rgba(0,0,0,.55);
+      }
+      .choice-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #7a5d10; }
+      .choice-btn .csub { display: block; font-size: 14px; font-weight: 600; color: #ffd97a; margin-top: 3px; }
+      .choice-btn.locked { border-color: #4a4f6e; color: #8b90a8; box-shadow: none; background: #14172a; }
+      .choice-btn.locked .csub { color: #e0564f; }
+      .choice-btn:disabled { cursor: not-allowed; }
+
+      /* toast */
+      #toast {
+        position: absolute; top: 12px; left: 50%; transform: translate(-50%, -16px); z-index: 25;
+        background: rgba(10,11,20,.94); border: 1.5px solid #f2c230; color: #ffe9a8; border-radius: 999px;
+        padding: 8px 18px; font-weight: 700; font-size: 16px; opacity: 0; pointer-events: none; transition: all .35s ease; white-space: nowrap;
+        max-width: 94%; overflow: hidden; text-overflow: ellipsis;
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+      #toast.bad { border-color: #e02424; color: #ffb3ab; }
+
+      /* chapter card */
+      #chapterCard { position: absolute; inset: 0; z-index: 26; display: none; align-items: center; justify-content: center; background: rgba(4,5,9,.72); text-align: center; padding: 20px; }
+      #chapterCard.show { display: flex; }
+      #chapterCard .cc-in { animation: ccin 1s ease both; }
+      @keyframes ccin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      #chapterCard h2 { font-family: "Bebas Neue", sans-serif; font-size: 44px; letter-spacing: 3px; margin: 0 0 4px; color: #fff; }
+      #chapterCard p { margin: 0; color: #ffd97a; font-size: 18px; font-weight: 600; letter-spacing: 1px; }
+
+      /* ============ SCREENS ============ */
+      .screen { position: absolute; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 26px 22px calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); overflow-y: auto; }
+      .screen.show { display: flex; }
+      #titleScreen { background: radial-gradient(120% 90% at 50% 0%, #2a1220 0%, #12142a 55%, #07080d 100%); }
+      .title-kicker { font-family: "Bebas Neue", sans-serif; letter-spacing: 5px; color: #ff5b4d; font-size: 16px; margin-bottom: 2px; }
+      h1.title { font-family: "Bebas Neue", sans-serif; font-size: clamp(64px, 19vw, 104px); line-height: .92; margin: 0; color: #fff; text-shadow: 0 4px 0 #b3202a, 0 10px 34px rgba(0,0,0,.7); letter-spacing: 2px; }
+      .title-sub { font-family: "Bebas Neue", sans-serif; font-size: clamp(19px, 5.4vw, 25px); letter-spacing: 3.5px; color: #ffd97a; margin: 10px 0 4px; }
+      .title-tag { font-size: 16.5px; color: #cfc8b8; max-width: 400px; line-height: 1.45; margin: 8px 0 0; }
+      .prize-note { margin: 18px 0 4px; background: rgba(242,194,48,.12); border: 1.5px dashed #f2c230; color: #ffe9a8; border-radius: 12px; padding: 11px 15px; font-size: 16px; font-weight: 600; line-height: 1.4; max-width: 420px; }
+      .big-btn {
+        width: 100%; max-width: 400px; min-height: 62px; margin-top: 14px; border-radius: 14px; border: none;
+        font-family: "Bebas Neue", sans-serif; font-size: 25px; letter-spacing: 2.5px; padding: 12px 16px 9px;
+      }
+      .big-btn.primary { background: linear-gradient(180deg, #d42b35, #9c1620); color: #fff; box-shadow: 0 5px 0 #5d0d13, 0 10px 22px rgba(0,0,0,.5); border: 1.5px solid #ffd97a; }
+      .big-btn.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #5d0d13; }
+      .big-btn.ghost { background: #171b30; color: #e8e2d2; border: 2px solid #4a507a; box-shadow: 0 4px 0 #0c0e1a; }
+      .big-btn.ghost:active { transform: translateY(2px); }
+      .mini-cast { display: flex; gap: 2px; justify-content: center; margin-top: 10px; }
+      .mini-cast .char { position: relative; bottom: auto; width: 74px; }
+
+      #endScreen { background: radial-gradient(120% 90% at 50% 0%, #14261a 0%, #101426 55%, #07080d 100%); justify-content: flex-start; padding-top: 34px; }
+      #endScreen h2 { font-family: "Bebas Neue", sans-serif; font-size: clamp(38px, 11vw, 54px); letter-spacing: 2.5px; margin: 0; color: #fff; }
+      #endNote { font-size: 17px; line-height: 1.5; color: #e8e2d2; max-width: 430px; margin: 10px 0 2px; }
+      .end-gifts { font-family: "Bebas Neue", sans-serif; color: #ff5b4d; font-size: 30px; letter-spacing: 2px; margin-top: 12px; }
+      .end-gifts b { font-size: 58px; color: #fff; }
+      .end-banked { font-family: "Bebas Neue", sans-serif; color: #f2c230; font-size: 21px; letter-spacing: 2px; }
+      .end-meters { display: flex; gap: 10px; margin: 14px 0 2px; flex-wrap: wrap; justify-content: center; }
+      .end-meters .em { background: #171b30; border: 1px solid #3a3f5e; border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 16px; }
+      .end-meters .em span { display: block; font-family: "Bebas Neue", sans-serif; font-weight: 400; letter-spacing: 1.5px; font-size: 13px; color: #9d97a8; }
+      #goalLine { font-size: 16.5px; font-weight: 700; color: #ffd97a; margin-top: 8px; max-width: 430px; line-height: 1.4; }
+      .name-row { display: flex; gap: 9px; width: 100%; max-width: 400px; margin-top: 16px; }
+      .name-row input { flex: 1; min-height: 54px; border-radius: 12px; border: 2px solid #4a507a; background: #0d0f1a; color: #fff; font-size: 18px; font-weight: 600; padding: 10px 14px; min-width: 0; }
+      .name-row button { flex: none; min-height: 54px; border-radius: 12px; border: 1.5px solid #ffd97a; background: #b3202a; color: #fff; font-family: "Bebas Neue", sans-serif; font-size: 19px; letter-spacing: 1.5px; padding: 8px 16px 5px; }
+      #bankedMsg { font-size: 15px; color: #8fe3a0; font-weight: 700; min-height: 20px; margin-top: 7px; }
+
+      /* scorebook modal */
+      #scoreModal { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(3,4,8,.82); padding: 18px; }
+      #scoreModal.show { display: flex; }
+      .score-card { width: 100%; max-width: 430px; max-height: 82dvh; overflow-y: auto; background: linear-gradient(180deg, #181b30, #0e101d); border: 2px solid #f2c230; border-radius: 16px; padding: 20px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .score-card h3 { font-family: "Bebas Neue", sans-serif; font-size: 32px; letter-spacing: 2.5px; margin: 0 0 2px; text-align: center; color: #fff; }
+      .score-card .sc-note { text-align: center; color: #ffd97a; font-size: 14.5px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
+      .score-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; background: #12152a; margin-bottom: 6px; font-size: 17px; }
+      .score-row .rank { font-family: "Bebas Neue", sans-serif; font-size: 20px; width: 30px; text-align: center; color: #9d97a8; flex: none; }
+      .score-row.top .rank { color: #f2c230; }
+      .score-row .nm { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+      .score-row .gf { font-weight: 700; color: #ff5b4d; white-space: nowrap; }
+      .score-row .ht { color: #9d97a8; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+      .score-empty { text-align: center; color: #9d97a8; font-size: 16px; padding: 16px 0; line-height: 1.5; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .fig, .char.walking .fig, .flake, .skyline, .road::after, .wheel, .lights i { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+        #stageInner { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- HUD -->
+      <header id="hud">
+        <div class="meter" id="mLoyalty"><label>LOYALTY</label><div class="bar"><i id="barLoyalty"></i></div><span class="val" id="valLoyalty">50</span></div>
+        <div class="meter" id="mHeat"><label>HEAT</label><div class="bar"><i id="barHeat"></i></div><span class="val" id="valHeat">5</span></div>
+        <div class="meter cash" id="mCash"><label>GIFT FUND</label><div class="bar"><i id="barCash"></i></div><span class="val" id="valCash">$40</span><span class="goal">goal $500</span></div>
+        <div id="giftrow">
+          <div class="giftchip"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="#b3202a"/><rect x="10.6" y="9" width="2.8" height="12" fill="#f2c230"/><rect x="2" y="5" width="20" height="4.4" rx="1.5" fill="#d42b35"/><rect x="10.6" y="5" width="2.8" height="4.4" fill="#f2c230"/><path d="M12 5c-2.6 0-4-1.2-4-2.6C8 1 9 .4 10 .4c1.4 0 2 1.4 2 3.4 0-2 .6-3.4 2-3.4 1 0 2 .6 2 2C16 3.8 14.6 5 12 5Z" fill="#f2c230"/></svg> GIFTS&nbsp;<b id="valGifts">0</b></div>
+          <div class="giftchip banked">BANKED&nbsp;<b id="valBanked">0</b></div>
+        </div>
+      </header>
+
+      <!-- STAGE -->
+      <div id="stageWrap">
+        <div id="stageInner">
+          <!-- HOME -->
+          <div class="scene scene-home" data-scene="home">
+            <svg class="deco" style="right:6%;top:8%" width="120" height="130" viewBox="0 0 120 130"><rect x="4" y="4" width="112" height="96" fill="#16223f" stroke="#0a0c14" stroke-width="5"/><rect x="56" y="4" width="5" height="96" fill="#0a0c14"/><rect x="4" y="50" width="112" height="5" fill="#0a0c14"/><circle cx="30" cy="26" r="9" fill="#e8ecf4" opacity=".85"/></svg>
+            <svg class="deco" style="left:4%;bottom:15%" width="92" height="150" viewBox="0 0 92 150"><polygon points="46,6 66,44 52,44 74,84 58,84 82,126 10,126 34,84 18,84 40,44 26,44" fill="#1d4d2b"/><rect x="40" y="126" width="12" height="14" fill="#4a3220"/><circle class="treelight" cx="46" cy="34" r="3.4" fill="#f2c230"/><circle class="treelight" style="animation-delay:.4s" cx="34" cy="66" r="3.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.8s" cx="58" cy="70" r="3.4" fill="#57a7e8"/><circle class="treelight" style="animation-delay:.2s" cx="28" cy="102" r="3.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.6s" cx="46" cy="98" r="3.4" fill="#f2c230"/><circle class="treelight" style="animation-delay:1s" cx="64" cy="106" r="3.4" fill="#57a7e8"/><polygon points="46,0 49,7 56,8 50,12 52,19 46,15 40,19 42,12 36,8 43,7" fill="#f2c230"/></svg>
+            <div class="lights" data-lights style="left:0;right:0;top:5%"></div>
+            <div class="deco" style="left:38%;bottom:14.5%;width:150px;height:44px;background:#5d1f24;border-radius:10px 10px 0 0;border:3px solid #3c1216"></div>
+            <div class="floor"></div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <!-- STREET -->
+          <div class="scene scene-street" data-scene="street">
+            <svg class="deco" style="left:0;top:0" width="100%" height="78%" preserveAspectRatio="none" viewBox="0 0 400 300"><g fill="#0d1526"><rect x="0" y="70" width="62" height="230"/><rect x="70" y="40" width="54" height="260"/><rect x="132" y="95" width="70" height="205"/><rect x="290" y="55" width="58" height="245"/><rect x="352" y="100" width="48" height="200"/></g><g fill="#ffd76e" opacity=".75"><rect x="12" y="90" width="8" height="10"/><rect x="30" y="130" width="8" height="10"/><rect x="84" y="70" width="8" height="10"/><rect x="146" y="120" width="8" height="10"/><rect x="305" y="90" width="8" height="10"/><rect x="322" y="140" width="8" height="10"/><rect x="362" y="130" width="8" height="10"/></g></svg>
+            <div class="deco" style="left:16%;top:34%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:150px;background:#0a0c14;margin:26px auto 0"></div><div style="width:16px;height:16px;border-radius:50%;background:#ffd76e;box-shadow:0 0 18px 6px rgba(255,215,110,.65);margin:-176px auto 0"></div></div>
+            <div class="deco" style="right:14%;top:30%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:170px;background:#0a0c14;margin:26px auto 0"></div><div style="width:16px;height:16px;border-radius:50%;background:#ffd76e;box-shadow:0 0 18px 6px rgba(255,215,110,.65);margin:-196px auto 0"></div></div>
+            <div class="lights" data-lights style="left:2%;right:2%;top:9%"></div>
+            <div class="floor"></div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <!-- PARKING LOT -->
+          <div class="scene scene-lot" data-scene="lot">
+            <svg class="deco" style="left:0;top:0" width="100%" height="80%" preserveAspectRatio="none" viewBox="0 0 400 300"><g fill="#0a1120"><rect x="0" y="110" width="90" height="190"/><rect x="300" y="90" width="100" height="210"/><rect x="120" y="150" width="160" height="150"/></g><g fill="#ffd76e" opacity=".6"><rect x="20" y="140" width="9" height="11"/><rect x="48" y="180" width="9" height="11"/><rect x="322" y="130" width="9" height="11"/><rect x="352" y="170" width="9" height="11"/></g></svg>
+            <svg class="deco" style="left:5%;bottom:12%" width="180" height="86" viewBox="0 0 180 86"><path d="M8 62 L22 34 Q24 28 34 27 L52 25 L66 10 Q70 6 78 6 L118 6 Q126 6 131 12 L146 26 L160 29 Q170 31 171 40 L172 62 Q172 68 165 68 L156 68 A20 20 0 0 0 116 68 L62 68 A20 20 0 0 0 22 68 L14 68 Q8 68 8 62Z" fill="#101623" stroke="#2c3a5e" stroke-width="2"/><rect x="72" y="12" width="40" height="15" rx="3" fill="#27354f"/><circle cx="42" cy="68" r="13" fill="#05070c" stroke="#39466a" stroke-width="3"/><circle cx="136" cy="68" r="13" fill="#05070c" stroke="#39466a" stroke-width="3"/></svg>
+            <div class="deco" style="right:10%;top:26%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:180px;background:#0a0c14;margin:26px auto 0"></div><div style="width:16px;height:16px;border-radius:50%;background:#ffd76e;box-shadow:0 0 18px 6px rgba(255,215,110,.65);margin:-206px auto 0"></div></div>
+            <div class="floor"></div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <!-- TOY STORE -->
+          <div class="scene scene-toystore" data-scene="toystore">
+            <div class="deco" style="left:0;right:0;top:4%;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:8px;color:#ffd97a;text-shadow:0 2px 0 #7a2b10">KOWALSKI'S TOYS</div>
+            <svg class="deco" style="left:3%;top:20%" width="44%" height="52%" viewBox="0 0 200 220" preserveAspectRatio="none"><rect x="0" y="0" width="200" height="220" fill="#241408"/><g><rect x="12" y="18" width="40" height="30" fill="#b3202a"/><rect x="60" y="14" width="30" height="34" fill="#2f6fb2"/><rect x="98" y="20" width="44" height="28" fill="#f2c230"/><rect x="150" y="16" width="36" height="32" fill="#1d7a44"/><rect x="0" y="52" width="200" height="7" fill="#5d4020"/><rect x="16" y="76" width="34" height="34" fill="#f2c230"/><rect x="58" y="80" width="44" height="30" fill="#1d7a44"/><rect x="110" y="74" width="30" height="36" fill="#b3202a"/><rect x="148" y="78" width="38" height="32" fill="#7a4fa3"/><rect x="0" y="114" width="200" height="7" fill="#5d4020"/><rect x="12" y="136" width="46" height="30" fill="#2f6fb2"/><rect x="66" y="140" width="30" height="26" fill="#b3202a"/><rect x="104" y="134" width="40" height="32" fill="#f2c230"/><rect x="152" y="138" width="34" height="28" fill="#2f6fb2"/><rect x="0" y="170" width="200" height="7" fill="#5d4020"/><rect x="20" y="188" width="52" height="24" fill="#d4691e"/><rect x="84" y="186" width="44" height="26" fill="#1d7a44"/><rect x="140" y="188" width="42" height="24" fill="#b3202a"/></g></svg>
+            <svg class="deco" style="right:4%;top:22%" width="86" height="140" viewBox="0 0 92 150"><polygon points="46,6 66,44 52,44 74,84 58,84 82,126 10,126 34,84 18,84 40,44 26,44" fill="#1d4d2b"/><rect x="40" y="126" width="12" height="14" fill="#4a3220"/><circle class="treelight" cx="46" cy="34" r="3.4" fill="#f2c230"/><circle class="treelight" style="animation-delay:.5s" cx="36" cy="70" r="3.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.9s" cx="58" cy="98" r="3.4" fill="#57a7e8"/><polygon points="46,0 49,7 56,8 50,12 52,19 46,15 40,19 42,12 36,8 43,7" fill="#f2c230"/></svg>
+            <svg class="deco" style="right:8%;bottom:15%" width="150" height="70" viewBox="0 0 150 70"><rect x="4" y="16" width="64" height="48" fill="#b3202a"/><rect x="30" y="16" width="10" height="48" fill="#f2c230"/><rect x="4" y="34" width="64" height="9" fill="#f2c230"/><path d="M36 16c-8-12-24-10-22-2 1 6 12 6 22 2Zm0 0c8-12 24-10 22-2-1 6-12 6-22 2Z" fill="#f2c230"/><rect x="82" y="28" width="58" height="36" fill="#2f6fb2"/><rect x="106" y="28" width="9" height="36" fill="#ffd97a"/><rect x="82" y="42" width="58" height="8" fill="#ffd97a"/></svg>
+            <div class="lights" data-lights style="left:0;right:0;top:13%"></div>
+            <div class="floor"></div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <!-- DON'S HOUSE -->
+          <div class="scene scene-donhouse" data-scene="donhouse">
+            <svg class="deco" style="right:2%;bottom:13%" width="170" height="270" viewBox="0 0 170 270"><polygon points="85,14 118,84 100,84 132,152 112,152 148,232 22,232 58,152 38,152 70,84 52,84" fill="#17452a"/><rect x="76" y="232" width="18" height="22" fill="#4a3220"/><g fill="#f2c230"><circle class="treelight" cx="85" cy="52" r="4.4"/><circle class="treelight" style="animation-delay:.3s" cx="66" cy="106" r="4.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.6s" cx="104" cy="112" r="4.4" fill="#57a7e8"/><circle class="treelight" style="animation-delay:.9s" cx="52" cy="168" r="4.4" fill="#57a7e8"/><circle class="treelight" style="animation-delay:.15s" cx="85" cy="160" r="4.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.45s" cx="118" cy="176" r="4.4" fill="#f2c230"/><circle class="treelight" style="animation-delay:.75s" cx="40" cy="208" r="4.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.5s" cx="76" cy="206" r="4.4" fill="#57a7e8"/><circle class="treelight" style="animation-delay:1.05s" cx="112" cy="214" r="4.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.2s" cx="136" cy="222" r="4.4" fill="#57a7e8"/></g><polygon points="85,2 89,12 100,13 91,20 94,31 85,25 76,31 79,20 70,13 81,12" fill="#f2c230"/></svg>
+            <svg class="deco" style="left:4%;bottom:15%" width="130" height="120" viewBox="0 0 130 120"><rect x="6" y="26" width="118" height="88" fill="#3a1c14"/><rect x="22" y="48" width="86" height="66" fill="#180b06"/><path d="M65 108 C50 84 44 74 52 58 C58 70 62 66 65 52 C68 66 74 70 79 58 C88 76 80 88 65 108Z" fill="#ff8a2a"/><path d="M65 106 C58 92 56 84 61 74 C64 80 66 78 67 70 C70 80 74 84 71 92 C70 98 68 102 65 106Z" fill="#ffd23e"/><rect x="0" y="16" width="130" height="12" fill="#5d4020"/><circle cx="18" cy="10" r="6" fill="#1d7a44"/><circle cx="44" cy="7" r="6" fill="#1d7a44"/><circle cx="70" cy="10" r="6" fill="#1d7a44"/><circle cx="96" cy="7" r="6" fill="#1d7a44"/><circle cx="118" cy="10" r="6" fill="#1d7a44"/><circle cx="31" cy="12" r="3" fill="#e02424"/><circle cx="57" cy="11" r="3" fill="#e02424"/><circle cx="83" cy="12" r="3" fill="#e02424"/><circle cx="108" cy="11" r="3" fill="#e02424"/></svg>
+            <div class="lights" data-lights style="left:0;right:0;top:4%"></div>
+            <div class="floor"></div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <!-- ALLEY / WAREHOUSE -->
+          <div class="scene scene-alley" data-scene="alley">
+            <svg class="deco" style="left:0;top:0" width="100%" height="82%" preserveAspectRatio="none" viewBox="0 0 400 300"><rect x="0" y="0" width="150" height="300" fill="#131022"/><rect x="262" y="0" width="138" height="300" fill="#100d1e"/><g stroke="#241d3d" stroke-width="2"><path d="M0 60 H150 M0 120 H150 M0 180 H150 M0 240 H150 M262 70 H400 M262 140 H400 M262 210 H400"/></g><rect x="168" y="120" width="66" height="180" fill="#0c0a16" stroke="#2c2a44" stroke-width="3"/><g stroke="#2c2a44" stroke-width="3"><path d="M168 165 H234 M168 210 H234 M168 255 H234"/></g></svg>
+            <svg class="deco" style="left:6%;bottom:11%" width="110" height="80" viewBox="0 0 110 80"><rect x="4" y="18" width="102" height="58" rx="4" fill="#1c2b22"/><rect x="0" y="8" width="110" height="14" rx="4" fill="#26382d"/><rect x="14" y="34" width="30" height="6" fill="#0d130f"/><rect x="60" y="34" width="34" height="6" fill="#0d130f"/></svg>
+            <div class="deco" style="left:47%;top:16%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:130px;background:#0a0c14;margin:26px auto 0"></div><div style="width:15px;height:15px;border-radius:50%;background:#ffd76e;box-shadow:0 0 16px 5px rgba(255,215,110,.6);margin:-156px auto 0"></div></div>
+            <div class="floor"></div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <!-- DRIVE -->
+          <div class="scene scene-drive" data-scene="drive">
+            <div class="skyline far" data-skyline></div>
+            <div class="skyline near" data-skyline></div>
+            <div class="road"></div>
+            <div id="car">
+              <svg viewBox="0 0 340 150" width="100%">
+                <path d="M14 108 L28 66 Q32 54 48 52 L84 48 L108 22 Q114 15 128 15 L212 15 Q226 15 234 24 L258 48 L300 54 Q322 57 324 74 L326 106 Q326 116 314 116 L292 116 A34 34 0 0 0 224 116 L108 116 A34 34 0 0 0 40 116 L24 116 Q14 116 14 108Z" fill="#141a2c" stroke="#39466a" stroke-width="2.5"/>
+                <path d="M92 48 L112 24 Q116 20 124 20 L156 20 L156 48Z" fill="#1d2c4e"/>
+                <path d="M164 20 L206 20 Q216 20 222 26 L242 48 L164 48Z" fill="#1d2c4e"/>
+                <!-- Marcus driving: TBOT head in window -->
+                <g><rect x="112" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="124" y="13" width="9" height="11" rx="3" fill="#0c0c10"/><rect x="136" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="106" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="106" y1="34" x2="94" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="91" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="154" y1="34" x2="166" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="169" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="121" cy="35" r="5.4" fill="#d81f26"/><circle cx="140" cy="35" r="5.4" fill="#d81f26"/></g>
+                <!-- Vince passenger -->
+                <g><rect x="180" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="192" y="13" width="9" height="11" rx="3" fill="#0c0c10"/><rect x="204" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="174" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="174" y1="34" x2="162" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="159" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="222" y1="34" x2="234" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="237" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="189" cy="35" r="5.4" fill="#d81f26"/><circle cx="208" cy="35" r="5.4" fill="#d81f26"/></g>
+                <rect x="30" y="80" width="280" height="5" fill="#f2c230" opacity=".55"/>
+                <g class="wheel"><circle cx="74" cy="114" r="21" fill="#05070c" stroke="#4a5878" stroke-width="4"/><path d="M74 96 V132 M56 114 H92" stroke="#4a5878" stroke-width="4"/></g>
+                <g class="wheel"><circle cx="258" cy="114" r="21" fill="#05070c" stroke="#4a5878" stroke-width="4"/><path d="M258 96 V132 M240 114 H276" stroke="#4a5878" stroke-width="4"/></g>
+                <rect x="316" y="76" width="10" height="9" rx="2" fill="#ffd76e"/>
+                <rect x="14" y="78" width="8" height="9" rx="2" fill="#e02424"/>
+              </svg>
+            </div>
+            <div class="snowlayer"></div>
+          </div>
+
+          <div id="castLayer"></div>
+          <div id="toast"></div>
+          <div id="chapterCard"><div class="cc-in"><h2 id="ccTitle">CHAPTER 1</h2><p id="ccSub">Detroit · The Week Before Christmas</p></div></div>
+          <div id="choices"></div>
+        </div>
+      </div>
+
+      <!-- DIALOGUE -->
+      <div id="dialogue">
+        <div id="nameplate">MARCUS</div>
+        <div id="dlgText"></div>
+        <div id="dlgHint">TAP TO CONTINUE ▾</div>
+      </div>
+
+      <!-- TITLE SCREEN -->
+      <div class="screen show" id="titleScreen">
+        <div class="title-kicker">TBOT PRESENTS</div>
+        <h1 class="title">THE DEBT</h1>
+        <div class="title-sub">A CHRISTMAS MAFIA CHOICE STORY</div>
+        <div class="mini-cast" id="miniCast"></div>
+        <p class="title-tag">Detroit, the week before Christmas. The layaway is due, the kids are counting on Santa, and the only man hiring is the Don. Drive for the family. Stack the Gift Fund. Watch the Heat.</p>
+        <div class="prize-note">$10 PRIZE TUESDAY — most gifts banked wins. Every run adds up — keep playing, keep stacking gifts.</div>
+        <button class="big-btn primary" id="startBtn">START CHAPTER 1</button>
+        <button class="big-btn ghost" id="scoreBtnTitle">SCOREBOOK</button>
+      </div>
+
+      <!-- END SCREEN -->
+      <div class="screen" id="endScreen">
+        <div class="title-kicker">THE DEBT</div>
+        <h2>CHAPTER 1 COMPLETE</h2>
+        <p id="endNote"></p>
+        <div class="end-gifts">GIFTS THIS RUN&nbsp; <b id="endGifts">0</b></div>
+        <div class="end-banked">TOTAL BANKED: <span id="endBanked">0</span></div>
+        <div class="end-meters">
+          <div class="em"><span>LOYALTY</span><b id="endLoyalty">0</b></div>
+          <div class="em"><span>HEAT</span><b id="endHeat">0</b></div>
+          <div class="em"><span>GIFT FUND LEFT</span><b id="endCash">$0</b></div>
+        </div>
+        <div id="goalLine"></div>
+        <div class="name-row">
+          <input id="nameInput" type="text" maxlength="18" placeholder="Your name for the board" autocomplete="off" />
+          <button id="bankBtn">BANK GIFTS</button>
+        </div>
+        <div id="bankedMsg"></div>
+        <button class="big-btn primary" id="replayBtn">PLAY AGAIN — STACK MORE GIFTS</button>
+        <button class="big-btn ghost" id="scoreBtnEnd">SCOREBOOK</button>
+        <p style="color:#9d97a8;font-size:14.5px;font-weight:600;margin-top:14px">The most gifts banked by Tuesday wins the $10 prize.</p>
+      </div>
+
+      <!-- SCOREBOOK MODAL -->
+      <div id="scoreModal">
+        <div class="score-card">
+          <h3>SCOREBOOK</h3>
+          <div class="sc-note">$10 prize Tuesday — most gifts banked wins.<br/>Ties break on lowest Heat, then earliest entry.</div>
+          <div id="scoreList"></div>
+          <button class="big-btn ghost" id="scoreClose" style="margin-top:12px">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+<script>
+"use strict";
+/* ================= TBOT CHARACTER FACTORY =================
+   Canon for EVERY character: rounded-square black head, plain three-part
+   crest, round red dome eyes, NO mouth, antenna side rods at eye level
+   ending in red balls (synced blink), plain rod mounts (no rings/discs),
+   black gloves incl. wrists. Identity comes only from outfit/tie/dress/
+   jewelry/props. */
+function charSVG(c) {
+  var suit = c.suit || "#15151c";
+  var head = '<g>' +
+    /* crest: three plain parts */
+    '<rect x="76" y="18" width="12" height="20" rx="6" fill="#0c0c10"/>' +
+    '<rect x="94" y="12" width="12" height="26" rx="6" fill="#0c0c10"/>' +
+    '<rect x="112" y="18" width="12" height="20" rx="6" fill="#0c0c10"/>' +
+    /* antenna rods at eye level, plain mounts, red balls */
+    '<line x1="60" y1="66" x2="34" y2="66" stroke="#0c0c10" stroke-width="5"/>' +
+    '<circle class="ant-ball" cx="29" cy="66" r="7.5" fill="#e02424"/>' +
+    '<line x1="140" y1="66" x2="166" y2="66" stroke="#0c0c10" stroke-width="5"/>' +
+    '<circle class="ant-ball" cx="171" cy="66" r="7.5" fill="#e02424"/>' +
+    /* rounded-square black head */
+    '<rect x="58" y="34" width="84" height="80" rx="21" fill="#101014" stroke="#000" stroke-width="2"/>' +
+    /* red dome eyes, no mouth */
+    '<circle cx="84" cy="68" r="10.5" fill="#d81f26"/><circle cx="87" cy="64.5" r="3.4" fill="#ff8a80" opacity=".8"/>' +
+    '<circle cx="116" cy="68" r="10.5" fill="#d81f26"/><circle cx="119" cy="64.5" r="3.4" fill="#ff8a80" opacity=".8"/>' +
+    (c.earrings ? '<circle cx="60" cy="98" r="3.6" fill="#f2c230"/><circle cx="140" cy="98" r="3.6" fill="#f2c230"/>' : '') +
+    '</g>';
+  var legs = '<g class="legL"><rect x="80" y="238" width="15" height="52" rx="4" fill="#0a0a0e"/></g>' +
+             '<g class="legR"><rect x="105" y="238" width="15" height="52" rx="4" fill="#0a0a0e"/></g>' +
+             '<rect x="72" y="284" width="24" height="9" rx="4" fill="#000"/><rect x="102" y="284" width="24" height="9" rx="4" fill="#000"/>';
+  var torso, arms;
+  if (c.dress) {
+    torso = '<path d="M74 118 L126 118 L158 244 L42 244 Z" fill="' + c.dress + '"/>' +
+      '<path d="M86 118 L114 118 L100 142 Z" fill="#101014" opacity=".35"/>' +
+      (c.necklace ? '<path d="M82 122 Q100 146 118 122" fill="none" stroke="#f2c230" stroke-width="3.4"/><circle cx="100" cy="141" r="4.6" fill="#f2c230"/>' : '');
+    arms = '<g class="armL"><path d="M66 122 L46 196 Q44 208 52 210 L60 210 Q66 208 66 198 L74 132 Z" fill="' + c.dress + '"/><rect x="46" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="53" cy="216" r="10" fill="#0a0a0e"/></g>' +
+           '<g class="armR"><path d="M134 122 L154 196 Q156 208 148 210 L140 210 Q134 208 134 198 L126 132 Z" fill="' + c.dress + '"/><rect x="139" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="147" cy="216" r="10" fill="#0a0a0e"/></g>';
+  } else {
+    torso = '<path d="M62 116 L138 116 L148 244 L52 244 Z" fill="' + suit + '"/>' +
+      '<polygon points="86,118 114,118 100,152" fill="#e9e4d8"/>' +
+      (c.tie ? '<polygon points="95,120 105,120 103,146 100,164 97,146" fill="' + c.tie + '"/>' : '') +
+      (c.chain ? '<path d="M78 128 Q100 158 122 128" fill="none" stroke="#f2c230" stroke-width="4"/>' : '') +
+      (c.pocket ? '<rect x="122" y="140" width="13" height="9" fill="#e9e4d8"/>' : '') +
+      (c.apron ? '<path d="M74 150 L126 150 L132 244 L68 244 Z" fill="#1e5c3a"/><rect x="74" y="150" width="52" height="9" fill="#17452b"/>' : '') +
+      (c.bowtie ? '<polygon points="100,124 86,116 86,134" fill="#b3202a"/><polygon points="100,124 114,116 114,134" fill="#b3202a"/><circle cx="100" cy="125" r="3.6" fill="#7d1219"/>' : '');
+    arms = '<g class="armL"><path d="M60 120 L38 196 Q36 208 44 210 L54 210 Q60 208 60 198 L68 130 Z" fill="' + suit + '"/><rect x="38" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="45" cy="216" r="10" fill="#0a0a0e"/></g>' +
+           '<g class="armR"><path d="M140 120 L162 196 Q164 208 156 210 L146 210 Q140 208 140 198 L132 130 Z" fill="' + suit + '"/>' +
+           (c.watch ? '<rect x="140" y="194" width="16" height="10" rx="3" fill="#f2c230"/>' : '') +
+           '<rect x="147" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="155" cy="216" r="10" fill="#0a0a0e"/></g>';
+  }
+  var prop = '';
+  if (c.prop === 'briefcase') prop = '<g><rect x="146" y="212" width="48" height="34" rx="4" fill="#3a2a18" stroke="#20160b" stroke-width="2"/><path d="M160 212 v-7 a10 7 0 0 1 20 0 v7" fill="none" stroke="#20160b" stroke-width="3.4"/><rect x="146" y="226" width="48" height="4" fill="#f2c230" opacity=".7"/></g>';
+  if (c.prop === 'envelope') prop = '<g transform="rotate(-8 160 214)"><rect x="138" y="200" width="46" height="28" rx="2" fill="#efe9da" stroke="#b9b09a" stroke-width="1.6"/><path d="M138 202 L161 218 L184 202" fill="none" stroke="#b9b09a" stroke-width="1.6"/></g>';
+  if (c.prop === 'gift') prop = '<g><rect x="140" y="204" width="42" height="34" fill="#b3202a"/><rect x="157" y="204" width="8" height="34" fill="#f2c230"/><rect x="140" y="218" width="42" height="6" fill="#f2c230"/><path d="M161 204c-7-9-18-7-16-1 1 4 9 4 16 1Zm0 0c7-9 18-7 16-1-1 4-9 4-16-1Z" fill="#f2c230"/></g>';
+  if (c.prop === 'phone') prop = '<rect x="146" y="196" width="15" height="26" rx="3" fill="#05070c" stroke="#39466a" stroke-width="1.6" transform="rotate(10 153 209)"/>';
+  return '<svg viewBox="0 0 200 300" aria-hidden="true"><g class="fig">' + legs + torso + arms + prop + head + '</g></svg>';
+}
+
+var CHARACTERS = {
+  marcus:   { name: "MARCUS", suit: "#23232e", tie: "#b3202a" },
+  lena:     { name: "LENA", dress: "#1d5c3a", necklace: true, earrings: true },
+  vince:    { name: "VINCE", suit: "#1b2440", tie: "#9aa3b8", prop: "briefcase" },
+  don:      { name: "DON AURELIO", suit: "#101014", tie: "#f2c230", chain: true, pocket: true },
+  rosa:     { name: "ROSA", dress: "#6e1423", necklace: true, earrings: true },
+  carmine:  { name: "CARMINE", suit: "#cfc4ae", tie: "#101014", watch: true },
+  kowalski: { name: "MR. KOWALSKI", suit: "#2b2118", bowtie: true, apron: true },
+  pete:     { name: "OLD PETE", suit: "#3a3f4a", tie: "#5a6070" },
+  narr:     { name: "—" }
+};
+
+/* ================= DECOR BUILDERS ================= */
+function buildLights() {
+  var colors = ["#e02424", "#f2c230", "#57a7e8", "#2ecc71", "#ff8a2a"];
+  document.querySelectorAll("[data-lights]").forEach(function (el) {
+    var html = "";
+    for (var i = 0; i < 16; i++) {
+      var col = colors[i % colors.length];
+      html += '<i style="background:' + col + ';color:' + col + ';animation-delay:' + (i * 0.22) + 's"></i>';
+    }
+    el.innerHTML = html;
+  });
+}
+function buildSkylines() {
+  document.querySelectorAll("[data-skyline]").forEach(function (el) {
+    var html = "", x = 0;
+    while (x < 1100) {
+      var w = 40 + Math.floor(Math.random() * 46);
+      var h = 42 + Math.floor(Math.random() * 58);
+      html += '<div class="bld" style="width:' + w + 'px;height:' + h + '%"></div>';
+      x += w + 14;
+    }
+    el.innerHTML = html + html; /* duplicate for seamless loop */
+  });
+}
+function spawnSnow(sceneEl) {
+  if (!sceneEl) return;
+  var layer = sceneEl.querySelector(".snowlayer");
+  if (!layer || layer.childElementCount) return;
+  var html = "";
+  for (var i = 0; i < 42; i++) {
+    var s = 2.5 + Math.random() * 4.5;
+    html += '<span class="flake" style="left:' + (Math.random() * 100) + '%;width:' + s + 'px;height:' + s + 'px;--sway:' + (Math.random() * 60 - 30) + 'px;animation-duration:' + (5 + Math.random() * 6) + 's;animation-delay:-' + (Math.random() * 8) + 's;opacity:' + (0.45 + Math.random() * 0.5) + '"></span>';
+  }
+  layer.innerHTML = html;
+}
+
+/* synced antenna blink, ~1 per second, all characters together */
+setInterval(function () {
+  var w = document.getElementById("stageWrap");
+  w.classList.add("blink");
+  setTimeout(function () { w.classList.remove("blink"); }, 160);
+}, 1000);
+
+/* ================= STORY =================
+   fx keys: loyalty, heat, cash, gifts. gate: {m, op, v, label}.
+   alt: {when:"heat>60", lines:[...]} swaps result text by meter. */
+var GOAL = 500;
+var STORY = [
+  {
+    id: "b1", scene: "home", pan: "c", chapter: ["CHAPTER 1", "Detroit · Monday, December 18"],
+    cast: [{ id: "marcus", pos: "c", from: "l" }],
+    lines: [
+      { who: "narr", text: "Six days before Christmas. Snow over Detroit, and Marcus Delaney is counting the same forty dollars for the third time tonight." },
+      { who: "marcus", text: "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve — or June's bike and Theo's train go back on the shelf." },
+      { who: "marcus", text: "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November." }
+    ],
+    choices: [
+      { t: "Tell Lena the truth tonight", sub: "She deserves that much", fx: { loyalty: 2 },
+        lines: [
+          { who: "marcus", text: "I almost say it. The words get as far as my teeth — then Theo runs in asking if Santa knows our address." },
+          { who: "narr", text: "You smile, and you keep the secret one more night. But secrets have a way of finding work." }
+        ] },
+      { t: "Keep it quiet. Handle it yourself", sub: "One problem at a time", fx: { heat: 2 },
+        lines: [
+          { who: "narr", text: "You fold the layaway slip into your wallet like a prayer card. Whatever it takes — it happens outside this house." }
+        ] }
+    ]
+  },
+  {
+    id: "b2", scene: "street", snow: true, pan: "l",
+    cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "r", from: "r" }],
+    lines: [
+      { who: "narr", text: "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family." },
+      { who: "vince", text: "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night." },
+      { who: "vince", text: "You'd be doing the family a favor. The family remembers favors." }
+    ],
+    choices: [
+      { t: "\"I'm in. When do I start?\"", sub: "No hesitation", fx: { loyalty: 6 },
+        lines: [
+          { who: "vince", text: "Tonight. And Marcus — eagerness looks good on a new man. The Don notices things like that." }
+        ] },
+      { t: "\"What's it pay? Exactly.\"", sub: "Business first", fx: {},
+        lines: [
+          { who: "vince", text: "Hundred and change a run, more when it's heavy. Enough to make Santa look generous — if you don't get cute." }
+        ] },
+      { t: "Take a $50 advance against tonight", sub: "+$50 now — he'll remember you asked", fx: { cash: 50, loyalty: -3 },
+        lines: [
+          { who: "vince", text: "He counts out fifty like he's peeling it off his own skin. \"Advances are debts, Marcus. Small ones. Pay it back in good driving.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b3", scene: "toystore", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "kowalski", pos: "r", from: "r" }],
+    lines: [
+      { who: "kowalski", text: "Mr. Delaney! Your layaway — the red bike for June, the wooden train for Theo. Five hundred even, due Christmas Eve. No extensions this year, I'm sorry." },
+      { who: "kowalski", text: "But that train? Last one in the store. I could take it off the layaway and sell it to you outright — sixty dollars, today only." }
+    ],
+    choices: [
+      { t: "Buy Theo's train now — $60", sub: "1 gift in hand, cash gone", gate: { m: "cash", op: ">=", v: 60, label: "Needs $60 in the Gift Fund" }, fx: { cash: -60, gifts: 1 },
+        lines: [
+          { who: "kowalski", text: "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\"" },
+          { who: "narr", text: "The train rides home under your coat, safe from the snow. One gift real. One to go — and the big one costs the most." }
+        ] },
+      { t: "Hold the cash. Keep the layaway whole", sub: "Cash is safety", fx: {},
+        lines: [
+          { who: "kowalski", text: "\"Suit yourself.\" He pats the train box like a dog he's sending back to the pound. \"Christmas Eve, Mr. Delaney. Not a day later.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b4", scene: "donhouse", pan: "r",
+    cast: [{ id: "marcus", pos: "l", from: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r", from: "r" }],
+    lines: [
+      { who: "narr", text: "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice." },
+      { who: "don", text: "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?" },
+      { who: "rosa", text: "Aurelio, let the man breathe. Marcus — I'm Rosa. Anyone who works this close to my husband, I like to know his face." },
+      { who: "don", text: "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..." }
+    ],
+    choices: [
+      { t: "\"You have my word, Don Aurelio.\"", sub: "Swear it plainly", fx: { loyalty: 10 },
+        lines: [
+          { who: "don", text: "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"" }
+        ] },
+      { t: "\"What's in the packages?\"", sub: "Ask the forbidden question", fx: { loyalty: -6, heat: 4 },
+        lines: [
+          { who: "don", text: "The room goes very quiet. Rosa studies her necklace. \"Christmas presents,\" the Don says at last. \"For people who've been... naughty.\"" }
+        ] },
+      { t: "Say nothing. Nod once", sub: "Let silence speak", fx: { loyalty: 4 },
+        lines: [
+          { who: "rosa", text: "Rosa smiles into her cup. \"Careful, this one. I like him.\" The Don nods, slow, like a deal just signed itself." }
+        ] }
+    ]
+  },
+  {
+    id: "b5", scene: "drive", pan: "c",
+    cast: [],
+    lines: [
+      { who: "narr", text: "The city slides past the windows — Woodward Avenue dressed in lights, snow coming down like the sky is shaking out a pillow." },
+      { who: "vince", text: "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple — if the road behaves." },
+      { who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
+    ],
+    choices: [
+      { t: "Take the shortcut past the precinct", sub: "Faster — but eyes everywhere", fx: { heat: 14, cash: 25 },
+        lines: [
+          { who: "narr", text: "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\"" }
+        ] },
+      { t: "Take the long, quiet way", sub: "Slow and invisible", fx: { heat: -4, loyalty: 3 },
+        lines: [
+          { who: "vince", text: "Snow, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b6", scene: "alley", snow: true, pan: "l",
+    cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }],
+    lines: [
+      { who: "narr", text: "A warehouse alley off Michigan Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
+      { who: "vince", text: "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty." }
+    ],
+    choices: [
+      { t: "Tell Vince about the watcher", sub: "Loyal eyes", fx: { loyalty: 8, cash: 120 },
+        lines: [
+          { who: "vince", text: "Vince doesn't turn around. \"I know. I counted him before you did — but you TOLD me. That's the difference between a driver and a liability.\" He pays you in full." }
+        ] },
+      { t: "Say nothing. Just drive", sub: "Not your business", fx: { cash: 120, heat: 6 },
+        lines: [
+          { who: "narr", text: "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should." }
+        ] },
+      { t: "Walk over and confront the watcher", sub: "Bold — maybe too bold", fx: { heat: 10, loyalty: 2, cash: 120 },
+        lines: [
+          { who: "narr", text: "He's gone before you're halfway — just footprints filling with snow. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b7", scene: "donhouse", pan: "r",
+    cast: [{ id: "marcus", pos: "l" }, { id: "rosa", pos: "r", from: "r" }],
+    lines: [
+      { who: "narr", text: "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands." },
+      { who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Hamtramck tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
+      { who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
+    ],
+    choices: [
+      { t: "Take it quietly. Her secret stays hers", sub: "+$80, off the Don's books", fx: { cash: 80, heat: 5, loyalty: -4 },
+        lines: [
+          { who: "rosa", text: "She presses the envelope into your glove. \"Good man. Whatever's said about this family — some of us pay our debts before Christmas.\"" }
+        ] },
+      { t: "\"I can't run around the Don, Mrs. Marino\"", sub: "Refuse, politely", fx: { loyalty: 5 },
+        lines: [
+          { who: "rosa", text: "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus — in this house that's a dangerous combination.\" She keeps the envelope." }
+        ] },
+      { t: "Swear on your kids you'll keep it secret", sub: "Requires LOYALTY 55 — she only trusts proven men", gate: { m: "loyalty", op: ">=", v: 55, label: "Requires LOYALTY 55+" }, fx: { cash: 80, loyalty: 6 },
+        lines: [
+          { who: "rosa", text: "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope — and her trust — change hands together." },
+          { who: "narr", text: "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU." }
+        ] }
+    ]
+  },
+  {
+    id: "b8", scene: "toystore", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "kowalski", pos: "r" }],
+    lines: [
+      { who: "kowalski", text: "Back again! Now — June's bike. The red one, bell and basket. A hundred fifty, and I throw in the wrapping. Or these two — the doll and the game — ninety for the pair." },
+      { who: "kowalski", text: "Or you walk out with your money whole and your layaway where it sits. Santa's watching either way, Mr. Delaney." }
+    ],
+    choices: [
+      { t: "Buy June's bike — $150", sub: "The big one. 1 gift", gate: { m: "cash", op: ">=", v: 150, label: "Needs $150 in the Gift Fund" }, fx: { cash: -150, gifts: 1 },
+        lines: [
+          { who: "kowalski", text: "He rings the little bell himself, grinning. \"She's going to fly on this thing. Whatever you did for that money — tonight, it looks like love.\"" }
+        ] },
+      { t: "Buy the doll and the game — $90", sub: "Two gifts, smaller dent", gate: { m: "cash", op: ">=", v: 90, label: "Needs $90 in the Gift Fund" }, fx: { cash: -90, gifts: 2 },
+        lines: [
+          { who: "narr", text: "Two boxes, ribboned and real. The fund feels the hit — but Christmas morning just got twice as loud." }
+        ] },
+      { t: "Keep every dollar. Finish the layaway later", sub: "Cash is armor", fx: {},
+        lines: [
+          { who: "kowalski", text: "\"Armor,\" he mutters, \"is heavy to carry into Christmas.\" He turns the CLOSED sign a little early tonight." }
+        ] }
+    ]
+  },
+  {
+    id: "b9", scene: "lot", snow: true, pan: "l",
+    cast: [{ id: "marcus", pos: "l" }, { id: "carmine", pos: "r", from: "r" }],
+    lines: [
+      { who: "narr", text: "Thursday night, a grocery lot off Gratiot. A cream suit in the snow — Carmine, who runs the east side for people who are NOT the Marinos." },
+      { who: "carmine", text: "The Don's new driver. I hear you're good, and I hear you're broke — dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays." },
+      { who: "carmine", text: "He's got you running errands. I'd have you running the road." }
+    ],
+    choices: [
+      { t: "\"I drive for the Marinos. Only the Marinos.\"", sub: "Draw the line", fx: { loyalty: 10 },
+        lines: [
+          { who: "carmine", text: "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the snow." }
+        ] },
+      { t: "Hear him out — information is free", sub: "Listen, promise nothing", fx: { heat: 5 },
+        lines: [
+          { who: "carmine", text: "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\"" },
+          { who: "narr", text: "He knows about the bike. He knows about the BIKE. The cold suddenly has nothing to do with the snow." }
+        ] },
+      { t: "\"Freeze, Carmine\" — send him off loud", sub: "Requires LOYALTY 60 — the Don's men talk like this", gate: { m: "loyalty", op: ">=", v: 60, label: "Requires LOYALTY 60+" }, fx: { loyalty: 6, heat: 8 },
+        lines: [
+          { who: "narr", text: "Your voice carries across the whole lot. Carmine raises both gloves, delighted. \"Oh, he's HOUSEBROKEN. Tell Aurelio his dog barks.\" Word of this will reach the Don by morning — the good kind of word." }
+        ] }
+    ]
+  },
+  {
+    id: "b10", scene: "street", snow: true, pan: "r",
+    cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }, { id: "pete", pos: "r", from: "r" }],
+    lines: [
+      { who: "narr", text: "Friday: a collection. Old Pete's deli owes the family for 'protection' — and Pete is counting the register with shaking gloves." },
+      { who: "pete", text: "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business—" },
+      { who: "vince", text: "Vince says nothing. This part, apparently, is YOUR job to finish." }
+    ],
+    choices: [
+      { t: "Take the sixty and the toys off his shelf", sub: "2 gifts — the Don gets his sixty", fx: { cash: 60, gifts: 2, loyalty: 3 },
+        lines: [
+          { who: "pete", text: "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\"" },
+          { who: "narr", text: "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it." }
+        ] },
+      { t: "Take the full hundred — empty the register", sub: "The family's money is the family's money", fx: { cash: 100, loyalty: 8, heat: 4 },
+        lines: [
+          { who: "pete", text: "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself." },
+          { who: "vince", text: "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review." }
+        ] },
+      { t: "Cover Pete's forty from your own fund", sub: "-$40 — Pete never knows", gate: { m: "cash", op: ">=", v: 40, label: "Needs $40 in the Gift Fund" }, fx: { cash: -40, loyalty: -5 },
+        lines: [
+          { who: "narr", text: "Vince watches you slide your own bills into the envelope and seal Pete's debt whole. \"The Don gets his hundred,\" he says slowly. \"What YOU are... I'm still deciding.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b11", scene: "drive", pan: "c",
+    cast: [],
+    lines: [
+      { who: "narr", text: "Friday night, the last run of the week — and in the mirror, headlights that have matched your last four turns." },
+      { who: "vince", text: "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver — the next thirty seconds are yours." }
+    ],
+    choices: [
+      { t: "Lose them through the snowy alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4 },
+        lines: [
+          { who: "narr", text: "Two alleys, one dark underpass, lights off for a single held breath — and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\"" }
+        ] },
+      { t: "Pull over. Hands visible. Be nobody", sub: "Let them look all they want", fx: { heat: 8 },
+        lines: [
+          { who: "narr", text: "The car slows beside you — one long look through the glass — and rolls on into the snow." }
+        ],
+        alt: { when: "heat>60", lines: [
+          { who: "narr", text: "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now." },
+          { who: "vince", text: "\"You're getting warm, Marcus. Warm men melt.\"" }
+        ] } },
+      { t: "Ditch the car. Walk home through the snow", sub: "-$40 cab fare for Vince, zero trail", fx: { cash: -40, heat: -10 },
+        lines: [
+          { who: "narr", text: "You leave the car sleeping under a drift and walk. Four miles of Christmas lights and frozen gloves — and not one headlight behind you." }
+        ] }
+    ]
+  },
+  {
+    id: "b12", scene: "home", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "lena", pos: "r", from: "r" }],
+    lines: [
+      { who: "narr", text: "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can — like a locked door she's tired of knocking on." },
+      { who: "lena", text: "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me." },
+      { who: "marcus", text: "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas." }
+    ],
+    choices: [
+      { t: "Tell her everything — the Don, the runs, all of it", sub: "The truth, whole", fx: { loyalty: -3, heat: -3 },
+        lines: [
+          { who: "lena", text: "She's quiet a long time. Then: \"One more night. Then you come home and you STAY home. The kids need a father more than a bike, Marcus.\"" },
+          { who: "narr", text: "The secret's weight moves from one pair of shoulders to two. It doesn't get lighter. It gets shared." }
+        ] },
+      { t: "\"Extra shifts. Don't ask me to lie better than that\"", sub: "Half a truth", fx: { heat: 3 },
+        lines: [
+          { who: "lena", text: "\"Extra shifts,\" she repeats, and kisses your crest like she's memorizing it. \"Then shift yourself home safe tomorrow night. That's the whole job.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b13", scene: "donhouse", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r" }],
+    lines: [
+      { who: "narr", text: "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso — and Don Aurelio is holding one last envelope, thick as a brick." },
+      { who: "don", text: "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road — everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway." },
+      { who: "rosa", text: "Aurelio. It's Christmas Eve. His children are waiting up for Santa — send Vince. Send ANYONE." },
+      { who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
+    ],
+    choices: [
+      { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the snow, into the fire", fx: { cash: 300, heat: 15, loyalty: 8 }, end: "taken",
+        lines: [
+          { who: "marcus", text: "I take the envelope. It's heavier than money should be." },
+          { who: "narr", text: "Outside, the snow is falling harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
+        ] },
+      { t: "Walk away. Be home for your kids", sub: "Short on money. Long on everything else", fx: { loyalty: -8, heat: -5 }, end: "walked",
+        lines: [
+          { who: "don", text: "The Don studies you — then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\"" },
+          { who: "narr", text: "You walk out into the snow with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..." }
+        ] },
+      { t: "Ask the Don for an advance instead — no job", sub: "Requires LOYALTY 70 — only a trusted man may ask", gate: { m: "loyalty", op: ">=", v: 70, label: "Requires LOYALTY 70+" }, fx: { cash: 150, loyalty: -4 }, end: "advance",
+        lines: [
+          { who: "don", text: "Silence. Then the Don laughs — a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\"" },
+          { who: "narr", text: "You drive home through the quiet snow, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night." }
+        ] }
+    ]
+  }
+];
+
+/* ================= ENGINE ================= */
+var $ = function (id) { return document.getElementById(id); };
+var state, beatIdx = 0, lineIdx = 0, curLines = [], typing = false, typeTimer = null, fullText = "", mode = "lines", bankedThisRun = false;
+
+function resetState() {
+  state = { loyalty: 50, heat: 5, cash: 40, gifts: 0, earned: 0 };
+  beatIdx = 0; bankedThisRun = false;
+}
+function clampState() {
+  state.loyalty = Math.max(0, Math.min(100, state.loyalty));
+  state.heat = Math.max(0, Math.min(100, state.heat));
+  state.cash = Math.max(0, state.cash);
+  state.gifts = Math.max(0, state.gifts);
+}
+function updateHUD(flash) {
+  $("barLoyalty").style.width = state.loyalty + "%";
+  $("valLoyalty").textContent = state.loyalty;
+  $("barHeat").style.width = state.heat + "%";
+  $("valHeat").textContent = state.heat;
+  $("barCash").style.width = Math.min(100, state.cash / GOAL * 100) + "%";
+  $("valCash").textContent = "$" + state.cash;
+  $("valGifts").textContent = state.gifts;
+  $("valBanked").textContent = bankedTotal();
+  if (flash) flash.forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.classList.remove("flash", "flash-bad"); void el.offsetWidth;
+    el.classList.add(id === "mHeat" ? "flash-bad" : "flash");
+  });
+}
+function showToast(fx) {
+  var parts = [];
+  if (fx.loyalty) parts.push("LOYALTY " + (fx.loyalty > 0 ? "+" : "") + fx.loyalty);
+  if (fx.heat) parts.push("HEAT " + (fx.heat > 0 ? "+" : "") + fx.heat);
+  if (fx.cash) parts.push((fx.cash > 0 ? "+$" : "-$") + Math.abs(fx.cash));
+  if (fx.gifts) parts.push("+" + fx.gifts + (fx.gifts === 1 ? " GIFT" : " GIFTS"));
+  if (!parts.length) return;
+  var t = $("toast");
+  t.textContent = parts.join("  ·  ");
+  t.classList.toggle("bad", (fx.heat || 0) >= 10 || (fx.loyalty || 0) <= -6);
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(function () { t.classList.remove("show"); }, 2100);
+}
+
+/* ---------- staging ---------- */
+var castEls = {}; /* id -> element */
+function makeCharEl(id) {
+  var d = document.createElement("div");
+  d.className = "char";
+  d.innerHTML = charSVG(CHARACTERS[id]) + '<div class="shadow"></div>';
+  return d;
+}
+function stageCast(beat) {
+  var layer = $("castLayer");
+  var wanted = {};
+  beat.cast.forEach(function (c) { wanted[c.id] = c; });
+  /* exits */
+  Object.keys(castEls).forEach(function (id) {
+    if (!wanted[id]) {
+      var el = castEls[id];
+      el.classList.remove("in");
+      el.classList.add("walking", id === "marcus" ? "exit-l" : "exit-r");
+      delete castEls[id];
+      setTimeout(function () { el.remove(); }, 1250);
+    }
+  });
+  /* entrances / reposition */
+  beat.cast.forEach(function (c) {
+    var el = castEls[c.id];
+    if (!el) {
+      el = makeCharEl(c.id);
+      castEls[c.id] = el;
+      el.className = "char pos-" + c.pos + " enter-" + (c.from || "l") + " walking";
+      layer.appendChild(el);
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        el.classList.add("in");
+        setTimeout(function () { el.classList.remove("walking"); }, 1200);
+      }); });
+    } else {
+      el.className = "char pos-" + c.pos + " in";
+    }
+  });
+}
+function setScene(beat) {
+  document.querySelectorAll(".scene").forEach(function (s) { s.classList.remove("active"); });
+  var sc = document.querySelector('[data-scene="' + beat.scene + '"]');
+  if (sc) { sc.classList.add("active"); if (beat.snow || beat.scene === "drive") spawnSnow(sc); }
+  $("stageInner").className = beat.pan ? "pan-" + beat.pan : "pan-c";
+  $("stageInner").id = "stageInner";
+}
+function setSpeaking(who) {
+  Object.keys(castEls).forEach(function (id) {
+    castEls[id].classList.toggle("speaking", id === who);
+    castEls[id].classList.toggle("dim", who !== "narr" && id !== who);
+  });
+}
+
+/* ---------- dialogue ---------- */
+function typeLine(line) {
+  var plate = $("nameplate");
+  plate.textContent = line.who === "narr" ? "DETROIT · DECEMBER" : CHARACTERS[line.who].name;
+  plate.classList.toggle("narr", line.who === "narr");
+  setSpeaking(line.who);
+  fullText = line.text;
+  var el = $("dlgText");
+  el.textContent = "";
+  typing = true;
+  var i = 0;
+  clearInterval(typeTimer);
+  typeTimer = setInterval(function () {
+    i += 2;
+    el.textContent = fullText.slice(0, i);
+    if (i >= fullText.length) { clearInterval(typeTimer); typing = false; }
+  }, 16);
+}
+function finishType() {
+  clearInterval(typeTimer);
+  $("dlgText").textContent = fullText;
+  typing = false;
+}
+function playLines(lines, after) {
+  mode = "lines";
+  curLines = lines; lineIdx = 0;
+  $("choices").classList.remove("show");
+  typeLine(curLines[0]);
+  playLines.after = after;
+}
+function advance() {
+  if (mode !== "lines") return;
+  if (typing) { finishType(); return; }
+  lineIdx++;
+  if (lineIdx < curLines.length) { typeLine(curLines[lineIdx]); return; }
+  var after = playLines.after;
+  playLines.after = null;
+  if (after) after();
+}
+$("dialogue").addEventListener("click", advance);
+document.addEventListener("keydown", function (e) {
+  if (e.key !== " " && e.key !== "Enter" && e.key !== "ArrowRight") return;
+  var tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (tag === "INPUT" || tag === "BUTTON") return;
+  if ($("scoreModal").classList.contains("show")) return;
+  e.preventDefault();
+  advance();
+});
+
+/* ---------- choices ---------- */
+function condOK(cond) {
+  var m = cond.match(/^(loyalty|heat|cash|gifts)(>=|<=|>|<)(-?\d+)$/);
+  if (!m) return false;
+  var val = state[m[1]], num = parseInt(m[3], 10);
+  if (m[2] === ">=") return val >= num;
+  if (m[2] === "<=") return val <= num;
+  if (m[2] === ">") return val > num;
+  return val < num;
+}
+function gateOK(g) {
+  if (!g) return true;
+  var val = state[g.m];
+  if (g.op === ">=") return val >= g.v;
+  if (g.op === "<=") return val <= g.v;
+  if (g.op === ">") return val > g.v;
+  return val < g.v;
+}
+function showChoices(beat) {
+  mode = "choices";
+  setSpeaking("narr");
+  var box = $("choices");
+  box.innerHTML = "";
+  beat.choices.forEach(function (ch) {
+    var b = document.createElement("button");
+    b.className = "choice-btn";
+    var ok = gateOK(ch.gate);
+    var sub = ch.sub || "";
+    if (!ok) { b.classList.add("locked"); b.disabled = true; sub = "LOCKED — " + (ch.gate ? ch.gate.label : "Unavailable"); }
+    b.innerHTML = "";
+    b.appendChild(document.createTextNode(ch.t));
+    if (sub) { var s = document.createElement("span"); s.className = "csub"; s.textContent = sub; b.appendChild(s); }
+    if (ok) b.addEventListener("click", function () { pickChoice(beat, ch); });
+    box.appendChild(b);
+  });
+  box.classList.add("show");
+}
+function applyFx(fx) {
+  if (!fx) return;
+  var flash = [];
+  if (fx.loyalty) { state.loyalty += fx.loyalty; flash.push("mLoyalty"); }
+  if (fx.heat) { state.heat += fx.heat; flash.push("mHeat"); }
+  if (fx.cash) { state.cash += fx.cash; if (fx.cash > 0) state.earned += fx.cash; flash.push("mCash"); }
+  if (fx.gifts) { state.gifts += fx.gifts; }
+  clampState();
+  updateHUD(flash);
+  showToast(fx);
+}
+function pickChoice(beat, ch) {
+  $("choices").classList.remove("show");
+  applyFx(ch.fx);
+  var lines = ch.lines || [];
+  if (ch.alt && condOK(ch.alt.when)) lines = ch.alt.lines;
+  if (!lines.length) { nextBeat(ch); return; }
+  playLines(lines, function () { nextBeat(ch); });
+}
+function nextBeat(ch) {
+  if (ch && ch.end) { finishRun(ch.end); return; }
+  beatIdx++;
+  if (beatIdx >= STORY.length) { finishRun("taken"); return; }
+  runBeat();
+}
+function runBeat() {
+  var beat = STORY[beatIdx];
+  setScene(beat);
+  stageCast(beat);
+  playLines(beat.lines, function () { showChoices(beat); });
+}
+function showChapter(cb) {
+  var beat = STORY[beatIdx];
+  if (!beat.chapter) { cb(); return; }
+  $("ccTitle").textContent = beat.chapter[0];
+  $("ccSub").textContent = beat.chapter[1];
+  var card = $("chapterCard");
+  card.classList.add("show");
+  setTimeout(function () { card.classList.remove("show"); cb(); }, 1900);
+}
+
+/* ================= SCOREBOOK (localStorage) ================= */
+var SB_KEY = "thedebt_scorebook_v1";
+var NAME_KEY = "thedebt_player_name";
+function loadBoard() {
+  try { return JSON.parse(localStorage.getItem(SB_KEY)) || []; } catch (e) { return []; }
+}
+function saveBoard(b) {
+  try { localStorage.setItem(SB_KEY, JSON.stringify(b)); } catch (e) {}
+}
+function playerName() {
+  try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; }
+}
+function bankedTotal() {
+  var n = playerName(); if (!n) return 0;
+  var b = loadBoard();
+  for (var i = 0; i < b.length; i++) if (b[i].name.toLowerCase() === n.toLowerCase()) return b[i].total;
+  return 0;
+}
+function bankRun() {
+  if (bankedThisRun) return;
+  var name = ($("nameInput").value || "").trim();
+  if (!name) { $("bankedMsg").textContent = "Type your name first — that's whose gifts these are."; $("bankedMsg").style.color = "#ff9d94"; return; }
+  try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+  var board = loadBoard();
+  var found = null;
+  board.forEach(function (e) { if (e.name.toLowerCase() === name.toLowerCase()) found = e; });
+  if (found) { found.total += state.gifts; found.lastHeat = state.heat; }
+  else board.push({ name: name, total: state.gifts, lastHeat: state.heat, firstAt: Date.now() });
+  saveBoard(board);
+  bankedThisRun = true;
+  $("bankedMsg").style.color = "#8fe3a0";
+  $("bankedMsg").textContent = "Banked! " + state.gifts + " gifts added to " + name + "'s total.";
+  $("endBanked").textContent = bankedTotal();
+  $("bankBtn").disabled = true;
+  $("bankBtn").style.opacity = ".5";
+  updateHUD();
+}
+function sortedBoard() {
+  return loadBoard().slice().sort(function (a, b) {
+    if (b.total !== a.total) return b.total - a.total;
+    if (a.lastHeat !== b.lastHeat) return a.lastHeat - b.lastHeat;
+    return a.firstAt - b.firstAt;
+  });
+}
+function renderBoard() {
+  var list = $("scoreList");
+  var rows = sortedBoard();
+  if (!rows.length) {
+    list.innerHTML = '<div class="score-empty">No runs banked yet.<br/>Finish Chapter 1 and bank your gifts to open the board.</div>';
+    return;
+  }
+  list.innerHTML = "";
+  rows.forEach(function (e, i) {
+    var d = document.createElement("div");
+    d.className = "score-row" + (i === 0 ? " top" : "");
+    d.innerHTML = '<span class="rank">' + (i + 1) + '</span><span class="nm"></span><span class="gf"></span><span class="ht"></span>';
+    d.querySelector(".nm").textContent = e.name;
+    d.querySelector(".gf").textContent = e.total + " gifts";
+    d.querySelector(".ht").textContent = "heat " + e.lastHeat;
+    list.appendChild(d);
+  });
+}
+function openBoard() { renderBoard(); $("scoreModal").classList.add("show"); }
+function closeBoard() { $("scoreModal").classList.remove("show"); }
+
+/* ================= RUN FLOW ================= */
+var END_NOTES = {
+  taken: "You took the envelope and drove out into the hardest snow of the year, toward a river warehouse, a trunk full of questions, and Carmine's headlights waiting somewhere in the white. What happens on that road is Chapter 2.",
+  walked: "You went home. The tree was lit, the kids were asleep on the couch waiting for Santa, and whatever Christmas morning looks like this year — you'll be standing in it, not driving away from it. But the Marino phone book keeps its numbers...",
+  advance: "You came home with the Don's money and the Don's goodwill — the two most dangerous currencies in Detroit. The gifts are covered. The favor is not. Chapter 2 always collects."
+};
+function finishRun(endKind) {
+  mode = "end";
+  setSpeaking("narr");
+  $("choices").classList.remove("show");
+  $("endNote").textContent = END_NOTES[endKind] || END_NOTES.taken;
+  $("endGifts").textContent = state.gifts;
+  $("endBanked").textContent = bankedTotal() + state.gifts + " after banking";
+  $("endLoyalty").textContent = state.loyalty;
+  $("endHeat").textContent = state.heat;
+  $("endCash").textContent = "$" + state.cash;
+  var raised = state.earned + 40;
+  var goalMsg;
+  if (state.gifts >= 4) goalMsg = "CHRISTMAS SAVED — " + state.gifts + " gifts secured for June and Theo. You raised $" + raised + " toward the $500 goal along the way.";
+  else if (state.gifts >= 2) goalMsg = "A real Christmas, if a lean one — " + state.gifts + " gifts secured, $" + raised + " raised toward the $500 goal. Run it again and stack more.";
+  else goalMsg = "The fund raised $" + raised + " of the $500 goal, but only " + state.gifts + " gift(s) made it home. The kids deserved a better Santa — play again and stack those gifts.";
+  $("goalLine").textContent = goalMsg;
+  $("nameInput").value = playerName();
+  $("bankedMsg").textContent = "";
+  $("bankBtn").disabled = false;
+  $("bankBtn").style.opacity = "1";
+  $("endScreen").classList.add("show");
+}
+function startGame() {
+  resetState();
+  updateHUD();
+  $("titleScreen").classList.remove("show");
+  $("endScreen").classList.remove("show");
+  Object.keys(castEls).forEach(function (id) { castEls[id].remove(); });
+  castEls = {};
+  showChapter(function () { runBeat(); });
+}
+
+/* ================= WIRING ================= */
+buildLights();
+buildSkylines();
+resetState();
+updateHUD();
+var mini = $("miniCast");
+["marcus", "don", "rosa", "carmine"].forEach(function (id) {
+  var d = document.createElement("div");
+  d.className = "char";
+  d.innerHTML = charSVG(CHARACTERS[id]);
+  mini.appendChild(d);
+});
+$("startBtn").addEventListener("click", startGame);
+$("replayBtn").addEventListener("click", startGame);
+$("bankBtn").addEventListener("click", bankRun);
+$("scoreBtnTitle").addEventListener("click", openBoard);
+$("scoreBtnEnd").addEventListener("click", openBoard);
+$("scoreClose").addEventListener("click", closeBoard);
+$("scoreModal").addEventListener("click", function (e) { if (e.target === this) closeBoard(); });
+</script>
+  </body>
+</html>
