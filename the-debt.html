@@ -65,7 +65,7 @@
       .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; }
 
       /* scene palettes — REALISM PASS: layered photographic-style gradients,
-         warm practical-light glows, wet/snowy ground sheen and reflections,
+         warm practical-light glows, frost-sheen ground and reflections,
          depth haze and a cinematic vignette over every scene */
       .scene .floor { box-shadow: inset 0 14px 20px -12px rgba(255,255,255,.22), inset 0 -26px 34px rgba(0,0,0,.5); }
       .scene::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
@@ -74,15 +74,15 @@
       .scene-home { background: radial-gradient(90% 60% at 78% 18%, rgba(255,178,92,.22), transparent 60%), radial-gradient(70% 55% at 16% 32%, rgba(255,120,50,.12), transparent 62%), linear-gradient(180deg, #241a10 0%, #3d2d1c 48%, #2a1e12 78%, #1c120a 100%); }
       .scene-home .floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 2px, transparent 2px 64px), linear-gradient(180deg, #4d3620 0%, #2e2013 48%, #190f07 100%); }
       .scene-street { background: radial-gradient(70% 45% at 20% 30%, rgba(255,205,110,.14), transparent 60%), radial-gradient(60% 40% at 84% 26%, rgba(255,205,110,.10), transparent 60%), linear-gradient(180deg, #0b1327 0%, #182747 46%, #2a3c64 74%, #54688f 100%); }
-      .scene-street .floor { background: repeating-linear-gradient(90deg, rgba(255,214,120,.15) 0 7px, transparent 7px 112px), repeating-linear-gradient(90deg, rgba(140,180,255,.10) 0 5px, transparent 5px 72px), linear-gradient(180deg, #e9eff8 0%, #bcc9dd 52%, #8fa2bd 100%); height: 13%; }
+      .scene-street .floor { background: repeating-linear-gradient(90deg, rgba(255,214,120,.13) 0 7px, transparent 7px 112px), repeating-linear-gradient(90deg, rgba(170,200,255,.13) 0 5px, transparent 5px 72px), linear-gradient(180deg, #46536e 0%, #2a344c 52%, #161d2e 100%); height: 13%; }
       .scene-lot { background: radial-gradient(65% 45% at 82% 24%, rgba(255,205,110,.13), transparent 60%), linear-gradient(180deg, #0a1222, #182747 52%, #2c3d63 100%); }
-      .scene-lot .floor { background: repeating-linear-gradient(90deg, rgba(255,214,120,.10) 0 6px, transparent 6px 96px), linear-gradient(180deg, #d3deed, #a3b3c9 55%, #8496b0); height: 13%; }
+      .scene-lot .floor { background: repeating-linear-gradient(90deg, rgba(255,214,120,.10) 0 6px, transparent 6px 96px), repeating-linear-gradient(90deg, rgba(170,200,255,.10) 0 5px, transparent 5px 80px), linear-gradient(180deg, #414e68, #28324a 55%, #151b2a); height: 13%; }
       .scene-toystore { background: radial-gradient(85% 55% at 50% 8%, rgba(255,196,96,.20), transparent 62%), radial-gradient(60% 50% at 12% 40%, rgba(255,140,60,.10), transparent 60%), linear-gradient(180deg, #2e1f13 0%, #4e3520 55%, #31200f 82%, #211307 100%); }
       .scene-toystore .floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 58px), linear-gradient(180deg, #5a3d22, #3a2716 55%, #221405); }
       .scene-donhouse { background: radial-gradient(80% 55% at 24% 26%, rgba(255,150,70,.16), transparent 60%), radial-gradient(70% 60% at 82% 20%, rgba(242,194,48,.10), transparent 60%), linear-gradient(180deg, #2a101b 0%, #4a2130 52%, #33141f 80%, #200a12 100%); }
       .scene-donhouse .floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 2px, transparent 2px 58px), linear-gradient(180deg, #48222e, #2c1219 55%, #180910); }
       .scene-alley { background: radial-gradient(55% 40% at 50% 22%, rgba(255,205,110,.12), transparent 62%), linear-gradient(180deg, #070a15 0%, #141a2e 55%, #0a0c14 100%); }
-      .scene-alley .floor { background: repeating-linear-gradient(90deg, rgba(255,214,120,.10) 0 6px, transparent 6px 88px), linear-gradient(180deg, #c9d4e4, #93a3ba 58%, #71859f); height: 12%; }
+      .scene-alley .floor { background: repeating-linear-gradient(90deg, rgba(255,214,120,.10) 0 6px, transparent 6px 88px), repeating-linear-gradient(90deg, rgba(170,200,255,.10) 0 5px, transparent 5px 76px), linear-gradient(180deg, #3b4763, #232c42 58%, #121826); height: 12%; }
       .scene-drive { background: radial-gradient(60% 40% at 82% 10%, rgba(190,210,255,.17), transparent 60%), radial-gradient(70% 45% at 12% 30%, rgba(255,190,90,.07), transparent 60%), linear-gradient(180deg, #060c1c 0%, #14233f 52%, #24365e 100%); }
 
       .deco { position: absolute; pointer-events: none; }
@@ -92,10 +92,13 @@
       .treelight { animation: twinkle 1.4s ease-in-out infinite; }
       .lampglow { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,220,140,.62), rgba(255,196,96,.22) 42%, rgba(255,196,96,0) 68%); filter: blur(1px); pointer-events: none; }
 
-      /* snow */
-      .snowlayer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
-      .flake { position: absolute; top: -4%; border-radius: 50%; background: #fff; opacity: .9; animation: snowfall linear infinite; }
-      @keyframes snowfall { 0% { transform: translate3d(0,-4vh,0); } 100% { transform: translate3d(var(--sway,20px), 108vh, 0); } }
+      /* breath vapor — little clouds of breath in the cold air */
+      .breath { position: absolute; top: 15%; left: 50%; width: 46px; height: 30px; transform: translateX(-38%); pointer-events: none; z-index: 9; }
+      .breath i { position: absolute; bottom: 0; left: 55%; width: 15px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse, rgba(232,240,252,.8), rgba(232,240,252,0) 70%); filter: blur(2px); opacity: 0; animation: puff 3s ease-out infinite; }
+      .breath i:nth-child(2) { animation-delay: 1s; }
+      .breath i:nth-child(3) { animation-delay: 2s; }
+      .char.speaking .breath i { animation-duration: 1.7s; }
+      @keyframes puff { 0% { transform: translate(-50%, 0) scale(.45); opacity: 0; } 16% { opacity: .85; } 100% { transform: translate(6%, -27px) scale(1.8); opacity: 0; } }
 
       /* driving scene */
       .skyline { position: absolute; left: 0; width: 200%; display: flex; align-items: flex-end; pointer-events: none; }
@@ -262,7 +265,7 @@
       .score-empty { text-align: center; color: #9d97a8; font-size: 16px; padding: 16px 0; line-height: 1.5; }
 
       @media (prefers-reduced-motion: reduce) {
-        .fig, .char.walking .fig, .flake, .skyline, .road::after, .wheel, .lights i { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+        .fig, .char.walking .fig, .breath i, .skyline, .road::after, .wheel, .lights i { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
         #stageInner { transition: none; }
       }
     </style>
@@ -286,12 +289,11 @@
         <div id="stageInner">
           <!-- HOME -->
           <div class="scene scene-home" data-scene="home">
-            <svg class="deco" style="right:6%;top:8%" width="120" height="130" viewBox="0 0 120 130"><rect x="4" y="4" width="112" height="96" fill="#16223f" stroke="#0a0c14" stroke-width="5"/><rect x="56" y="4" width="5" height="96" fill="#0a0c14"/><rect x="4" y="50" width="112" height="5" fill="#0a0c14"/><circle cx="30" cy="26" r="9" fill="#e8ecf4" opacity=".85"/></svg>
+            <svg class="deco" style="right:6%;top:8%" width="120" height="130" viewBox="0 0 120 130"><rect x="4" y="4" width="112" height="96" fill="#16223f" stroke="#0a0c14" stroke-width="5"/><rect x="56" y="4" width="5" height="96" fill="#0a0c14"/><rect x="4" y="50" width="112" height="5" fill="#0a0c14"/><circle cx="30" cy="26" r="9" fill="#e8ecf4" opacity=".85"/><filter id="frostB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><g fill="#d7e5f8" opacity=".55" filter="url(#frostB)"><ellipse cx="7" cy="7" rx="17" ry="12"/><ellipse cx="113" cy="7" rx="17" ry="12"/><ellipse cx="7" cy="93" rx="17" ry="12"/><ellipse cx="113" cy="93" rx="17" ry="12"/><ellipse cx="59" cy="5" rx="20" ry="7"/><ellipse cx="59" cy="95" rx="20" ry="7"/></g></svg>
             <svg class="deco" style="left:4%;bottom:15%" width="92" height="150" viewBox="0 0 92 150"><polygon points="46,6 66,44 52,44 74,84 58,84 82,126 10,126 34,84 18,84 40,44 26,44" fill="#1d4d2b"/><rect x="40" y="126" width="12" height="14" fill="#4a3220"/><circle class="treelight" cx="46" cy="34" r="3.4" fill="#f2c230"/><circle class="treelight" style="animation-delay:.4s" cx="34" cy="66" r="3.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.8s" cx="58" cy="70" r="3.4" fill="#57a7e8"/><circle class="treelight" style="animation-delay:.2s" cx="28" cy="102" r="3.4" fill="#e02424"/><circle class="treelight" style="animation-delay:.6s" cx="46" cy="98" r="3.4" fill="#f2c230"/><circle class="treelight" style="animation-delay:1s" cx="64" cy="106" r="3.4" fill="#57a7e8"/><polygon points="46,0 49,7 56,8 50,12 52,19 46,15 40,19 42,12 36,8 43,7" fill="#f2c230"/></svg>
             <div class="lights" data-lights style="left:0;right:0;top:5%"></div>
             <div class="deco" style="left:38%;bottom:14.5%;width:150px;height:44px;background:#5d1f24;border-radius:10px 10px 0 0;border:3px solid #3c1216"></div>
             <div class="floor"></div>
-            <div class="snowlayer"></div>
           </div>
 
           <!-- STREET -->
@@ -300,8 +302,8 @@
             <div class="deco" style="left:16%;top:34%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:150px;background:#0a0c14;margin:26px auto 0"></div><div style="width:16px;height:16px;border-radius:50%;background:#ffd76e;box-shadow:0 0 18px 6px rgba(255,215,110,.65);margin:-176px auto 0"></div></div>
             <div class="deco" style="right:14%;top:30%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:170px;background:#0a0c14;margin:26px auto 0"></div><div style="width:16px;height:16px;border-radius:50%;background:#ffd76e;box-shadow:0 0 18px 6px rgba(255,215,110,.65);margin:-196px auto 0"></div></div>
             <div class="lights" data-lights style="left:2%;right:2%;top:9%"></div>
+            <svg class="deco" style="right:4%;bottom:12%" width="88" height="152" viewBox="0 0 88 152"><g stroke="#090d17" fill="none" stroke-linecap="round"><path d="M44 152 V72" stroke-width="7"/><path d="M44 98 L22 68 M44 86 L66 54 M44 72 L34 36 M44 72 L56 32" stroke-width="4"/><path d="M22 68 L11 49 M66 54 L79 36 M34 36 L25 17 M56 32 L64 13" stroke-width="2.5"/></g></svg>
             <div class="floor"></div>
-            <div class="snowlayer"></div>
           </div>
 
           <!-- PARKING LOT -->
@@ -309,8 +311,8 @@
             <svg class="deco" style="left:0;top:0" width="100%" height="80%" preserveAspectRatio="none" viewBox="0 0 400 300"><g fill="#0a1120"><rect x="0" y="110" width="90" height="190"/><rect x="300" y="90" width="100" height="210"/><rect x="120" y="150" width="160" height="150"/></g><g fill="#ffd76e" opacity=".6"><rect x="20" y="140" width="9" height="11"/><rect x="48" y="180" width="9" height="11"/><rect x="322" y="130" width="9" height="11"/><rect x="352" y="170" width="9" height="11"/></g></svg>
             <svg class="deco" style="left:5%;bottom:12%" width="180" height="86" viewBox="0 0 180 86"><path d="M8 62 L22 34 Q24 28 34 27 L52 25 L66 10 Q70 6 78 6 L118 6 Q126 6 131 12 L146 26 L160 29 Q170 31 171 40 L172 62 Q172 68 165 68 L156 68 A20 20 0 0 0 116 68 L62 68 A20 20 0 0 0 22 68 L14 68 Q8 68 8 62Z" fill="#101623" stroke="#2c3a5e" stroke-width="2"/><rect x="72" y="12" width="40" height="15" rx="3" fill="#27354f"/><circle cx="42" cy="68" r="13" fill="#05070c" stroke="#39466a" stroke-width="3"/><circle cx="136" cy="68" r="13" fill="#05070c" stroke="#39466a" stroke-width="3"/></svg>
             <div class="deco" style="right:10%;top:26%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:180px;background:#0a0c14;margin:26px auto 0"></div><div style="width:16px;height:16px;border-radius:50%;background:#ffd76e;box-shadow:0 0 18px 6px rgba(255,215,110,.65);margin:-206px auto 0"></div></div>
+            <svg class="deco" style="left:3%;bottom:12%" width="70" height="122" viewBox="0 0 88 152"><g stroke="#090d17" fill="none" stroke-linecap="round"><path d="M44 152 V72" stroke-width="7"/><path d="M44 98 L22 68 M44 86 L66 54 M44 72 L34 36 M44 72 L56 32" stroke-width="4"/><path d="M22 68 L11 49 M66 54 L79 36 M34 36 L25 17 M56 32 L64 13" stroke-width="2.5"/></g></svg>
             <div class="floor"></div>
-            <div class="snowlayer"></div>
           </div>
 
           <!-- TOY STORE -->
@@ -321,7 +323,6 @@
             <svg class="deco" style="right:8%;bottom:15%" width="150" height="70" viewBox="0 0 150 70"><rect x="4" y="16" width="64" height="48" fill="#b3202a"/><rect x="30" y="16" width="10" height="48" fill="#f2c230"/><rect x="4" y="34" width="64" height="9" fill="#f2c230"/><path d="M36 16c-8-12-24-10-22-2 1 6 12 6 22 2Zm0 0c8-12 24-10 22-2-1 6-12 6-22 2Z" fill="#f2c230"/><rect x="82" y="28" width="58" height="36" fill="#2f6fb2"/><rect x="106" y="28" width="9" height="36" fill="#ffd97a"/><rect x="82" y="42" width="58" height="8" fill="#ffd97a"/></svg>
             <div class="lights" data-lights style="left:0;right:0;top:13%"></div>
             <div class="floor"></div>
-            <div class="snowlayer"></div>
           </div>
 
           <!-- DON'S HOUSE -->
@@ -330,7 +331,6 @@
             <svg class="deco" style="left:4%;bottom:15%" width="130" height="120" viewBox="0 0 130 120"><rect x="6" y="26" width="118" height="88" fill="#3a1c14"/><rect x="22" y="48" width="86" height="66" fill="#180b06"/><path d="M65 108 C50 84 44 74 52 58 C58 70 62 66 65 52 C68 66 74 70 79 58 C88 76 80 88 65 108Z" fill="#ff8a2a"/><path d="M65 106 C58 92 56 84 61 74 C64 80 66 78 67 70 C70 80 74 84 71 92 C70 98 68 102 65 106Z" fill="#ffd23e"/><rect x="0" y="16" width="130" height="12" fill="#5d4020"/><circle cx="18" cy="10" r="6" fill="#1d7a44"/><circle cx="44" cy="7" r="6" fill="#1d7a44"/><circle cx="70" cy="10" r="6" fill="#1d7a44"/><circle cx="96" cy="7" r="6" fill="#1d7a44"/><circle cx="118" cy="10" r="6" fill="#1d7a44"/><circle cx="31" cy="12" r="3" fill="#e02424"/><circle cx="57" cy="11" r="3" fill="#e02424"/><circle cx="83" cy="12" r="3" fill="#e02424"/><circle cx="108" cy="11" r="3" fill="#e02424"/></svg>
             <div class="lights" data-lights style="left:0;right:0;top:4%"></div>
             <div class="floor"></div>
-            <div class="snowlayer"></div>
           </div>
 
           <!-- ALLEY / WAREHOUSE -->
@@ -339,7 +339,6 @@
             <svg class="deco" style="left:6%;bottom:11%" width="110" height="80" viewBox="0 0 110 80"><rect x="4" y="18" width="102" height="58" rx="4" fill="#1c2b22"/><rect x="0" y="8" width="110" height="14" rx="4" fill="#26382d"/><rect x="14" y="34" width="30" height="6" fill="#0d130f"/><rect x="60" y="34" width="34" height="6" fill="#0d130f"/></svg>
             <div class="deco" style="left:47%;top:16%"><div class="lampglow" style="left:-32px;top:-30px"></div><div style="width:6px;height:130px;background:#0a0c14;margin:26px auto 0"></div><div style="width:15px;height:15px;border-radius:50%;background:#ffd76e;box-shadow:0 0 16px 5px rgba(255,215,110,.6);margin:-156px auto 0"></div></div>
             <div class="floor"></div>
-            <div class="snowlayer"></div>
           </div>
 
           <!-- DRIVE -->
@@ -363,7 +362,6 @@
                 <rect x="14" y="78" width="8" height="9" rx="2" fill="#e02424"/>
               </svg>
             </div>
-            <div class="snowlayer"></div>
           </div>
 
           <div id="castLayer"></div>
@@ -524,18 +522,6 @@ function buildSkylines() {
     el.innerHTML = html + html; /* duplicate for seamless loop */
   });
 }
-function spawnSnow(sceneEl) {
-  if (!sceneEl) return;
-  var layer = sceneEl.querySelector(".snowlayer");
-  if (!layer || layer.childElementCount) return;
-  var html = "";
-  for (var i = 0; i < 42; i++) {
-    var s = 2.5 + Math.random() * 4.5;
-    html += '<span class="flake" style="left:' + (Math.random() * 100) + '%;width:' + s + 'px;height:' + s + 'px;--sway:' + (Math.random() * 60 - 30) + 'px;animation-duration:' + (5 + Math.random() * 6) + 's;animation-delay:-' + (Math.random() * 8) + 's;opacity:' + (0.45 + Math.random() * 0.5) + '"></span>';
-  }
-  layer.innerHTML = html;
-}
-
 /* synced antenna blink, ~1 per second, all characters together */
 setInterval(function () {
   var w = document.getElementById("stageWrap");
@@ -549,10 +535,10 @@ setInterval(function () {
 var GOAL = 500;
 var STORY = [
   {
-    id: "b1", scene: "home", pan: "c", chapter: ["CHAPTER 1", "Detroit · Monday, December 18"],
+    id: "b1", scene: "home", pan: "c", chapter: ["CHAPTER 1", "Sun City · Monday, December 18"],
     cast: [{ id: "marcus", pos: "c", from: "l" }],
     lines: [
-      { who: "narr", text: "Six days before Christmas. Snow over Detroit, and Marcus Delaney is counting the same forty dollars for the third time tonight." },
+      { who: "narr", text: "Six days before Christmas. Cold over Sun City — a biting wind whipping down the frozen streets — and Marcus Delaney is counting the same forty dollars for the third time tonight." },
       { who: "marcus", text: "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve — or June's bike and Theo's train go back on the shelf." },
       { who: "marcus", text: "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November." }
     ],
@@ -569,7 +555,7 @@ var STORY = [
     ]
   },
   {
-    id: "b2", scene: "street", snow: true, pan: "l",
+    id: "b2", scene: "street", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "r", from: "r" }],
     lines: [
       { who: "narr", text: "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family." },
@@ -602,7 +588,7 @@ var STORY = [
       { t: "Buy Theo's train now — $60", sub: "1 gift in hand, cash gone", gate: { m: "cash", op: ">=", v: 60, label: "Needs $60 in the Gift Fund" }, fx: { cash: -60, gifts: 1 },
         lines: [
           { who: "kowalski", text: "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\"" },
-          { who: "narr", text: "The train rides home under your coat, safe from the snow. One gift real. One to go — and the big one costs the most." }
+          { who: "narr", text: "The train rides home under your coat, safe from the biting cold. One gift real. One to go — and the big one costs the most." }
         ] },
       { t: "Hold the cash. Keep the layaway whole", sub: "Cash is safety", fx: {},
         lines: [
@@ -638,7 +624,7 @@ var STORY = [
     id: "b5", scene: "drive", pan: "c",
     cast: [],
     lines: [
-      { who: "narr", text: "The city slides past the windows — Woodward Avenue dressed in lights, snow coming down like the sky is shaking out a pillow." },
+      { who: "narr", text: "The city slides past the windows — Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky." },
       { who: "vince", text: "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple — if the road behaves." },
       { who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
     ],
@@ -649,15 +635,15 @@ var STORY = [
         ] },
       { t: "Take the long, quiet way", sub: "Slow and invisible", fx: { heat: -4, loyalty: 3 },
         lines: [
-          { who: "vince", text: "Snow, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
+          { who: "vince", text: "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
         ] }
     ]
   },
   {
-    id: "b6", scene: "alley", snow: true, pan: "l",
+    id: "b6", scene: "alley", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }],
     lines: [
-      { who: "narr", text: "A warehouse alley off Michigan Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
+      { who: "narr", text: "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
       { who: "vince", text: "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty." }
     ],
     choices: [
@@ -671,7 +657,7 @@ var STORY = [
         ] },
       { t: "Walk over and confront the watcher", sub: "Bold — maybe too bold", fx: { heat: 10, loyalty: 2, cash: 120 },
         lines: [
-          { who: "narr", text: "He's gone before you're halfway — just footprints filling with snow. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
+          { who: "narr", text: "He's gone before you're halfway — just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
         ] }
     ]
   },
@@ -680,7 +666,7 @@ var STORY = [
     cast: [{ id: "marcus", pos: "l" }, { id: "rosa", pos: "r", from: "r" }],
     lines: [
       { who: "narr", text: "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands." },
-      { who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Hamtramck tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
+      { who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
       { who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
     ],
     choices: [
@@ -722,22 +708,22 @@ var STORY = [
     ]
   },
   {
-    id: "b9", scene: "lot", snow: true, pan: "l",
+    id: "b9", scene: "lot", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "carmine", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "Thursday night, a grocery lot off Gratiot. A cream suit in the snow — Carmine, who runs the east side for people who are NOT the Marinos." },
+      { who: "narr", text: "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold — Carmine, who runs the east side for people who are NOT the Marinos." },
       { who: "carmine", text: "The Don's new driver. I hear you're good, and I hear you're broke — dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays." },
       { who: "carmine", text: "He's got you running errands. I'd have you running the road." }
     ],
     choices: [
       { t: "\"I drive for the Marinos. Only the Marinos.\"", sub: "Draw the line", fx: { loyalty: 10 },
         lines: [
-          { who: "carmine", text: "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the snow." }
+          { who: "carmine", text: "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the dark." }
         ] },
       { t: "Hear him out — information is free", sub: "Listen, promise nothing", fx: { heat: 5 },
         lines: [
           { who: "carmine", text: "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\"" },
-          { who: "narr", text: "He knows about the bike. He knows about the BIKE. The cold suddenly has nothing to do with the snow." }
+          { who: "narr", text: "He knows about the bike. He knows about the BIKE. The shiver down your back suddenly has nothing to do with the cold." }
         ] },
       { t: "\"Freeze, Carmine\" — send him off loud", sub: "Requires LOYALTY 60 — the Don's men talk like this", gate: { m: "loyalty", op: ">=", v: 60, label: "Requires LOYALTY 60+" }, fx: { loyalty: 6, heat: 8 },
         lines: [
@@ -746,7 +732,7 @@ var STORY = [
     ]
   },
   {
-    id: "b10", scene: "street", snow: true, pan: "r",
+    id: "b10", scene: "street", pan: "r",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }, { id: "pete", pos: "r", from: "r" }],
     lines: [
       { who: "narr", text: "Friday: a collection. Old Pete's deli owes the family for 'protection' — and Pete is counting the register with shaking gloves." },
@@ -778,21 +764,21 @@ var STORY = [
       { who: "vince", text: "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver — the next thirty seconds are yours." }
     ],
     choices: [
-      { t: "Lose them through the snowy alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4 },
+      { t: "Lose them through the frozen alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4 },
         lines: [
           { who: "narr", text: "Two alleys, one dark underpass, lights off for a single held breath — and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\"" }
         ] },
       { t: "Pull over. Hands visible. Be nobody", sub: "Let them look all they want", fx: { heat: 8 },
         lines: [
-          { who: "narr", text: "The car slows beside you — one long look through the glass — and rolls on into the snow." }
+          { who: "narr", text: "The car slows beside you — one long look through the glass — and rolls on into the cold dark." }
         ],
         alt: { when: "heat>60", lines: [
           { who: "narr", text: "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now." },
           { who: "vince", text: "\"You're getting warm, Marcus. Warm men melt.\"" }
         ] } },
-      { t: "Ditch the car. Walk home through the snow", sub: "-$40 cab fare for Vince, zero trail", fx: { cash: -40, heat: -10 },
+      { t: "Ditch the car. Walk home through the freezing streets", sub: "-$40 cab fare for Vince, zero trail", fx: { cash: -40, heat: -10 },
         lines: [
-          { who: "narr", text: "You leave the car sleeping under a drift and walk. Four miles of Christmas lights and frozen gloves — and not one headlight behind you." }
+          { who: "narr", text: "You leave the car sleeping in the frozen dark and walk. Four miles of Christmas lights and frozen gloves — and not one headlight behind you." }
         ] }
     ]
   },
@@ -826,20 +812,20 @@ var STORY = [
       { who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
     ],
     choices: [
-      { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the snow, into the fire", fx: { cash: 300, heat: 15, loyalty: 8 }, end: "taken",
+      { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the cold, into the fire", fx: { cash: 300, heat: 15, loyalty: 8 }, end: "taken",
         lines: [
           { who: "marcus", text: "I take the envelope. It's heavier than money should be." },
-          { who: "narr", text: "Outside, the snow is falling harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
+          { who: "narr", text: "Outside, the cold is biting harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
         ] },
       { t: "Walk away. Be home for your kids", sub: "Short on money. Long on everything else", fx: { loyalty: -8, heat: -5 }, end: "walked",
         lines: [
           { who: "don", text: "The Don studies you — then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\"" },
-          { who: "narr", text: "You walk out into the snow with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..." }
+          { who: "narr", text: "You walk out into the freezing night with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..." }
         ] },
       { t: "Ask the Don for an advance instead — no job", sub: "Requires LOYALTY 70 — only a trusted man may ask", gate: { m: "loyalty", op: ">=", v: 70, label: "Requires LOYALTY 70+" }, fx: { cash: 150, loyalty: -4 }, end: "advance",
         lines: [
           { who: "don", text: "Silence. Then the Don laughs — a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\"" },
-          { who: "narr", text: "You drive home through the quiet snow, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night." }
+          { who: "narr", text: "You drive home through the quiet frozen streets, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night." }
         ] }
     ]
   }
@@ -894,7 +880,7 @@ var castEls = {}; /* id -> element */
 function makeCharEl(id) {
   var d = document.createElement("div");
   d.className = "char";
-  d.innerHTML = charSVG(CHARACTERS[id]) + '<div class="speak-ind"><i></i><i></i><i></i></div><div class="shadow"></div>';
+  d.innerHTML = charSVG(CHARACTERS[id]) + '<div class="breath"><i></i><i></i><i></i></div><div class="speak-ind"><i></i><i></i><i></i></div><div class="shadow"></div>';
   return d;
 }
 function stageCast(beat) {
@@ -931,7 +917,7 @@ function stageCast(beat) {
 function setScene(beat) {
   document.querySelectorAll(".scene").forEach(function (s) { s.classList.remove("active"); });
   var sc = document.querySelector('[data-scene="' + beat.scene + '"]');
-  if (sc) { sc.classList.add("active"); if (beat.snow || beat.scene === "drive") spawnSnow(sc); }
+  if (sc) { sc.classList.add("active"); }
   $("stageInner").className = beat.pan ? "pan-" + beat.pan : "pan-c";
   $("stageInner").id = "stageInner";
 }
@@ -993,7 +979,7 @@ function setVoice(on) {
 /* ---------- dialogue (voice only — no text is displayed) ---------- */
 function showLine(line) {
   var plate = $("nameplate");
-  plate.textContent = line.who === "narr" ? "DETROIT · DECEMBER" : CHARACTERS[line.who].name;
+  plate.textContent = line.who === "narr" ? "SUN CITY · DECEMBER" : CHARACTERS[line.who].name;
   plate.classList.toggle("narr", line.who === "narr");
   setSpeaking(line.who);
   speakLine(line);
@@ -1171,9 +1157,9 @@ function closeBoard() { $("scoreModal").classList.remove("show"); }
 
 /* ================= RUN FLOW ================= */
 var END_NOTES = {
-  taken: "You took the envelope and drove out into the hardest snow of the year, toward a river warehouse, a trunk full of questions, and Carmine's headlights waiting somewhere in the white. What happens on that road is Chapter 2.",
+  taken: "You took the envelope and drove out into the coldest night of the year, toward a river warehouse, a trunk full of questions, and Carmine's headlights waiting somewhere in the dark. What happens on that road is Chapter 2.",
   walked: "You went home. The tree was lit, the kids were asleep on the couch waiting for Santa, and whatever Christmas morning looks like this year — you'll be standing in it, not driving away from it. But the Marino phone book keeps its numbers...",
-  advance: "You came home with the Don's money and the Don's goodwill — the two most dangerous currencies in Detroit. The gifts are covered. The favor is not. Chapter 2 always collects."
+  advance: "You came home with the Don's money and the Don's goodwill — the two most dangerous currencies in Sun City. The gifts are covered. The favor is not. Chapter 2 always collects."
 };
 function finishRun(endKind) {
   stopSpeak();
