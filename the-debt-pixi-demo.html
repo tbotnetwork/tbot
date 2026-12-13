@@ -14,6 +14,13 @@
   #demoTag { background:rgba(20,12,4,.82); border:1px solid #c9a227; color:#f2c230; font-size:11px; letter-spacing:2px; padding:6px 10px; border-radius:4px; font-family:Arial, sans-serif; font-weight:bold; }
   #voiceBtn { pointer-events:auto; background:rgba(20,12,4,.82); border:1px solid #c9a227; color:#f5e6bd; font-size:12px; letter-spacing:1px; padding:8px 12px; border-radius:4px; font-family:Arial, sans-serif; font-weight:bold; cursor:pointer; min-height:40px; }
   #voiceBtn:active { background:#3a2a10; }
+  #hudBtns { display:flex; gap:8px; }
+  #ccBtn { pointer-events:auto; background:rgba(20,12,4,.82); border:1px solid #c9a227; color:#f5e6bd; font-size:12px; letter-spacing:1px; padding:8px 12px; border-radius:4px; font-family:Arial, sans-serif; font-weight:bold; cursor:pointer; min-height:40px; }
+  #ccBtn:active { background:#3a2a10; }
+  /* closed captions: HTML overlay (crisp, not Pixi text) — the current
+     spoken line on a dark bar, clear of the characters' faces */
+  #caption { display:none; max-width:94%; background:rgba(0,0,0,.85); color:#ffe14d; font-family:Arial, sans-serif; font-size:16px; font-weight:bold; line-height:1.4; text-align:center; padding:8px 14px; border-radius:6px; border:1px solid rgba(201,162,39,.55); }
+  #caption.show { display:block; }
   #plate { position:absolute; left:0; right:0; bottom:0; z-index:10; padding:14px 16px 20px; background:linear-gradient(to top, rgba(5,3,1,.88) 55%, rgba(5,3,1,0)); display:flex; flex-direction:column; align-items:center; gap:8px; }
   #nameplate { color:#f2c230; font-size:19px; letter-spacing:4px; text-shadow:0 2px 8px #000; min-height:24px; }
   #nameplate.narr { color:#cfc4a8; font-size:14px; letter-spacing:3px; font-style:italic; }
@@ -34,11 +41,12 @@
   <div id="stageBox">
     <div id="hud">
       <div id="demoTag">PIXI + GSAP DEMO</div>
-      <button id="voiceBtn" type="button">VOICE: ON</button>
+      <div id="hudBtns"><button id="ccBtn" type="button">CC: ON</button><button id="voiceBtn" type="button">VOICE: ON</button></div>
     </div>
     <div id="plate">
       <div id="nameplate"></div>
       <div id="speakUI"><span></span><span></span><span></span><span></span><span></span></div>
+      <div id="caption" aria-live="polite"></div>
       <div id="hint">TAP TO CONTINUE</div>
     </div>
     <div id="fallback">This demo needs WebGL and the PixiJS / GSAP libraries from CDN.<br>Check your connection and reload.</div>
@@ -447,6 +455,32 @@
   var soundBroken = false;
   var resumeTimer = null;
 
+  /* ---------- closed captions (accessibility layer) ----------
+     Captions mirror the voice system 1:1: every speakLine() call sets the
+     caption to that line's exact text, shown until the next line starts.
+     Captions are INDEPENDENT of the voice toggle — VOICE OFF must not hide
+     them (they exist for a device whose speech stays silent). CC OFF hides
+     captions only; the stored line is kept so CC ON restores it. */
+  var ccOn = true, ccText = "";
+  function setCaption(text) {
+    ccText = text || "";
+    var bar = $("caption"); if (!bar) return;
+    bar.textContent = ccText;
+    bar.classList.toggle("show", !!(ccOn && ccText));
+  }
+  function clearCaption() {
+    ccText = "";
+    var bar = $("caption"); if (!bar) return;
+    bar.textContent = "";
+    bar.classList.remove("show");
+  }
+  function setCC(on) {
+    ccOn = on;
+    var b = $("ccBtn"); if (b) b.textContent = on ? "CC: ON" : "CC: OFF";
+    var bar = $("caption"); if (!bar) return;
+    bar.classList.toggle("show", !!(on && ccText));
+  }
+
   function setHint(t) {
     var h = $("hint"); if (!h) return;
     h.textContent = soundBroken ? "SOUND UNAVAILABLE ON THIS DEVICE" : t;
@@ -530,6 +564,7 @@
   }
   function speakLine(line) {
     var ui = $("speakUI"); if (ui) ui.classList.add("on");
+    setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
     if (!voiceOn) return;
     if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
     var token = ++speakSeq;
@@ -581,6 +616,10 @@
     $("voiceBtn").textContent = voiceOn ? "VOICE: ON" : "VOICE: OFF";
     if (!voiceOn) { stopSpeak(); $("speakUI").classList.remove("on"); }
     else unlockSpeech();
+  });
+  $("ccBtn").addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    setCC(!ccOn);   /* captions only — voice behavior untouched */
   });
 
   /* ================= speaking performance ================= */
@@ -648,7 +687,7 @@
     }
     if (finished) {
       finished = false; idx = -1; started = false;
-      stopSpeak(); clearSpeaking();
+      stopSpeak(); clearSpeaking(); clearCaption();
       gsap.killTweensOf(marcus.position);
       marcus.position.x = -90;
       don.position.x = 310;
@@ -664,6 +703,7 @@
     idx++;
     if (idx < LINES.length) { showLine(LINES[idx]); return; }
     finished = true; clearSpeaking();
+    clearCaption();   /* no line is current once the demo ends */
     $("nameplate").textContent = "DEMO COMPLETE";
     $("nameplate").classList.remove("narr");
     setHint("TAP TO REPLAY");
