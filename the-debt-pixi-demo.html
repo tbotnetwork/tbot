@@ -53,6 +53,17 @@
   var $ = function (id) { return document.getElementById(id); };
   if (!window.PIXI || !window.gsap) { $("fallback").style.display = "flex"; return; }
 
+  /* Defensive init: any failure during setup is written into the on-screen
+     hint element instead of dying silently. */
+  var initErrorShown = false;
+  function showInitError(msg) {
+    if (initErrorShown) return; initErrorShown = true;
+    var h = $("hint");
+    if (h) { h.textContent = "ERROR: " + msg; h.style.animation = "none"; h.style.color = "#ff7a6b"; }
+    if (window.console && console.error) console.error("[the-debt-pixi-demo] init error:", msg);
+  }
+  window.addEventListener("error", function (e) { if (e && e.message) showInitError(e.message); });
+
   var VW = 420, VH = 560, FLOOR = 470;
 
   var app;
@@ -60,6 +71,11 @@
     app = new PIXI.Application({ width: VW, height: VH, backgroundColor: 0x1a120a, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
   } catch (e) { $("fallback").style.display = "flex"; return; }
   $("stageBox").insertBefore(app.view, $("hud"));
+
+  /* Set UI text EARLY: if init stalls or throws further down, the nameplate
+     and hint prove how far it got instead of sitting at the HTML defaults. */
+  $("nameplate").textContent = "THE DEBT — CHAPTER 1";
+  $("hint").textContent = "LOADING…";
 
   var stage = new PIXI.Container();
   stage.pivot.set(VW / 2, VH / 2); stage.position.set(VW / 2, VH / 2);
@@ -123,7 +139,8 @@
 
   /* ================= the room ================= */
   var room = new PIXI.Container(); world.addChild(room);
-  (function buildRoom() {
+  $("hint").textContent = "LOADING ROOM…";
+  try { (function buildRoom() {
     var g = new PIXI.Graphics();
     g.beginFill(0x2e2013); g.drawRect(0, 0, VW, VH); g.endFill();
     g.beginFill(0x3a2817); g.drawRect(0, 0, VW, FLOOR - 60); g.endFill();
@@ -157,7 +174,12 @@
       tg.moveTo(-t[0] / 2, t[1] + 62); tg.lineTo(t[0] / 2, t[1] + 62); tg.lineTo(0, t[1]); tg.closePath(); tg.endFill();
     });
     tg.beginFill(0xf2c230);
-    tg.drawStar(0, -252, 5, 11, 5); tg.endFill();
+    var starPts = [];
+    for (var si = 0; si < 10; si++) {
+      var sa = -Math.PI / 2 + si * Math.PI / 5, sr = si % 2 === 0 ? 11 : 5;
+      starPts.push(Math.cos(sa) * sr, -252 + Math.sin(sa) * sr);
+    }
+    tg.drawPolygon(starPts); tg.endFill();
     tree.addChild(tg);
     var ornCols = [0xec1c24, 0xf2c230, 0x7ec3ff, 0xff8ac2, 0xf5e6bd];
     var ornPos = [[-26, -96], [14, -86], [30, -128], [-12, -140], [8, -168], [-22, -176], [16, -206], [-6, -216], [0, -118], [-34, -122]];
@@ -203,7 +225,7 @@
 
     var vig = new PIXI.Sprite(glowTexture("rgba(0,0,0,0)", "rgba(0,0,0,0.55)"));
     vig.width = VW; vig.height = VH; room.addChild(vig);
-  })();
+  })(); } catch (e) { showInitError("room build failed: " + (e && e.message)); throw e; }
 
   /* ================= TBOT character factory ================= */
   var blinkState = { v: 1 };
@@ -330,10 +352,14 @@
   }
 
   /* ================= cast ================= */
-  var marcus = buildCharacter({ torso: 0x8a7a63, hood: 0x77684f, pants: 0x17171c, shoes: 0x9c8a6d });
-  marcus.position.set(-90, FLOOR); world.addChild(marcus);
-  var don = buildCharacter({ torso: 0x0e0e12, pants: 0x101014, shoes: 0x1c1c20, tie: true, wide: true });
-  don.position.set(310, FLOOR); world.addChild(don);
+  $("hint").textContent = "LOADING CAST…";
+  var marcus, don;
+  try {
+    marcus = buildCharacter({ torso: 0x8a7a63, hood: 0x77684f, pants: 0x17171c, shoes: 0x9c8a6d });
+    marcus.position.set(-90, FLOOR); world.addChild(marcus);
+    don = buildCharacter({ torso: 0x0e0e12, pants: 0x101014, shoes: 0x1c1c20, tie: true, wide: true });
+    don.position.set(310, FLOOR); world.addChild(don);
+  } catch (e) { showInitError("cast build failed: " + (e && e.message)); throw e; }
 
   var donUD = don.userData;
   donUD.legL.visible = donUD.legR.visible = false;
