@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>THE DEBT — Pixi + GSAP Demo</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; background:#0b0906; overflow:hidden; font-family: Georgia, 'Times New Roman', serif; }
+  #wrap { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(120% 100% at 50% 0%, #241a10 0%, #0b0906 70%); }
+  #stageBox { position:relative; width:min(100vw, calc(100vh * 0.75)); height:min(100vh, calc(100vw / 0.75)); }
+  #stageBox canvas { display:block; width:100%; height:100%; touch-action:manipulation; }
+  #hud { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:flex-start; padding:10px; z-index:10; pointer-events:none; }
+  #demoTag { background:rgba(20,12,4,.82); border:1px solid #c9a227; color:#f2c230; font-size:11px; letter-spacing:2px; padding:6px 10px; border-radius:4px; font-family:Arial, sans-serif; font-weight:bold; }
+  #voiceBtn { pointer-events:auto; background:rgba(20,12,4,.82); border:1px solid #c9a227; color:#f5e6bd; font-size:12px; letter-spacing:1px; padding:8px 12px; border-radius:4px; font-family:Arial, sans-serif; font-weight:bold; cursor:pointer; min-height:40px; }
+  #voiceBtn:active { background:#3a2a10; }
+  #plate { position:absolute; left:0; right:0; bottom:0; z-index:10; padding:14px 16px 20px; background:linear-gradient(to top, rgba(5,3,1,.88) 55%, rgba(5,3,1,0)); display:flex; flex-direction:column; align-items:center; gap:8px; }
+  #nameplate { color:#f2c230; font-size:19px; letter-spacing:4px; text-shadow:0 2px 8px #000; min-height:24px; }
+  #nameplate.narr { color:#cfc4a8; font-size:14px; letter-spacing:3px; font-style:italic; }
+  #speakUI { display:flex; gap:3px; height:16px; align-items:flex-end; opacity:0; transition:opacity .25s; }
+  #speakUI.on { opacity:1; }
+  #speakUI span { display:block; width:4px; background:#ec1c24; border-radius:2px; animation:eq .5s ease-in-out infinite alternate; }
+  #speakUI span:nth-child(1){ height:40%; animation-delay:0s; } #speakUI span:nth-child(2){ height:90%; animation-delay:.12s; }
+  #speakUI span:nth-child(3){ height:60%; animation-delay:.24s; } #speakUI span:nth-child(4){ height:100%; animation-delay:.06s; }
+  #speakUI span:nth-child(5){ height:50%; animation-delay:.18s; }
+  @keyframes eq { from { transform:scaleY(.35); } to { transform:scaleY(1); } }
+  #hint { color:#9a8c6a; font-family:Arial, sans-serif; font-size:11px; letter-spacing:2px; animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+  #fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:#f5e6bd; text-align:center; padding:30px; font-size:16px; line-height:1.5; z-index:20; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stageBox">
+    <div id="hud">
+      <div id="demoTag">PIXI + GSAP DEMO</div>
+      <button id="voiceBtn" type="button">VOICE: ON</button>
+    </div>
+    <div id="plate">
+      <div id="nameplate"></div>
+      <div id="speakUI"><span></span><span></span><span></span><span></span><span></span></div>
+      <div id="hint">TAP TO CONTINUE</div>
+    </div>
+    <div id="fallback">This demo needs WebGL and the PixiJS / GSAP libraries from CDN.<br>Check your connection and reload.</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.2/pixi.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  if (!window.PIXI || !window.gsap) { $("fallback").style.display = "flex"; return; }
+
+  var VW = 420, VH = 560, FLOOR = 470;
+
+  var app;
+  try {
+    app = new PIXI.Application({ width: VW, height: VH, backgroundColor: 0x1a120a, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
+  } catch (e) { $("fallback").style.display = "flex"; return; }
+  $("stageBox").insertBefore(app.view, $("hud"));
+
+  var stage = new PIXI.Container();
+  stage.pivot.set(VW / 2, VH / 2); stage.position.set(VW / 2, VH / 2);
+  app.stage.addChild(stage);
+  var world = new PIXI.Container();
+  stage.addChild(world);
+
+  function glowTexture(inner, outer) {
+    var c = document.createElement("canvas"); c.width = c.height = 128;
+    var g = c.getContext("2d");
+    var gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+    gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return PIXI.Texture.from(c);
+  }
+  var warmGlowTex = glowTexture("rgba(255,190,90,0.85)", "rgba(255,190,90,0)");
+  var moonGlowTex = glowTexture("rgba(190,215,255,0.8)", "rgba(190,215,255,0)");
+  var vaporTex = glowTexture("rgba(235,242,250,0.55)", "rgba(235,242,250,0)");
+
+  function rrect(g, x, y, w, h, r) { g.drawRoundedRect(x, y, w, h, r); }
+
+  function plasticSheen(w, h) {
+    var c = new PIXI.Container();
+    var mask = new PIXI.Graphics(); mask.beginFill(0xffffff); rrect(mask, -w / 2, -h / 2, w, h, w * 0.10); mask.endFill();
+    c.addChild(mask); c.mask = mask;
+    var bands = 14;
+    for (var i = 0; i < bands; i++) {
+      var t = i / bands, b = new PIXI.Graphics();
+      b.beginFill(0xffffff, 0.10 * (1 - t) + 0.015);
+      b.drawRect(-w / 2, -h / 2 + (h * i) / bands, w, h / bands + 1); b.endFill();
+      c.addChild(b);
+    }
+    var streak = new PIXI.Graphics();
+    streak.beginFill(0xffffff, 0.34); streak.drawEllipse(-w * 0.10, -h * 0.30, w * 0.34, h * 0.10); streak.endFill();
+    streak.rotation = -0.18; streak.filters = [new PIXI.BlurFilter(6)]; c.addChild(streak);
+    var streak2 = new PIXI.Graphics();
+    streak2.beginFill(0xffffff, 0.20); streak2.drawEllipse(w * 0.22, -h * 0.36, w * 0.16, h * 0.06); streak2.endFill();
+    streak2.rotation = -0.18; streak2.filters = [new PIXI.BlurFilter(4)]; c.addChild(streak2);
+    var rim = new PIXI.Graphics();
+    rim.beginFill(0xbfd4ff, 0.20); rim.drawRect(w / 2 - 5, -h / 2 + 6, 4, h - 12); rim.endFill();
+    rim.filters = [new PIXI.BlurFilter(2)]; c.addChild(rim);
+    var bounce = new PIXI.Graphics();
+    bounce.beginFill(0xffd9a0, 0.10); bounce.drawRect(-w / 2, h / 2 - 12, w, 12); bounce.endFill(); c.addChild(bounce);
+    return c;
+  }
+
+  function bodySheen(w, h) {
+    var c = new PIXI.Container();
+    var mask = new PIXI.Graphics(); mask.beginFill(0xffffff); rrect(mask, -w / 2, 0, w, h, 10); mask.endFill();
+    c.addChild(mask); c.mask = mask;
+    var glow = new PIXI.Graphics();
+    glow.beginFill(0xffffff, 0.13); glow.drawEllipse(0, h * 0.22, w * 0.42, h * 0.30); glow.endFill();
+    glow.filters = [new PIXI.BlurFilter(8)]; c.addChild(glow);
+    var sh = new PIXI.Graphics();
+    sh.beginFill(0xffffff, 0.20); sh.drawEllipse(-w * 0.26, 6, w * 0.20, 6); sh.endFill();
+    sh.filters = [new PIXI.BlurFilter(3)]; c.addChild(sh);
+    var shade = new PIXI.Graphics();
+    shade.beginFill(0x000000, 0.20); shade.drawRect(-w / 2, h - 12, w, 12); shade.endFill(); c.addChild(shade);
+    return c;
+  }
+
+  /* ================= the room ================= */
+  var room = new PIXI.Container(); world.addChild(room);
+  (function buildRoom() {
+    var g = new PIXI.Graphics();
+    g.beginFill(0x2e2013); g.drawRect(0, 0, VW, VH); g.endFill();
+    g.beginFill(0x3a2817); g.drawRect(0, 0, VW, FLOOR - 60); g.endFill();
+    g.beginFill(0x43301b); g.drawRect(0, 40, VW, FLOOR - 140); g.endFill();
+    g.beginFill(0x241708); g.drawRect(0, FLOOR - 62, VW, 5); g.endFill();
+    g.beginFill(0x1c1108); g.drawRect(0, FLOOR - 57, VW, VH - FLOOR + 57); g.endFill();
+    g.beginFill(0x2a1a0c); g.drawRect(0, FLOOR + 26, VW, 3); g.endFill();
+    g.beginFill(0x2a1a0c); g.drawRect(0, FLOOR + 58, VW, 3); g.endFill();
+    room.addChild(g);
+
+    var win = new PIXI.Container(); win.position.set(78, 150); room.addChild(win);
+    var wg = new PIXI.Graphics();
+    wg.beginFill(0x0d1626); rrect(wg, -52, -78, 104, 156, 6); wg.endFill();
+    wg.beginFill(0x16263f); rrect(wg, -46, -72, 92, 144, 4); wg.endFill();
+    wg.lineStyle(4, 0x120b04); wg.moveTo(0, -72); wg.lineTo(0, 72); wg.moveTo(-46, 0); wg.lineTo(46, 0);
+    wg.lineStyle(6, 0x120b04); rrect(wg, -52, -78, 104, 156, 6);
+    win.addChild(wg);
+    var moonGlow = new PIXI.Sprite(moonGlowTex); moonGlow.anchor.set(0.5); moonGlow.position.set(18, -38); moonGlow.scale.set(1.1); moonGlow.alpha = 0.75; win.addChild(moonGlow);
+    var moon = new PIXI.Graphics(); moon.beginFill(0xe8f0fc); moon.drawCircle(18, -38, 15); moon.endFill();
+    moon.beginFill(0xd4e2f4); moon.drawCircle(12, -43, 3.4); moon.drawCircle(24, -31, 2.6); moon.endFill(); win.addChild(moon);
+    var frost = new PIXI.Graphics(); frost.beginFill(0xdcecf7, 0.30);
+    frost.drawRect(-46, -72, 92, 7); frost.drawRect(-46, 65, 92, 7); frost.drawRect(-46, -72, 7, 144); frost.drawRect(39, -72, 7, 144); frost.endFill(); win.addChild(frost);
+    var spill = new PIXI.Sprite(moonGlowTex); spill.anchor.set(0.5); spill.position.set(110, 330); spill.scale.set(3.2, 1.6); spill.alpha = 0.13; room.addChild(spill);
+
+    var tree = new PIXI.Container(); tree.position.set(356, FLOOR); room.addChild(tree);
+    var tg = new PIXI.Graphics();
+    tg.beginFill(0x4a2f1d); tg.drawRect(-7, -26, 14, 26); tg.endFill();
+    var tiers = [[86, -150], [70, -196], [52, -238]];
+    tiers.forEach(function (t, i) {
+      tg.beginFill(i % 2 ? 0x14512c : 0x175c33);
+      tg.moveTo(-t[0] / 2, t[1] + 62); tg.lineTo(t[0] / 2, t[1] + 62); tg.lineTo(0, t[1]); tg.closePath(); tg.endFill();
+    });
+    tg.beginFill(0xf2c230);
+    tg.drawStar(0, -252, 5, 11, 5); tg.endFill();
+    tree.addChild(tg);
+    var ornCols = [0xec1c24, 0xf2c230, 0x7ec3ff, 0xff8ac2, 0xf5e6bd];
+    var ornPos = [[-26, -96], [14, -86], [30, -128], [-12, -140], [8, -168], [-22, -176], [16, -206], [-6, -216], [0, -118], [-34, -122]];
+    var orns = [];
+    ornPos.forEach(function (p, i) {
+      var o = new PIXI.Graphics(); o.beginFill(ornCols[i % ornCols.length]); o.drawCircle(0, 0, 4.4); o.endFill();
+      o.beginFill(0xffffff, 0.55); o.drawCircle(-1.4, -1.4, 1.4); o.endFill();
+      o.position.set(p[0], p[1]); tree.addChild(o); orns.push(o);
+    });
+    var treeGlow = new PIXI.Sprite(warmGlowTex); treeGlow.anchor.set(0.5); treeGlow.position.set(0, -160); treeGlow.scale.set(2.6); treeGlow.alpha = 0.35; tree.addChildAt(treeGlow, 0);
+    gsap.to(treeGlow, { alpha: 0.5, duration: 1.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    orns.forEach(function (o, i) { gsap.to(o, { alpha: 0.45, duration: 0.9 + (i % 4) * 0.23, yoyo: true, repeat: -1, ease: "sine.inOut", delay: i * 0.17 }); });
+
+    var sl = new PIXI.Container(); room.addChild(sl);
+    var wire = new PIXI.Graphics(); wire.lineStyle(2, 0x0d0903, 0.9);
+    wire.moveTo(-6, 26); wire.quadraticCurveTo(VW / 2, 74, VW + 6, 22); sl.addChild(wire);
+    var bulbCols = [0xffd76a, 0xec1c24, 0x7ec3ff, 0xff9d5c];
+    for (var i = 0; i <= 14; i++) {
+      var t = i / 14, x = -6 + (VW + 12) * t;
+      var y = (1 - t) * (1 - t) * 26 + 2 * (1 - t) * t * 74 + t * t * 22;
+      var bulb = new PIXI.Container(); bulb.position.set(x, y + 5);
+      var bglow = new PIXI.Sprite(warmGlowTex); bglow.anchor.set(0.5); bglow.scale.set(0.55); bulb.addChild(bglow);
+      var bg = new PIXI.Graphics(); bg.beginFill(bulbCols[i % 4]); bg.drawCircle(0, 0, 4); bg.endFill();
+      bg.beginFill(0xffffff, 0.6); bg.drawCircle(-1.2, -1.2, 1.3); bg.endFill(); bulb.addChild(bg);
+      sl.addChild(bulb);
+      gsap.to(bglow, { alpha: 0.35, duration: 0.8 + (i % 3) * 0.31, yoyo: true, repeat: -1, ease: "sine.inOut", delay: i * 0.13 });
+    }
+
+    var lampGlow = new PIXI.Sprite(warmGlowTex); lampGlow.anchor.set(0.5); lampGlow.position.set(238, 268); lampGlow.scale.set(2.2); lampGlow.alpha = 0.5; room.addChild(lampGlow);
+    var lg = new PIXI.Graphics();
+    lg.beginFill(0x120b04); lg.drawRect(236, 292, 4, 178); lg.drawRect(224, 466, 28, 5); lg.endFill();
+    lg.beginFill(0xe8b95a); lg.moveTo(218, 292); lg.lineTo(258, 292); lg.lineTo(248, 258); lg.lineTo(228, 258); lg.closePath(); lg.endFill();
+    lg.beginFill(0xffe1a0, 0.85); lg.moveTo(224, 288); lg.lineTo(252, 288); lg.lineTo(246, 264); lg.lineTo(230, 264); lg.closePath(); lg.endFill();
+    room.addChild(lg);
+    gsap.to(lampGlow, { alpha: 0.68, duration: 2.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
+
+    var chair = new PIXI.Graphics();
+    chair.beginFill(0x4a1414); rrect(chair, 262, 300, 96, 118, 14); chair.endFill();
+    chair.beginFill(0x5c1a1a); rrect(chair, 272, 312, 76, 76, 10); chair.endFill();
+    chair.beginFill(0x3d1010); rrect(chair, 256, 372, 22, 62, 9); rrect(chair, 342, 372, 22, 62, 9); chair.endFill();
+    chair.beginFill(0x6e2020); rrect(chair, 274, 386, 72, 34, 8); chair.endFill();
+    room.addChild(chair);
+
+    var vig = new PIXI.Sprite(glowTexture("rgba(0,0,0,0)", "rgba(0,0,0,0.55)"));
+    vig.width = VW; vig.height = VH; room.addChild(vig);
+  })();
+
+  /* ================= TBOT character factory ================= */
+  var blinkState = { v: 1 };
+  var allBalls = [];
+
+  function buildHead() {
+    var head = new PIXI.Container();
+    var HW = 96, HH = 82;
+    var crest = new PIXI.Graphics();
+    crest.beginFill(0x0a0a0c);
+    crest.moveTo(-10, -HH / 2 + 8); crest.lineTo(0, -HH / 2 - 34); crest.lineTo(10, -HH / 2 + 8); crest.closePath(); crest.endFill();
+    crest.beginFill(0x0a0a0c);
+    crest.moveTo(-HW * 0.44, -HH / 2 + 14);
+    crest.quadraticCurveTo(-HW * 0.50, -HH / 2 - 26, -HW * 0.20, -HH / 2 - 20);
+    crest.quadraticCurveTo(-HW * 0.34, -HH / 2 - 8, -HW * 0.30, -HH / 2 + 10); crest.closePath(); crest.endFill();
+    crest.beginFill(0x0a0a0c);
+    crest.moveTo(HW * 0.44, -HH / 2 + 14);
+    crest.quadraticCurveTo(HW * 0.50, -HH / 2 - 26, HW * 0.20, -HH / 2 - 20);
+    crest.quadraticCurveTo(HW * 0.34, -HH / 2 - 8, HW * 0.30, -HH / 2 + 10); crest.closePath(); crest.endFill();
+    crest.beginFill(0xffffff, 0.16);
+    crest.moveTo(-3, -HH / 2 + 2); crest.lineTo(0, -HH / 2 - 28); crest.lineTo(3, -HH / 2 + 2); crest.closePath(); crest.endFill();
+    head.addChild(crest);
+    [-1, 1].forEach(function (s) {
+      var rod = new PIXI.Graphics();
+      rod.lineStyle(3.4, 0x151517); rod.moveTo(s * (HW / 2 - 2), -HH * 0.06); rod.lineTo(s * (HW / 2 + 13), -HH * 0.06);
+      head.addChild(rod);
+      var ball = new PIXI.Graphics();
+      ball.beginFill(0xec1c24); ball.drawCircle(0, 0, 6); ball.endFill();
+      ball.beginFill(0xff6b6b, 0.8); ball.drawCircle(-1.6, -2.2, 2.4); ball.endFill();
+      ball.beginFill(0xffffff, 0.85); ball.drawCircle(-2, -2.6, 1.1); ball.endFill();
+      ball.position.set(s * (HW / 2 + 15), -HH * 0.06);
+      head.addChild(ball); allBalls.push(ball);
+    });
+    var shell = new PIXI.Graphics();
+    shell.beginFill(0x101013); rrect(shell, -HW / 2, -HH / 2, HW, HH, HW * 0.10); shell.endFill();
+    shell.lineStyle(1.6, 0x2c2c31, 0.9); rrect(shell, -HW / 2, -HH / 2, HW, HH, HW * 0.10);
+    head.addChild(shell);
+    head.addChild(plasticSheen(HW, HH));
+    [-1, 1].forEach(function (s) {
+      var ex = s * HW * 0.26, ey = -HH * 0.28;
+      var glow = new PIXI.Sprite(glowTexture("rgba(236,28,36,0.55)", "rgba(236,28,36,0)"));
+      glow.anchor.set(0.5); glow.position.set(ex, ey); glow.scale.set(0.62); head.addChild(glow);
+      var eye = new PIXI.Graphics();
+      eye.beginFill(0xec1c24); eye.drawEllipse(0, 0, 10.2, 12.6); eye.endFill();
+      eye.beginFill(0xff4545, 0.75); eye.drawEllipse(0, -3.4, 6.4, 6.8); eye.endFill();
+      eye.beginFill(0xffffff, 0.9); eye.drawCircle(-3, -5.4, 1.7); eye.endFill();
+      eye.position.set(ex, ey); head.addChild(eye);
+    });
+    return head;
+  }
+
+  function limb(w, len, color) {
+    var c = new PIXI.Container();
+    var g = new PIXI.Graphics();
+    g.beginFill(color); rrect(g, -w / 2, 0, w, len, w / 2); g.endFill();
+    g.beginFill(0xffffff, 0.13); rrect(g, -w / 2 + 1.5, 3, 3.4, len - 10, 2); g.endFill();
+    g.beginFill(0x000000, 0.18); rrect(g, w / 2 - 4.5, 3, 3.4, len - 10, 2); g.endFill();
+    c.addChild(g);
+    return c;
+  }
+
+  function buildCharacter(cfg) {
+    var root = new PIXI.Container();
+    var shadow = new PIXI.Graphics();
+    shadow.beginFill(0x000000, 0.42); shadow.drawEllipse(0, 2, 52, 10); shadow.endFill();
+    root.addChild(shadow);
+    var body = new PIXI.Container(); root.addChild(body);
+
+    var legL = limb(15, 56, cfg.pants), legR = limb(15, 56, cfg.pants);
+    legL.position.set(-13, -58); legR.position.set(13, -58);
+    body.addChild(legL, legR);
+    [legL, legR].forEach(function (leg) {
+      var sh = new PIXI.Graphics();
+      sh.beginFill(cfg.shoes); rrect(sh, -10, 48, 23, 10, 4); sh.endFill();
+      sh.beginFill(0xffffff, 0.20); sh.drawRect(-8, 49.5, 16, 2.4); sh.endFill();
+      leg.addChild(sh);
+    });
+
+    var torsoW = cfg.wide ? 78 : 62, torsoH = 74;
+    var torso = new PIXI.Container(); torso.position.set(0, -58 - torsoH); body.addChild(torso);
+    var tg = new PIXI.Graphics();
+    tg.beginFill(cfg.torso); rrect(tg, -torsoW / 2, 0, torsoW, torsoH, 11); tg.endFill();
+    if (cfg.hood) {
+      var hd = new PIXI.Graphics();
+      hd.beginFill(cfg.hood); hd.drawEllipse(0, 3, 26, 10); hd.endFill();
+      torso.addChildAt(hd, 0);
+      var pk = new PIXI.Graphics();
+      pk.beginFill(cfg.hood); rrect(pk, -19, torsoH - 30, 38, 22, 5); pk.endFill();
+      pk.lineStyle(1.4, 0x000000, 0.25); rrect(pk, -19, torsoH - 30, 38, 22, 5);
+      tg.addChild(pk);
+      var zip = new PIXI.Graphics(); zip.lineStyle(2, 0x5d4f3a); zip.moveTo(0, 8); zip.lineTo(0, torsoH - 32); tg.addChild(zip);
+    }
+    if (cfg.tie) {
+      var tie = new PIXI.Graphics();
+      tie.beginFill(0xf2c230); tie.moveTo(-5, 6); tie.lineTo(5, 6); tie.lineTo(3, 34); tie.lineTo(0, 40); tie.lineTo(-3, 34); tie.closePath(); tie.endFill();
+      tie.beginFill(0xffffff, 0.35); tie.drawRect(-1.4, 8, 2.2, 22); tg.addChild(tie);
+      var btn = new PIXI.Graphics(); btn.beginFill(0xf2c230);
+      [16, 30, 44].forEach(function (y) { btn.drawCircle(-13, y, 2.6); btn.drawCircle(13, y, 2.6); }); btn.endFill(); tg.addChild(btn);
+      var chn = new PIXI.Graphics(); chn.lineStyle(3, 0xd9a441, 0.95);
+      chn.moveTo(-16, 10); chn.quadraticCurveTo(0, 26, 16, 10); tg.addChild(chn);
+      var ch2 = new PIXI.Graphics(); ch2.lineStyle(1.6, 0xf2c230, 0.8);
+      ch2.moveTo(-16, 14); ch2.quadraticCurveTo(0, 29, 16, 14); tg.addChild(ch2);
+    }
+    torso.addChild(bodySheen(torsoW, torsoH));
+
+    var armL = limb(13.5, 52, cfg.torso), armR = limb(13.5, 52, cfg.torso);
+    armL.position.set(-torsoW / 2 - 3, -58 - torsoH + 8);
+    armR.position.set(torsoW / 2 + 3, -58 - torsoH + 8);
+    armL.rotation = 0.10; armR.rotation = -0.10;
+    body.addChild(armL, armR);
+    [armL, armR].forEach(function (arm) {
+      var glove = new PIXI.Graphics();
+      glove.beginFill(0x0c0c0e); glove.drawCircle(0, 54, 8); glove.endFill();
+      glove.beginFill(0xffffff, 0.22); glove.drawCircle(-2.4, 51.4, 2.2); glove.endFill();
+      arm.addChild(glove);
+    });
+
+    var head = buildHead();
+    head.position.set(0, -58 - torsoH - 34);
+    body.addChild(head);
+
+    root.userData = { body: body, legL: legL, legR: legR, armL: armL, armR: armR, head: head, torso: torso, cfg: cfg };
+    return root;
+  }
+
+  /* ================= cast ================= */
+  var marcus = buildCharacter({ torso: 0x8a7a63, hood: 0x77684f, pants: 0x17171c, shoes: 0x9c8a6d });
+  marcus.position.set(-90, FLOOR); world.addChild(marcus);
+  var don = buildCharacter({ torso: 0x0e0e12, pants: 0x101014, shoes: 0x1c1c20, tie: true, wide: true });
+  don.position.set(310, FLOOR); world.addChild(don);
+
+  var donUD = don.userData;
+  donUD.legL.visible = donUD.legR.visible = false;
+  donUD.body.position.y = 44;
+  var donSeated = true;
+  function donRise() {
+    if (!donSeated) return; donSeated = false;
+    donUD.legL.visible = donUD.legR.visible = true;
+    gsap.to(donUD.body.position, { y: 0, duration: 0.9, ease: "power2.out" });
+    gsap.fromTo(don.scale, { x: 0.98, y: 0.98 }, { x: 1, y: 1, duration: 0.9, ease: "power2.out" });
+  }
+
+  /* ================= idle life ================= */
+  [marcus, don].forEach(function (ch, i) {
+    var ud = ch.userData;
+    gsap.to(ud.torso.scale, { y: 1.018, duration: 1.5 + i * 0.35, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(ud.head, { rotation: 0.028, duration: 2.3 + i * 0.5, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(ud.body.position, { x: 3, duration: 2.8 + i * 0.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(ud.armL, { rotation: 0.16, duration: 2.1 + i * 0.4, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(ud.armR, { rotation: -0.16, duration: 2.4 + i * 0.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
+  });
+  gsap.to(blinkState, { v: 0.15, duration: 0.09, yoyo: true, repeat: -1, repeatDelay: 0.95, ease: "power1.inOut",
+    onUpdate: function () { allBalls.forEach(function (b) { b.alpha = blinkState.v; }); } });
+
+  gsap.to(stage.scale, { x: 1.07, y: 1.07, duration: 26, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  gsap.to(stage.position, { x: VW / 2 - 6, duration: 13, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+  /* ================= breath vapor (cold air) ================= */
+  function puff(ch) {
+    var ud = ch.userData;
+    var p = new PIXI.Sprite(vaporTex);
+    p.anchor.set(0.5); p.scale.set(0.22); p.alpha = 0.0;
+    var wp = ud.head.getGlobalPosition();
+    p.position.set(wp.x + (Math.random() * 8 - 4), wp.y + 34);
+    world.addChild(p);
+    gsap.to(p, { alpha: 0.55, duration: 0.35, ease: "sine.out" });
+    gsap.to(p.position, { x: p.position.x + 14 + Math.random() * 8, y: p.position.y - 16, duration: 1.5, ease: "sine.out" });
+    gsap.to(p.scale, { x: 0.55, y: 0.55, duration: 1.5, ease: "sine.out" });
+    gsap.to(p, { alpha: 0, duration: 0.8, delay: 0.7, onComplete: function () { world.removeChild(p); } });
+  }
+
+  /* ================= walk-in ================= */
+  function walkTo(ch, targetX, dur) {
+    var ud = ch.userData;
+    var cycles = Math.max(1, Math.round(dur / 0.28));
+    var swing = gsap.timeline({ repeat: cycles - 1 });
+    swing.to(ud.legL, { rotation: 0.5, duration: 0.14, ease: "sine.inOut" }, 0)
+         .to(ud.legR, { rotation: -0.5, duration: 0.14, ease: "sine.inOut" }, 0)
+         .to(ud.legL, { rotation: -0.5, duration: 0.14, ease: "sine.inOut" }, 0.14)
+         .to(ud.legR, { rotation: 0.5, duration: 0.14, ease: "sine.inOut" }, 0.14);
+    var bob = gsap.to(ud.body.position, { y: "-=5", duration: 0.14, yoyo: true, repeat: Math.round(dur / 0.14) - 1, ease: "sine.inOut" });
+    var armSwing = gsap.timeline({ repeat: cycles - 1 });
+    armSwing.to(ud.armL, { rotation: -0.30, duration: 0.14, ease: "sine.inOut" }, 0)
+            .to(ud.armR, { rotation: 0.30, duration: 0.14, ease: "sine.inOut" }, 0)
+            .to(ud.armL, { rotation: 0.30, duration: 0.14, ease: "sine.inOut" }, 0.14)
+            .to(ud.armR, { rotation: -0.30, duration: 0.14, ease: "sine.inOut" }, 0.14);
+    gsap.to(ch.position, { x: targetX, duration: dur, ease: "power1.inOut", onComplete: function () {
+      swing.kill(); bob.kill(); armSwing.kill();
+      gsap.to([ud.legL, ud.legR], { rotation: 0, duration: 0.18 });
+    } });
+  }
+
+  /* ================= voice (same system as the live game) ================= */
+  var voiceOn = true, charVoices = {};
+  var VOICE_TREAT = {
+    marcus: { pitch: 0.9, rate: 0.98 },
+    don:    { pitch: 0.5, rate: 0.8 },
+    narr:   { pitch: 1.0, rate: 1.0 }
+  };
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    var vs = speechSynthesis.getVoices(); if (!vs.length) return;
+    var en = vs.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
+    var pool = en.length ? en : vs;
+    var order = ["don", "marcus", "narr"];
+    order.forEach(function (id, i) { charVoices[id] = pool[i % pool.length]; });
+  }
+  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function stopSpeak() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  function speakLine(line) {
+    var ui = $("speakUI"); if (ui) ui.classList.add("on");
+    if (!voiceOn || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(line.text);
+    var t = VOICE_TREAT[line.who] || VOICE_TREAT.narr;
+    if (charVoices[line.who]) u.voice = charVoices[line.who];
+    u.pitch = t.pitch; u.rate = t.rate; u.volume = 1;
+    u.onend = u.onerror = function () { if (ui) ui.classList.remove("on"); };
+    try { speechSynthesis.speak(u); } catch (e) {}
+  }
+  $("voiceBtn").addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    voiceOn = !voiceOn;
+    $("voiceBtn").textContent = voiceOn ? "VOICE: ON" : "VOICE: OFF";
+    if (!voiceOn) { stopSpeak(); $("speakUI").classList.remove("on"); }
+  });
+
+  /* ================= speaking performance ================= */
+  var nodTween = null, gestureTween = null, vaporTimer = null;
+  function setSpeaking(who) {
+    if (nodTween) { nodTween.kill(); nodTween = null; }
+    if (gestureTween) { gestureTween.kill(); gestureTween = null; }
+    if (vaporTimer) { clearInterval(vaporTimer); vaporTimer = null; }
+    [marcus, don].forEach(function (ch) { gsap.to(ch, { alpha: 1, duration: 0.3 }); });
+    if (who === "narr" || !who) return;
+    var sp = who === "don" ? don : marcus;
+    var li = who === "don" ? marcus : don;
+    var ud = sp.userData;
+    nodTween = gsap.to(ud.head, { rotation: 0.05, duration: 0.34, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    var arm = who === "don" ? ud.armR : ud.armL;
+    gestureTween = gsap.timeline({ repeat: -1, yoyo: true })
+      .to(arm, { rotation: who === "don" ? -0.85 : 0.55, duration: 0.7, ease: "sine.inOut" })
+      .to(arm, { rotation: who === "don" ? -0.45 : 0.25, duration: 0.6, ease: "sine.inOut" });
+    gsap.to(li, { alpha: 0.82, duration: 0.3 });
+    gsap.to(li.userData.head, { rotation: who === "don" ? 0.10 : -0.10, duration: 0.4, ease: "sine.out" });
+    gsap.to(li.userData.body, { rotation: who === "don" ? 0.03 : -0.03, duration: 0.4 });
+    gsap.to(sp.userData.body, { rotation: 0, duration: 0.3 });
+    puff(sp);
+    vaporTimer = setInterval(function () { puff(sp); }, 720);
+  }
+  function clearSpeaking() {
+    setSpeaking(null);
+    [marcus, don].forEach(function (ch) {
+      gsap.to(ch.userData.body, { rotation: 0, duration: 0.3 });
+      gsap.to(ch, { alpha: 1, duration: 0.3 });
+    });
+    var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  }
+
+  /* ================= beats (Chapter 1, beat b4 — the Don's room) ================= */
+  var NAMES = { marcus: "MARCUS", don: "DON AURELIO", narr: "SUN CITY · DECEMBER" };
+  var LINES = [
+    { who: "narr",   text: "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice." },
+    { who: "don",    text: "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?" },
+    { who: "marcus", text: "You have my word, Don Aurelio." },
+    { who: "don",    text: "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"" },
+    { who: "don",    text: "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..." }
+  ];
+  var idx = -1, started = false, finished = false;
+
+  function showLine(line) {
+    var plate = $("nameplate");
+    plate.textContent = NAMES[line.who];
+    plate.classList.toggle("narr", line.who === "narr");
+    if (line.who === "don" && idx === 1) donRise();
+    if (line.who === "don" && idx >= 1) gsap.to(don.position, { x: 296, duration: 0.5, ease: "sine.out" });
+    setSpeaking(line.who === "narr" ? "narr" : line.who);
+    speakLine(line);
+  }
+  function advance() {
+    if (!started) {
+      started = true;
+      walkTo(marcus, 128, 2.4);
+      idx = 0; showLine(LINES[0]);
+      return;
+    }
+    if (finished) {
+      finished = false; idx = -1; started = false;
+      stopSpeak(); clearSpeaking();
+      gsap.killTweensOf(marcus.position);
+      marcus.position.x = -90;
+      don.position.x = 310;
+      donSeated = true;
+      donUD.legL.visible = donUD.legR.visible = false;
+      gsap.to(donUD.body.position, { y: 44, duration: 0.4 });
+      $("nameplate").textContent = "THE DEBT — CHAPTER 1";
+      $("nameplate").classList.remove("narr");
+      $("hint").textContent = "TAP TO BEGIN";
+      return;
+    }
+    stopSpeak();
+    idx++;
+    if (idx < LINES.length) { showLine(LINES[idx]); return; }
+    finished = true; clearSpeaking();
+    $("nameplate").textContent = "DEMO COMPLETE";
+    $("nameplate").classList.remove("narr");
+    $("hint").textContent = "TAP TO REPLAY";
+  }
+  $("nameplate").textContent = "THE DEBT — CHAPTER 1";
+  $("hint").textContent = "TAP TO BEGIN";
+  app.view.addEventListener("pointerdown", advance);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advance(); }
+  });
+
+  document.addEventListener("pointerdown", function unlock() {
+    if ("speechSynthesis" in window) {
+      try { var wu = new SpeechSynthesisUtterance(" "); wu.volume = 0; speechSynthesis.speak(wu); } catch (e) {}
+    }
+    document.removeEventListener("pointerdown", unlock);
+  });
+})();
+</script>
+</body>
+</html>
