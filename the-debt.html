@@ -60,6 +60,10 @@
       #stageInner.pan-l { transform: translateX(5%) scale(1.07); }
       #stageInner.pan-r { transform: translateX(-5%) scale(1.07); }
       #stageInner.pan-c { transform: translateX(0) scale(1.02); }
+      /* slow camera drift layered on the pan — the frame is never frozen */
+      #stageInner.pan-l.drift { transform: translateX(3.4%) scale(1.13); }
+      #stageInner.pan-r.drift { transform: translateX(-3.4%) scale(1.13); }
+      #stageInner.pan-c.drift { transform: translateX(0) scale(1.09); }
       .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
       .scene.active { display: block; }
       .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; }
@@ -93,7 +97,7 @@
       .lampglow { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,220,140,.62), rgba(255,196,96,.22) 42%, rgba(255,196,96,0) 68%); filter: blur(1px); pointer-events: none; }
 
       /* breath vapor — little clouds of breath in the cold air */
-      .breath { position: absolute; top: 27%; left: 50%; width: 46px; height: 30px; transform: translateX(-38%); pointer-events: none; z-index: 9; }
+      .breath { position: absolute; top: 40%; left: 50%; width: 46px; height: 30px; transform: translateX(-38%); pointer-events: none; z-index: 9; }
       .breath i { position: absolute; bottom: 0; left: 55%; width: 15px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse, rgba(232,240,252,.8), rgba(232,240,252,0) 70%); filter: blur(2px); opacity: 0; animation: puff 3s ease-out infinite; }
       .breath i:nth-child(2) { animation-delay: 1s; }
       .breath i:nth-child(3) { animation-delay: 2s; }
@@ -111,6 +115,16 @@
       .road { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(180deg, #4b587a, #2b3452 38%, #171d31 75%, #10141f); overflow: hidden; }
       .road::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,214,120,.10) 0 10px, transparent 10px 130px), repeating-linear-gradient(90deg, rgba(150,190,255,.08) 0 8px, transparent 8px 84px); }
       .road::after { content: ""; position: absolute; left: 0; width: 200%; top: 46%; height: 7px; background-image: linear-gradient(90deg, #e8e2c8 0 46px, transparent 46px 92px); animation: scrollx 0.7s linear infinite; }
+      /* streetlight poles streaming past on the far side of the road */
+      .poles { position: absolute; left: 0; width: 200%; bottom: 23%; height: 38%; pointer-events: none; opacity: .9;
+        background-image: radial-gradient(circle at 153px 8px, rgba(255,215,110,.95) 0 3px, rgba(255,215,110,.22) 5px, transparent 8px), repeating-linear-gradient(90deg, transparent 0 150px, rgba(6,9,18,.95) 150px 156px, transparent 156px 300px);
+        background-size: 300px 26px, 300px 100%; background-position: 0 0, 0 26px; background-repeat: repeat-x; animation: scrollx 1.5s linear infinite; }
+      /* oncoming traffic in the far lane */
+      .traffic { position: absolute; left: 0; right: 0; bottom: 21%; height: 56px; pointer-events: none; }
+      .tcar { position: absolute; left: 0; will-change: transform; animation: driveby linear infinite; }
+      .tcar.t1 { top: 0; width: 126px; opacity: .55; animation-duration: 7.5s; }
+      .tcar.t2 { top: 30px; width: 94px; opacity: .38; animation-duration: 11s; animation-delay: 3.5s; }
+      @keyframes driveby { from { transform: translateX(110vw); } to { transform: translateX(-170px); } }
       #car { position: absolute; bottom: 6.5%; left: 50%; width: min(78%, 400px); transform: translateX(-50%); z-index: 5; animation: carbob .5s ease-in-out infinite alternate; }
       #car::after { content: ""; position: absolute; right: -52px; top: 46%; width: 110px; height: 40px; background: radial-gradient(ellipse at left center, rgba(255,226,150,.55), rgba(255,226,150,0) 70%); filter: blur(2px); pointer-events: none; }
       @keyframes carbob { from { margin-bottom: 0; } to { margin-bottom: 3px; } }
@@ -129,9 +143,14 @@
       .char.exit-l { transform: translateX(-62vw); opacity: .0; }
       .char.exit-r { transform: translateX(62vw); opacity: .0; }
       .char.in { transform: translateX(0); }
+      /* the speaker leans in a touch; everyone else turns toward them */
+      .char.in.speaking { transform: translateX(0) scale(1.035); }
+      .char svg { transition: transform .6s ease; transform-origin: 50% 100%; }
+      .char.face-l svg { transform: rotate(-2.6deg); }
+      .char.face-r svg { transform: rotate(2.6deg); }
       .char.dim { filter: brightness(.72) saturate(.85); }
       .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
-      @keyframes breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.016); } }
+      @keyframes breathe { 0%,100% { transform: scaleY(1) translateX(0); } 25% { transform: scaleY(1.014) translateX(2.5px); } 50% { transform: scaleY(1.016) translateX(0); } 75% { transform: scaleY(1.014) translateX(-2.5px); } }
       .char.walking .fig { animation: walkbob .26s ease-in-out infinite alternate; }
       @keyframes walkbob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
       .legL, .legR { transform-box: fill-box; transform-origin: 50% 0%; }
@@ -147,6 +166,25 @@
       .ant-ball { transition: opacity .07s ease, transform .07s ease; transform-box: fill-box; transform-origin: center; }
       #stageWrap.blink .ant-ball { opacity: .15; transform: scale(.55); }
       .char .shadow { position: absolute; bottom: -6px; left: 10%; width: 80%; height: 17px; background: radial-gradient(ellipse, rgba(0,0,0,.66), transparent 70%); filter: blur(1.5px); }
+
+      /* ---- always-alive motion: head sway + speaking nods, idle arms,
+         glowing eyes, drifting scenery, breathing lamplight ---- */
+      .headSway { transform-box: fill-box; transform-origin: 50% 88%; animation: headsway 5.2s ease-in-out infinite; animation-delay: var(--sd, 0s); }
+      @keyframes headsway { 0%,100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+      .headNod { transform-box: fill-box; transform-origin: 50% 90%; }
+      .char.speaking .headNod { animation: headnod .95s ease-in-out infinite; }
+      @keyframes headnod { 0%,100% { transform: rotate(0deg) translateY(0); } 30% { transform: rotate(2.6deg) translateY(1.5px); } 60% { transform: rotate(-1deg); } }
+      .char:not(.speaking) .armL { animation: armsway 3.8s ease-in-out infinite alternate; animation-delay: var(--sd, 0s); }
+      .char:not(.speaking) .armR { animation: armswayR 4.3s ease-in-out infinite alternate; animation-delay: var(--sd, 0s); }
+      @keyframes armsway { from { transform: rotate(1.8deg); } to { transform: rotate(-1.8deg); } }
+      @keyframes armswayR { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+      .eye { filter: drop-shadow(0 0 3.5px rgba(236,28,36,.75)); }
+      .scene.active .deco { animation: driftA 12s ease-in-out infinite alternate; }
+      .scene.active .deco:nth-of-type(2n) { animation-name: driftB; animation-duration: 16s; }
+      @keyframes driftA { from { transform: translate(0,0); } to { transform: translate(5px,-3px); } }
+      @keyframes driftB { from { transform: translate(0,0); } to { transform: translate(-6px,2px); } }
+      .lampglow { animation: glowpulse 4.5s ease-in-out infinite alternate; }
+      @keyframes glowpulse { from { opacity: .82; transform: scale(1); } to { opacity: 1; transform: scale(1.07); } }
 
       /* ============ DIALOGUE ============ */
       #dialogue {
@@ -265,7 +303,7 @@
       .score-empty { text-align: center; color: #9d97a8; font-size: 16px; padding: 16px 0; line-height: 1.5; }
 
       @media (prefers-reduced-motion: reduce) {
-        .fig, .char.walking .fig, .breath i, .skyline, .road::after, .wheel, .lights i { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+        .fig, .char.walking .fig, .breath i, .skyline, .road::after, .wheel, .lights i, .headSway, .char.speaking .headNod, .armL, .armR, .poles, .tcar, .scene .deco, .lampglow { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
         #stageInner { transition: none; }
       }
     </style>
@@ -345,16 +383,22 @@
           <div class="scene scene-drive" data-scene="drive">
             <div class="skyline far" data-skyline></div>
             <div class="skyline near" data-skyline></div>
+            <div class="poles"></div>
+            <div class="traffic">
+              <svg class="tcar t1" viewBox="0 0 130 44"><path d="M6 34 L12 18 Q14 12 24 11 L38 9 L50 2 Q54 0 60 0 L84 0 Q90 0 94 4 L104 9 L118 12 Q126 13 126 20 L126 32 Q126 36 120 36 L108 36 A13 13 0 0 0 82 36 L38 36 A13 13 0 0 0 12 36 L8 36 Q5 36 6 34Z" fill="#0d1220"/><circle cx="25" cy="36" r="8" fill="#05070c"/><circle cx="95" cy="36" r="8" fill="#05070c"/><rect x="4" y="22" width="7" height="4" rx="2" fill="#ffd76e"/></svg>
+              <svg class="tcar t2" viewBox="0 0 130 44"><path d="M6 34 L12 18 Q14 12 24 11 L38 9 L50 2 Q54 0 60 0 L84 0 Q90 0 94 4 L104 9 L118 12 Q126 13 126 20 L126 32 Q126 36 120 36 L108 36 A13 13 0 0 0 82 36 L38 36 A13 13 0 0 0 12 36 L8 36 Q5 36 6 34Z" fill="#10182b"/><circle cx="25" cy="36" r="8" fill="#05070c"/><circle cx="95" cy="36" r="8" fill="#05070c"/><rect x="4" y="22" width="7" height="4" rx="2" fill="#ffd76e"/></svg>
+            </div>
             <div class="road"></div>
             <div id="car">
               <svg viewBox="0 0 340 150" width="100%">
+                <defs><linearGradient id="gCarHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35353f"/><stop offset=".4" stop-color="#17171d"/><stop offset="1" stop-color="#050506"/></linearGradient><radialGradient id="gCarEye" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ff7a6a"/><stop offset=".45" stop-color="#ec1c24"/><stop offset="1" stop-color="#b30d15"/></radialGradient><radialGradient id="gCarBall" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".5" stop-color="#e02424"/><stop offset="1" stop-color="#9e0f16"/></radialGradient></defs>
                 <path d="M14 108 L28 66 Q32 54 48 52 L84 48 L108 22 Q114 15 128 15 L212 15 Q226 15 234 24 L258 48 L300 54 Q322 57 324 74 L326 106 Q326 116 314 116 L292 116 A34 34 0 0 0 224 116 L108 116 A34 34 0 0 0 40 116 L24 116 Q14 116 14 108Z" fill="#141a2c" stroke="#39466a" stroke-width="2.5"/>
                 <path d="M92 48 L112 24 Q116 20 124 20 L156 20 L156 48Z" fill="#1d2c4e"/>
                 <path d="M164 20 L206 20 Q216 20 222 26 L242 48 L164 48Z" fill="#1d2c4e"/>
-                <!-- Marcus driving: TBOT head in window -->
-                <g><path d="M128 19 C121 10 112 6 103 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M132 19 C139 10 148 6 157 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M130 3 C133 9 134 13 134 20 L126 20 C126 13 127 9 130 3 Z" fill="#0c0c10"/><rect x="106" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="106" y1="34" x2="94" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="91" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="154" y1="34" x2="166" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="169" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="121" cy="35" r="6.2" fill="#ec1c24"/><circle cx="140" cy="35" r="6.2" fill="#ec1c24"/></g>
+                <!-- Marcus driving: glossy TBOT head in window -->
+                <g><path d="M128 19 C121 10 112 6 103 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M132 19 C139 10 148 6 157 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M130 3 C133 9 134 13 134 20 L126 20 C126 13 127 9 130 3 Z" fill="#0c0c10"/><path d="M130 5 C132 10 133 14 133 19" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.4" stroke-linecap="round"/><rect x="106" y="22" width="48" height="30" rx="9" fill="url(#gCarHead)"/><ellipse cx="124" cy="25.5" rx="17" ry="2.8" fill="#ffffff" opacity=".42"/><line x1="106" y1="34" x2="94" y2="34" stroke="#26262e" stroke-width="4"/><circle cx="91" cy="34" r="4.6" fill="url(#gCarBall)" class="ant-ball"/><line x1="154" y1="34" x2="166" y2="34" stroke="#26262e" stroke-width="4"/><circle cx="169" cy="34" r="4.6" fill="url(#gCarBall)" class="ant-ball"/><ellipse class="eye" cx="121" cy="35" rx="6.6" ry="5.4" fill="url(#gCarEye)"/><ellipse class="eye" cx="140" cy="35" rx="6.6" ry="5.4" fill="url(#gCarEye)"/><ellipse cx="118.6" cy="32.6" rx="1.5" ry="1.1" fill="#ffffff" opacity=".9"/><ellipse cx="137.6" cy="32.6" rx="1.5" ry="1.1" fill="#ffffff" opacity=".9"/></g>
                 <!-- Vince passenger -->
-                <g><path d="M196 19 C189 10 180 6 171 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M200 19 C207 10 216 6 225 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M198 3 C201 9 202 13 202 20 L190 20 C190 13 191 9 198 3 Z" fill="#0c0c10"/><rect x="174" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="174" y1="34" x2="162" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="159" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="222" y1="34" x2="234" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="237" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="189" cy="35" r="6.2" fill="#ec1c24"/><circle cx="208" cy="35" r="6.2" fill="#ec1c24"/></g>
+                <g><path d="M196 19 C189 10 180 6 171 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M200 19 C207 10 216 6 225 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M198 3 C201 9 202 13 202 20 L190 20 C190 13 191 9 198 3 Z" fill="#0c0c10"/><path d="M198 5 C200 10 201 14 201 19" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.4" stroke-linecap="round"/><rect x="174" y="22" width="48" height="30" rx="9" fill="url(#gCarHead)"/><ellipse cx="192" cy="25.5" rx="17" ry="2.8" fill="#ffffff" opacity=".42"/><line x1="174" y1="34" x2="162" y2="34" stroke="#26262e" stroke-width="4"/><circle cx="159" cy="34" r="4.6" fill="url(#gCarBall)" class="ant-ball"/><line x1="222" y1="34" x2="234" y2="34" stroke="#26262e" stroke-width="4"/><circle cx="237" cy="34" r="4.6" fill="url(#gCarBall)" class="ant-ball"/><ellipse class="eye" cx="189" cy="35" rx="6.6" ry="5.4" fill="url(#gCarEye)"/><ellipse class="eye" cx="208" cy="35" rx="6.6" ry="5.4" fill="url(#gCarEye)"/><ellipse cx="186.6" cy="32.6" rx="1.5" ry="1.1" fill="#ffffff" opacity=".9"/><ellipse cx="205.6" cy="32.6" rx="1.5" ry="1.1" fill="#ffffff" opacity=".9"/></g>
                 <rect x="30" y="80" width="280" height="5" fill="#f2c230" opacity=".55"/>
                 <g class="wheel"><circle cx="74" cy="114" r="21" fill="#05070c" stroke="#4a5878" stroke-width="4"/><path d="M74 96 V132 M56 114 H92" stroke="#4a5878" stroke-width="4"/></g>
                 <g class="wheel"><circle cx="258" cy="114" r="21" fill="#05070c" stroke="#4a5878" stroke-width="4"/><path d="M258 96 V132 M240 114 H276" stroke="#4a5878" stroke-width="4"/></g>
@@ -425,10 +469,16 @@
 <script>
 "use strict";
 /* ================= TBOT CHARACTER FACTORY =================
-   Matched to the PROMO TBOT person (tbot-mascot-final.png /
-   tbot-logo-transparent.png): a big rounded-square black head, wider
-   than the torso; large flat-red dome eyes set wide in the upper face;
-   a plain three-part crest — tall pointed centre spike with two thick
+   Matched side-by-side to the PROMO TBOT people (tbot-mascot-final.png /
+   tbot-mascot-square.webp head art + the full-body promo renders):
+   geometry MEASURED off the mascot art — head h/w 0.86, corner radius
+   ~10% of head width, eye centres at 24% / 76% across and 22% down,
+   eyes ~21% of head width, crest span 92% of head width and crest
+   height 37% of head width. Heads are GLOSSY MOLDED PLASTIC like the
+   promo figures: specular sheen band + streak, bright top rim, side
+   rim light, glowing promo-red (#ec1c24) dome eyes with a glint;
+   bodies carry the same plastic sheen over the closet outfits.
+   A plain three-part crest — tall pointed centre spike with two thick
    curved horns; NO mouth; antenna side rods at eye level ending in red
    balls (synced blink), plain rod mounts (no rings/discs), nothing else
    on top of the head; black gloves incl. wrists.
@@ -438,47 +488,79 @@ function charSVG(c) {
   var suit = c.suit || "#15151c";
   var pants = c.pants || "#0a0a0e";
   var shoes = c.shoes || "#050505";
-  var head = '<g>' +
-    /* crest horns: thick curved bands sweeping out from the spike base */
-    '<path d="M97 46 C84 18 58 7 31 15" fill="none" stroke="#0b0b0f" stroke-width="13" stroke-linecap="round"/>' +
-    '<path d="M103 46 C116 18 142 7 169 15" fill="none" stroke="#0b0b0f" stroke-width="13" stroke-linecap="round"/>' +
+  var head = '<g class="headSway"><g class="headNod">' +
+    /* crest horns: thick curved bands sweeping out from the spike base —
+       promo-measured: tips at 92% of head width apart, arc peaking high */
+    '<path d="M97 43 C92 13 72 3 47 21" fill="none" stroke="#0b0b0f" stroke-width="10.5" stroke-linecap="round"/>' +
+    '<path d="M103 43 C108 13 128 3 153 21" fill="none" stroke="#0b0b0f" stroke-width="10.5" stroke-linecap="round"/>' +
     /* crest centre spike: tall pointed leaf */
-    '<path d="M100 1 C108 15 112 27 112 46 L88 46 C88 27 92 15 100 1 Z" fill="#0b0b0f"/>' +
-    /* antenna rods at eye level, plain mounts, red balls */
-    '<line x1="43" y1="80" x2="19" y2="80" stroke="#0b0b0f" stroke-width="5.5"/>' +
-    '<circle class="ant-ball" cx="12" cy="80" r="8" fill="#e02424"/>' +
-    '<line x1="157" y1="80" x2="181" y2="80" stroke="#0b0b0f" stroke-width="5.5"/>' +
-    '<circle class="ant-ball" cx="188" cy="80" r="8" fill="#e02424"/>' +
-    /* rounded-square black head, wider than the torso (promo proportion) */
-    '<rect x="42" y="38" width="116" height="100" rx="19" fill="#101014" stroke="#000" stroke-width="2"/>' +
-    '<rect x="42" y="38" width="116" height="100" rx="19" fill="url(#gShade)"/>' +
-    /* big flat-red dome eyes, no mouth — promo style */
-    '<circle cx="74" cy="80" r="13.5" fill="#ec1c24"/>' +
-    '<circle cx="126" cy="80" r="13.5" fill="#ec1c24"/>' +
-    (c.earrings ? '<circle cx="44" cy="118" r="3.6" fill="#f2c230"/><circle cx="156" cy="118" r="3.6" fill="#f2c230"/>' : '') +
-    '</g>';
-  var legs = '<g class="legL"><rect x="83" y="242" width="15" height="48" rx="4" fill="' + pants + '"/></g>' +
-             '<g class="legR"><rect x="102" y="242" width="15" height="48" rx="4" fill="' + pants + '"/></g>' +
-             '<rect x="75" y="284" width="26" height="9" rx="4" fill="' + shoes + '"/><rect x="99" y="284" width="26" height="9" rx="4" fill="' + shoes + '"/>';
+    '<path d="M100 1 C109 16 113 29 113 44 L87 44 C87 29 91 16 100 1 Z" fill="#0b0b0f"/>' +
+    /* crest gloss — set light catching the spike and horn tops */
+    '<path d="M97 41 C93 16 76 6 55 16" fill="none" stroke="#ffffff" stroke-opacity=".20" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M103 41 C107 16 124 6 145 16" fill="none" stroke="#ffffff" stroke-opacity=".20" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M100 4 C106 16 109 27 110 40" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>' +
+    /* antenna rods at eye level, plain mounts, glossy red balls */
+    '<line x1="43" y1="66" x2="20" y2="66" stroke="#26262e" stroke-width="5.5"/>' +
+    '<line x1="43" y1="64.2" x2="21" y2="64.2" stroke="#ffffff" stroke-opacity=".30" stroke-width="1.3"/>' +
+    '<g class="ant-ball"><circle cx="12" cy="66" r="8" fill="url(#gBall)"/><ellipse cx="9.2" cy="63.2" rx="2.4" ry="1.8" fill="#ffffff" opacity=".85"/></g>' +
+    '<line x1="157" y1="66" x2="180" y2="66" stroke="#26262e" stroke-width="5.5"/>' +
+    '<line x1="157" y1="64.2" x2="179" y2="64.2" stroke="#ffffff" stroke-opacity=".30" stroke-width="1.3"/>' +
+    '<g class="ant-ball"><circle cx="188" cy="66" r="8" fill="url(#gBall)"/><ellipse cx="185.2" cy="63.2" rx="2.4" ry="1.8" fill="#ffffff" opacity=".85"/></g>' +
+    /* rounded-square black head, wider than the torso — promo proportion */
+    '<rect x="42" y="44" width="116" height="100" rx="12" fill="url(#gHead)" stroke="#000" stroke-width="2"/>' +
+    /* molded-plastic gloss, clipped to the head: broad sheen band, a
+       specular streak, bright top rim, side rim light, floor bounce */
+    '<g clip-path="url(#headClip)">' +
+      '<ellipse cx="82" cy="52" rx="64" ry="22" fill="#ffffff" opacity=".15" filter="url(#fB3)" transform="rotate(-7 82 52)"/>' +
+      '<ellipse cx="74" cy="57" rx="31" ry="8" fill="#ffffff" opacity=".5" filter="url(#fB1)" transform="rotate(-13 74 57)"/>' +
+      '<rect x="44" y="44" width="112" height="4" fill="#ffffff" opacity=".5" filter="url(#fB1)"/>' +
+      '<rect x="42" y="48" width="4" height="92" fill="#ffffff" opacity=".34" filter="url(#fB1)"/>' +
+      '<rect x="154" y="48" width="4" height="92" fill="#b9c8ff" opacity=".16" filter="url(#fB1)"/>' +
+      '<ellipse cx="100" cy="141" rx="50" ry="9" fill="#ffffff" opacity=".07" filter="url(#fB3)"/>' +
+    '</g>' +
+    /* big promo dome eyes — flat promo red at the base, glossy core and
+       glint on top; no mouth — promo style */
+    '<ellipse class="eye" cx="70" cy="66" rx="12" ry="10.5" fill="url(#gEye)"/>' +
+    '<ellipse class="eye" cx="130" cy="66" rx="12" ry="10.5" fill="url(#gEye)"/>' +
+    '<ellipse cx="65.5" cy="61.5" rx="2.8" ry="2" fill="#ffffff" opacity=".9"/>' +
+    '<ellipse cx="125.5" cy="61.5" rx="2.8" ry="2" fill="#ffffff" opacity=".9"/>' +
+    '<circle cx="74.5" cy="70.5" r="1" fill="#ffffff" opacity=".35"/>' +
+    '<circle cx="134.5" cy="70.5" r="1" fill="#ffffff" opacity=".35"/>' +
+    (c.earrings ? '<circle cx="43" cy="130" r="3.6" fill="#f2c230"/><circle cx="157" cy="130" r="3.6" fill="#f2c230"/>' : '') +
+    '</g></g>';
+  var legs = '<g class="legL"><rect x="83" y="242" width="15" height="48" rx="4" fill="' + pants + '"/><rect x="86.5" y="247" width="3.4" height="34" rx="1.7" fill="#ffffff" opacity=".13" filter="url(#fB1)"/></g>' +
+             '<g class="legR"><rect x="102" y="242" width="15" height="48" rx="4" fill="' + pants + '"/><rect x="105.5" y="247" width="3.4" height="34" rx="1.7" fill="#ffffff" opacity=".13" filter="url(#fB1)"/></g>' +
+             '<rect x="75" y="284" width="26" height="9" rx="4" fill="' + shoes + '"/><rect x="99" y="284" width="26" height="9" rx="4" fill="' + shoes + '"/>' +
+             '<ellipse cx="84" cy="287" rx="8" ry="2.4" fill="#ffffff" opacity=".22" filter="url(#fB1)"/><ellipse cx="108" cy="287" rx="8" ry="2.4" fill="#ffffff" opacity=".22" filter="url(#fB1)"/>';
   var torso, arms;
   if (c.dress) {
     torso = '<path d="M76 140 L124 140 L156 250 L44 250 Z" fill="' + c.dress + '"/>' +
       '<path d="M76 140 L124 140 L156 250 L44 250 Z" fill="url(#gShade)"/>' +
+      /* plastic sheen over the dress: soft chest glow + shoulder speculars */
+      '<ellipse cx="100" cy="160" rx="30" ry="17" fill="#ffffff" opacity=".16" filter="url(#fB2)"/>' +
+      '<ellipse cx="84" cy="148" rx="10" ry="4.6" fill="#ffffff" opacity=".24" filter="url(#fB1)"/>' +
+      '<ellipse cx="116" cy="148" rx="10" ry="4.6" fill="#ffffff" opacity=".24" filter="url(#fB1)"/>' +
       '<path d="M88 140 L112 140 L100 162 Z" fill="#101014" opacity=".35"/>' +
       (c.cardigan ? '<path d="M76 140 L93 140 L89 196 L68 202 Z" fill="' + c.cardigan + '"/><path d="M124 140 L107 140 L111 196 L132 202 Z" fill="' + c.cardigan + '"/>' : '') +
       (c.belt ? '<path d="M66 196 L134 196 L137 208 L63 208 Z" fill="#f2c230"/>' : '') +
       (c.shoulderDots ? '<circle cx="79" cy="150" r="3.4" fill="#f2c230"/><circle cx="121" cy="150" r="3.4" fill="#f2c230"/>' : '') +
       (c.necklace ? '<path d="M82 144 Q100 168 118 144" fill="none" stroke="#f2c230" stroke-width="3.4"/><circle cx="100" cy="163" r="4.6" fill="#f2c230"/>' : '');
-    arms = '<g class="armL"><path d="M74 144 L52 200 Q50 212 58 214 L68 214 Q74 212 74 202 L82 152 Z" fill="' + (c.cardigan || c.dress) + '"/><rect x="52" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="59" cy="220" r="10" fill="#0a0a0e"/></g>' +
-           '<g class="armR"><path d="M126 144 L148 200 Q150 212 142 214 L132 214 Q126 212 126 202 L118 152 Z" fill="' + (c.cardigan || c.dress) + '"/><rect x="133" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="140" cy="220" r="10" fill="#0a0a0e"/></g>';
+    arms = '<g class="armL"><path d="M74 144 L52 200 Q50 212 58 214 L68 214 Q74 212 74 202 L82 152 Z" fill="' + (c.cardigan || c.dress) + '"/><ellipse cx="72" cy="152" rx="5.5" ry="9" fill="#ffffff" opacity=".18" filter="url(#fB1)" transform="rotate(16 72 152)"/><rect x="52" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="59" cy="220" r="10" fill="#0a0a0e"/><circle cx="56" cy="217" r="1.8" fill="#ffffff" opacity=".5"/></g>' +
+           '<g class="armR"><path d="M126 144 L148 200 Q150 212 142 214 L132 214 Q126 212 126 202 L118 152 Z" fill="' + (c.cardigan || c.dress) + '"/><ellipse cx="128" cy="152" rx="5.5" ry="9" fill="#ffffff" opacity=".18" filter="url(#fB1)" transform="rotate(-16 128 152)"/><rect x="133" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="140" cy="220" r="10" fill="#0a0a0e"/><circle cx="137" cy="217" r="1.8" fill="#ffffff" opacity=".5"/></g>';
   } else {
     var th = c.shoulders === "xwide" ? 46 : c.shoulders === "wide" ? 42 : 36;
     var tl = 100 - th, tr = 100 + th, bl = 100 - th - 8, br = 100 + th + 8;
     var shirtCol = c.shirt || "#e9e4d8";
     torso = '<path d="M' + tl + ' 140 L' + tr + ' 140 L' + br + ' 248 L' + bl + ' 248 Z" fill="' + suit + '"/>' +
       '<path d="M' + tl + ' 140 L' + tr + ' 140 L' + br + ' 248 L' + bl + ' 248 Z" fill="url(#gShade)"/>' +
+      /* molded-plastic sheen over the torso: broad chest glow + a specular
+         catch on each shoulder, sized to this character's shoulder width */
+      '<ellipse cx="100" cy="161" rx="' + (th - 2) + '" ry="17" fill="#ffffff" opacity=".17" filter="url(#fB2)"/>' +
+      '<ellipse cx="' + (100 - th + 10) + '" cy="149" rx="11" ry="5" fill="#ffffff" opacity=".26" filter="url(#fB1)"/>' +
+      '<ellipse cx="' + (100 + th - 10) + '" cy="149" rx="11" ry="5" fill="#ffffff" opacity=".26" filter="url(#fB1)"/>' +
       (c.hood ?
         '<path d="M74 138 Q100 124 126 138 L122 158 Q100 148 78 158 Z" fill="' + c.hood + '"/>' +
+        '<ellipse cx="100" cy="143" rx="23" ry="6.5" fill="#ffffff" opacity=".18" filter="url(#fB1)"/>' +
         '<line x1="100" y1="146" x2="100" y2="248" stroke="rgba(0,0,0,.35)" stroke-width="3"/>' +
         '<rect x="82" y="198" width="36" height="24" rx="5" fill="' + c.hood + '" stroke="rgba(0,0,0,.3)" stroke-width="2"/>' :
         '<polygon points="88,142 112,142 100,174" fill="' + shirtCol + '"/>' +
@@ -493,10 +575,10 @@ function charSVG(c) {
       (c.apron ? '<path d="M74 168 L126 168 L132 248 L68 248 Z" fill="#1e5c3a"/><rect x="74" y="168" width="52" height="9" fill="#17452b"/>' : '') +
       (c.bowtie ? '<polygon points="100,148 86,140 86,158" fill="#b3202a"/><polygon points="100,148 114,140 114,158" fill="#b3202a"/><circle cx="100" cy="149" r="3.6" fill="#7d1219"/>' : '');
     var sL = tl + 2, sR = tr - 2;
-    arms = '<g class="armL"><path d="M' + sL + ' 146 L' + (sL - 22) + ' 200 Q' + (sL - 24) + ' 212 ' + (sL - 16) + ' 214 L' + (sL - 6) + ' 214 Q' + sL + ' 212 ' + sL + ' 202 L' + (sL + 8) + ' 154 Z" fill="' + suit + '"/><rect x="' + (sL - 22) + '" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="' + (sL - 15) + '" cy="220" r="10" fill="#0a0a0e"/></g>' +
-           '<g class="armR"><path d="M' + sR + ' 146 L' + (sR + 22) + ' 200 Q' + (sR + 24) + ' 212 ' + (sR + 16) + ' 214 L' + (sR + 6) + ' 214 Q' + sR + ' 212 ' + sR + ' 202 L' + (sR - 8) + ' 154 Z" fill="' + suit + '"/>' +
+    arms = '<g class="armL"><path d="M' + sL + ' 146 L' + (sL - 22) + ' 200 Q' + (sL - 24) + ' 212 ' + (sL - 16) + ' 214 L' + (sL - 6) + ' 214 Q' + sL + ' 212 ' + sL + ' 202 L' + (sL + 8) + ' 154 Z" fill="' + suit + '"/><ellipse cx="' + (sL + 1) + '" cy="154" rx="5.5" ry="9" fill="#ffffff" opacity=".18" filter="url(#fB1)" transform="rotate(16 ' + (sL + 1) + ' 154)"/><rect x="' + (sL - 22) + '" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="' + (sL - 15) + '" cy="220" r="10" fill="#0a0a0e"/><circle cx="' + (sL - 18) + '" cy="217" r="1.8" fill="#ffffff" opacity=".5"/></g>' +
+           '<g class="armR"><path d="M' + sR + ' 146 L' + (sR + 22) + ' 200 Q' + (sR + 24) + ' 212 ' + (sR + 16) + ' 214 L' + (sR + 6) + ' 214 Q' + sR + ' 212 ' + sR + ' 202 L' + (sR - 8) + ' 154 Z" fill="' + suit + '"/><ellipse cx="' + (sR - 1) + '" cy="154" rx="5.5" ry="9" fill="#ffffff" opacity=".18" filter="url(#fB1)" transform="rotate(-16 ' + (sR - 1) + ' 154)"/>' +
            (c.watch ? '<rect x="' + (sR + 6) + '" y="198" width="16" height="10" rx="3" fill="#f2c230"/>' : '') +
-           '<rect x="' + (sR + 7) + '" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="' + (sR + 15) + '" cy="220" r="10" fill="#0a0a0e"/></g>';
+           '<rect x="' + (sR + 7) + '" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="' + (sR + 15) + '" cy="220" r="10" fill="#0a0a0e"/><circle cx="' + (sR + 12) + '" cy="217" r="1.8" fill="#ffffff" opacity=".5"/></g>';
   }
   var prop = '';
   if (c.prop === 'briefcase') prop = '<g><rect x="142" y="214" width="48" height="34" rx="4" fill="#3a2a18" stroke="#20160b" stroke-width="2"/><path d="M156 214 v-7 a10 7 0 0 1 20 0 v7" fill="none" stroke="#20160b" stroke-width="3.4"/><rect x="142" y="228" width="48" height="4" fill="#f2c230" opacity=".7"/></g>';
@@ -504,7 +586,16 @@ function charSVG(c) {
   if (c.prop === 'gift') prop = '<g><rect x="136" y="206" width="42" height="34" fill="#b3202a"/><rect x="153" y="206" width="8" height="34" fill="#f2c230"/><rect x="136" y="220" width="42" height="6" fill="#f2c230"/><path d="M157 206c-7-9-18-7-16-1 1 4 9 4 16 1Zm0 0c7-9 18-7 16-1-1 4-9 4-16-1Z" fill="#f2c230"/></g>';
   if (c.prop === 'phone') prop = '<rect x="142" y="198" width="15" height="26" rx="3" fill="#05070c" stroke="#39466a" stroke-width="1.6" transform="rotate(10 149 211)"/>';
   return '<svg viewBox="0 0 200 300" aria-hidden="true"><defs>' +
-    '<linearGradient id="gShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".20"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".38"/></linearGradient>' +
+    '<linearGradient id="gShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset=".42" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".45"/></linearGradient>' +
+    /* glossy black plastic for the head: lit crown falling to deep shade */
+    '<linearGradient id="gHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35353f"/><stop offset=".35" stop-color="#17171d"/><stop offset=".72" stop-color="#0b0b10"/><stop offset="1" stop-color="#050506"/></linearGradient>' +
+    /* promo-red dome eye with a hot glossy core */
+    '<radialGradient id="gEye" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ff7a6a"/><stop offset=".45" stop-color="#ec1c24"/><stop offset="1" stop-color="#b30d15"/></radialGradient>' +
+    '<radialGradient id="gBall" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".5" stop-color="#e02424"/><stop offset="1" stop-color="#9e0f16"/></radialGradient>' +
+    '<clipPath id="headClip"><rect x="42" y="44" width="116" height="100" rx="12"/></clipPath>' +
+    '<filter id="fB1" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.1"/></filter>' +
+    '<filter id="fB2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
+    '<filter id="fB3" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4"/></filter>' +
     '</defs><g class="fig">' + legs + torso + arms + prop + head + '</g></svg>';
 }
 
@@ -551,6 +642,13 @@ setInterval(function () {
   w.classList.add("blink");
   setTimeout(function () { w.classList.remove("blink"); }, 160);
 }, 1000);
+
+/* slow camera drift: every few seconds the frame eases a little deeper
+   or back, layered over the beat's pan — no scene ever sits frozen */
+setInterval(function () {
+  var si = document.getElementById("stageInner");
+  if (si) si.classList.toggle("drift");
+}, 6000);
 
 /* ================= STORY =================
    fx keys: loyalty, heat, cash, gifts. gate: {m, op, v, label}.
@@ -903,6 +1001,8 @@ var castEls = {}; /* id -> element */
 function makeCharEl(id) {
   var d = document.createElement("div");
   d.className = "char";
+  /* per-character phase so idle sway / head sway never move in sync */
+  d.style.setProperty("--sd", (-(id.length * 0.7 + (id.charCodeAt(0) % 3))).toFixed(2) + "s");
   d.innerHTML = charSVG(CHARACTERS[id]) + '<div class="breath"><i></i><i></i><i></i></div><div class="speak-ind"><i></i><i></i><i></i></div><div class="shadow"></div>';
   return d;
 }
@@ -932,9 +1032,32 @@ function stageCast(beat) {
         el.classList.add("in");
         setTimeout(function () { el.classList.remove("walking"); }, 1200);
       }); });
+    } else if (el.dataset.pos !== c.pos) {
+      /* already on stage but changing places: WALK there (FLIP) instead
+         of teleporting — legs swing and the body bobs the whole way */
+      var from = el.getBoundingClientRect();
+      el.classList.add("walking");
+      el.className = "char pos-" + c.pos + " in walking";
+      var to = el.getBoundingClientRect();
+      var dx = from.left - to.left;
+      if (dx) {
+        el.style.transition = "none";
+        el.style.transform = "translateX(" + dx + "px)";
+        el._flipRestore = true;
+        var restore = function () {
+          if (!el._flipRestore) return;
+          el._flipRestore = false;
+          el.style.transition = "";
+          el.style.transform = "";
+        };
+        requestAnimationFrame(function () { requestAnimationFrame(restore); });
+        setTimeout(restore, 60); /* fallback if rAF is throttled */
+      }
+      setTimeout(function () { el.classList.remove("walking"); }, 1250);
     } else {
       el.className = "char pos-" + c.pos + " in";
     }
+    el.dataset.pos = c.pos;
   });
 }
 function setScene(beat) {
@@ -944,10 +1067,23 @@ function setScene(beat) {
   $("stageInner").className = beat.pan ? "pan-" + beat.pan : "pan-c";
   $("stageInner").id = "stageInner";
 }
+var POSN = { l: 0, c: 1, r: 2 };
 function setSpeaking(who) {
+  var sp = castEls[who];
+  var spPos = sp && sp.dataset.pos ? POSN[sp.dataset.pos] : null;
   Object.keys(castEls).forEach(function (id) {
-    castEls[id].classList.toggle("speaking", id === who);
-    castEls[id].classList.toggle("dim", who !== "narr" && id !== who);
+    var el = castEls[id];
+    el.classList.toggle("speaking", id === who);
+    el.classList.toggle("dim", who !== "narr" && id !== who);
+    /* listeners turn toward whoever is speaking */
+    var face = "";
+    if (id !== who && spPos !== null && el.dataset.pos) {
+      var my = POSN[el.dataset.pos];
+      if (my < spPos) face = "face-r";
+      else if (my > spPos) face = "face-l";
+    }
+    el.classList.toggle("face-l", face === "face-l");
+    el.classList.toggle("face-r", face === "face-r");
   });
 }
 
