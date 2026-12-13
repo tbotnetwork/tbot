@@ -334,7 +334,9 @@
     speechSynthesis.onvoiceschanged = loadVoices;
     if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", loadVoices);
   } else {
-    soundUnavailable();
+    /* No synth on this device: NOT "sound unavailable" — recorded court-voice
+       MP3s are the primary path. soundUnavailable() fires only if a line's
+       MP3 fails AND the synth fallback is reached without speechSynthesis. */
   }
   function pickVoice(who) {
     if (!("speechSynthesis" in window)) return null;
@@ -347,7 +349,7 @@
     return pool[i % pool.length];
   }
   function unlockSpeech() {
-    if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
+    if (!("speechSynthesis" in window)) { return; }   /* synth absent is not "sound unavailable" while recorded audio can still play */
     loadVoices();
     try { speechSynthesis.resume(); } catch (e) {}
     if (unlockDone) return; unlockDone = true;
@@ -365,6 +367,7 @@
   }
   function stopSpeak() {
     speakSeq++;
+    stopLineAudio();
     stopResumeWatch();
     if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
   }
@@ -389,7 +392,7 @@
     });
     return out.length ? out : [text];
   }
-  function speakLine(line) {
+  function speakViaSynth(line) {
     var ui = $("speakUI"); if (ui) ui.classList.add("on");
     setCaption(line.text);
     if (!voiceOn) return;
@@ -434,8 +437,71 @@
     }
   }
 
+  /* ---------- recorded court-voice audio (primary speak path) ----------
+     Lines are matched to recordings by EXACT TEXT against the manifest
+     (audio/manifest.json) — NOT by demo line id: this demo's b4-04 text is
+     the game's b4-05 recording and its b4-05 is the game's b4-04, so
+     id-matching would play the Don's lines in the wrong order. A line with
+     no exact-text match (b4-03, Marcus) has no entry and falls back to the
+     hardened speechSynthesis block. One reusable element plays the MP3s;
+     "SOUND UNAVAILABLE" appears only if both paths fail. */
+  var AUDIO_BY_TEXT = {
+    "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice.": "audio/b4-01.mp3",
+    "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?": "audio/b4-02.mp3",
+    "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"": "audio/b4-05.mp3",
+    "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy...": "audio/b4-04.mp3",
+    "You have my word, Don Aurelio.": "audio/demo-b4-03.mp3"
+  };
+  var lineAudio = new Audio();
+  lineAudio.preload = "auto";
+  var preloadAudio = new Audio();
+  preloadAudio.preload = "auto";
+  var audioSeq = 0;            /* generation token for the audio element */
+  var audioLine = null;        /* line the element is currently playing */
+
+  function audioFileFor(line) { return (line && AUDIO_BY_TEXT[line.text]) || null; }
+
+  function stopLineAudio() {
+    audioSeq++;
+    audioLine = null;
+    try { lineAudio.pause(); } catch (e) {}
+  }
+  function onAudioFailed(line) {
+    if (!line || audioLine !== line) return;
+    audioLine = null;
+    var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+    if (!voiceOn) return;
+    speakViaSynth(line);   /* recorded file failed -> synth fallback for this line */
+  }
+  lineAudio.addEventListener("playing", function () {
+    if (!audioLine) return;
+    var ui = $("speakUI"); if (ui) ui.classList.add("on");
+  });
+  lineAudio.addEventListener("ended", function () {
+    if (!audioLine) return;
+    audioLine = null;
+    var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  });
+  lineAudio.addEventListener("error", function () {
+    if (!audioLine) return;
+    if (lineAudio.src.indexOf(audioFileFor(audioLine)) < 0) return;   /* stale load */
+    onAudioFailed(audioLine);
+  });
+  function playRecording(line) {
+    var token = ++audioSeq;
+    audioLine = line;
+    var ui = $("speakUI"); if (ui) ui.classList.add("on");
+    lineAudio.muted = false;
+    try { lineAudio.src = audioFileFor(line); } catch (e) { onAudioFailed(line); return; }
+    var p = null;
+    try { p = lineAudio.play(); } catch (e) { onAudioFailed(line); return; }
+    if (p && p.catch) p.catch(function () { if (token === audioSeq) onAudioFailed(line); });
+  }
   function playLineAudio(line) {
-    speakLine(line);
+    setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
+    if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); return; }
+    if (audioFileFor(line)) { playRecording(line); return; }
+    speakViaSynth(line);
   }
 
   $("voiceBtn").addEventListener("click", function (ev) {
@@ -493,6 +559,11 @@
     if (line.who === "don" && idx === 1) donRise();
     setSpeaking(line.who === "narr" ? "narr" : line.who);
     playLineAudio(line);
+    /* preload the next line's recording so it starts instantly on advance */
+    var next = LINES[idx + 1];
+    if (next && audioFileFor(next)) {
+      try { preloadAudio.src = audioFileFor(next); preloadAudio.load(); } catch (e) {}
+    }
   }
   function advance() {
     unlockSpeech();
