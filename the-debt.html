@@ -665,19 +665,19 @@ var STORY = [
     id: "b1", scene: "home", pan: "c", chapter: ["CHAPTER 1", "Sun City · Monday, December 18"],
     cast: [{ id: "marcus", pos: "c", from: "l" }],
     lines: [
-      { who: "narr", text: "Six days before Christmas. Cold over Sun City — a biting wind whipping down the frozen streets — and Marcus Delaney is counting the same forty dollars for the third time tonight." },
-      { who: "marcus", text: "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve — or June's bike and Theo's train go back on the shelf." },
-      { who: "marcus", text: "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November." }
+      { id: "b1-01", who: "narr", text: "Six days before Christmas. Cold over Sun City — a biting wind whipping down the frozen streets — and Marcus Delaney is counting the same forty dollars for the third time tonight." },
+      { id: "b1-02", who: "marcus", text: "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve — or June's bike and Theo's train go back on the shelf." },
+      { id: "b1-03", who: "marcus", text: "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November." }
     ],
     choices: [
       { t: "Tell Lena the truth tonight", sub: "She deserves that much", fx: { loyalty: 2 },
         lines: [
-          { who: "marcus", text: "I almost say it. The words get as far as my teeth — then Theo runs in asking if Santa knows our address." },
-          { who: "narr", text: "You smile, and you keep the secret one more night. But secrets have a way of finding work." }
+          { id: "b1-04", who: "marcus", text: "I almost say it. The words get as far as my teeth — then Theo runs in asking if Santa knows our address." },
+          { id: "b1-05", who: "narr", text: "You smile, and you keep the secret one more night. But secrets have a way of finding work." }
         ] },
       { t: "Keep it quiet. Handle it yourself", sub: "One problem at a time", fx: { heat: 2 },
         lines: [
-          { who: "narr", text: "You fold the layaway slip into your wallet like a prayer card. Whatever it takes — it happens outside this house." }
+          { id: "b1-06", who: "narr", text: "You fold the layaway slip into your wallet like a prayer card. Whatever it takes — it happens outside this house." }
         ] }
     ]
   },
@@ -685,22 +685,22 @@ var STORY = [
     id: "b2", scene: "street", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family." },
-      { who: "vince", text: "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night." },
-      { who: "vince", text: "You'd be doing the family a favor. The family remembers favors." }
+      { id: "b2-01", who: "narr", text: "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family." },
+      { id: "b2-02", who: "vince", text: "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night." },
+      { id: "b2-03", who: "vince", text: "You'd be doing the family a favor. The family remembers favors." }
     ],
     choices: [
       { t: "\"I'm in. When do I start?\"", sub: "No hesitation", fx: { loyalty: 6 },
         lines: [
-          { who: "vince", text: "Tonight. And Marcus — eagerness looks good on a new man. The Don notices things like that." }
+          { id: "b2-04", who: "vince", text: "Tonight. And Marcus — eagerness looks good on a new man. The Don notices things like that." }
         ] },
       { t: "\"What's it pay? Exactly.\"", sub: "Business first", fx: {},
         lines: [
-          { who: "vince", text: "Hundred and change a run, more when it's heavy. Enough to make Santa look generous — if you don't get cute." }
+          { id: "b2-05", who: "vince", text: "Hundred and change a run, more when it's heavy. Enough to make Santa look generous — if you don't get cute." }
         ] },
       { t: "Take a $50 advance against tonight", sub: "+$50 now — he'll remember you asked", fx: { cash: 50, loyalty: -3 },
         lines: [
-          { who: "vince", text: "He counts out fifty like he's peeling it off his own skin. \"Advances are debts, Marcus. Small ones. Pay it back in good driving.\"" }
+          { id: "b2-06", who: "vince", text: "He counts out fifty like he's peeling it off his own skin. \"Advances are debts, Marcus. Small ones. Pay it back in good driving.\"" }
         ] }
     ]
   },
@@ -708,18 +708,18 @@ var STORY = [
     id: "b3", scene: "toystore", pan: "c",
     cast: [{ id: "marcus", pos: "l" }, { id: "kowalski", pos: "r", from: "r" }],
     lines: [
-      { who: "kowalski", text: "Mr. Delaney! Your layaway — the red bike for June, the wooden train for Theo. Five hundred even, due Christmas Eve. No extensions this year, I'm sorry." },
-      { who: "kowalski", text: "But that train? Last one in the store. I could take it off the layaway and sell it to you outright — sixty dollars, today only." }
+      { id: "b3-01", who: "kowalski", text: "Mr. Delaney! Your layaway — the red bike for June, the wooden train for Theo. Five hundred even, due Christmas Eve. No extensions this year, I'm sorry." },
+      { id: "b3-02", who: "kowalski", text: "But that train? Last one in the store. I could take it off the layaway and sell it to you outright — sixty dollars, today only." }
     ],
     choices: [
       { t: "Buy Theo's train now — $60", sub: "1 gift in hand, cash gone", gate: { m: "cash", op: ">=", v: 60, label: "Needs $60 in the Gift Fund" }, fx: { cash: -60, gifts: 1 },
         lines: [
-          { who: "kowalski", text: "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\"" },
-          { who: "narr", text: "The train rides home under your coat, safe from the biting cold. One gift real. One to go — and the big one costs the most." }
+          { id: "b3-03", who: "kowalski", text: "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\"" },
+          { id: "b3-04", who: "narr", text: "The train rides home under your coat, safe from the biting cold. One gift real. One to go — and the big one costs the most." }
         ] },
       { t: "Hold the cash. Keep the layaway whole", sub: "Cash is safety", fx: {},
         lines: [
-          { who: "kowalski", text: "\"Suit yourself.\" He pats the train box like a dog he's sending back to the pound. \"Christmas Eve, Mr. Delaney. Not a day later.\"" }
+          { id: "b3-05", who: "kowalski", text: "\"Suit yourself.\" He pats the train box like a dog he's sending back to the pound. \"Christmas Eve, Mr. Delaney. Not a day later.\"" }
         ] }
     ]
   },
@@ -727,23 +727,23 @@ var STORY = [
     id: "b4", scene: "donhouse", pan: "r",
     cast: [{ id: "marcus", pos: "l", from: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice." },
-      { who: "don", text: "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?" },
-      { who: "rosa", text: "Aurelio, let the man breathe. Marcus — I'm Rosa. Anyone who works this close to my husband, I like to know his face." },
-      { who: "don", text: "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..." }
+      { id: "b4-01", who: "narr", text: "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice." },
+      { id: "b4-02", who: "don", text: "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?" },
+      { id: "b4-03", who: "rosa", text: "Aurelio, let the man breathe. Marcus — I'm Rosa. Anyone who works this close to my husband, I like to know his face." },
+      { id: "b4-04", who: "don", text: "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..." }
     ],
     choices: [
       { t: "\"You have my word, Don Aurelio.\"", sub: "Swear it plainly", fx: { loyalty: 10 },
         lines: [
-          { who: "don", text: "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"" }
+          { id: "b4-05", who: "don", text: "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"" }
         ] },
       { t: "\"What's in the packages?\"", sub: "Ask the forbidden question", fx: { loyalty: -6, heat: 4 },
         lines: [
-          { who: "don", text: "The room goes very quiet. Rosa studies her necklace. \"Christmas presents,\" the Don says at last. \"For people who've been... naughty.\"" }
+          { id: "b4-06", who: "don", text: "The room goes very quiet. Rosa studies her necklace. \"Christmas presents,\" the Don says at last. \"For people who've been... naughty.\"" }
         ] },
       { t: "Say nothing. Nod once", sub: "Let silence speak", fx: { loyalty: 4 },
         lines: [
-          { who: "rosa", text: "Rosa smiles into her cup. \"Careful, this one. I like him.\" The Don nods, slow, like a deal just signed itself." }
+          { id: "b4-07", who: "rosa", text: "Rosa smiles into her cup. \"Careful, this one. I like him.\" The Don nods, slow, like a deal just signed itself." }
         ] }
     ]
   },
@@ -751,18 +751,18 @@ var STORY = [
     id: "b5", scene: "drive", pan: "c",
     cast: [],
     lines: [
-      { who: "narr", text: "The city slides past the windows — Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky." },
-      { who: "vince", text: "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple — if the road behaves." },
-      { who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
+      { id: "b5-01", who: "narr", text: "The city slides past the windows — Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky." },
+      { id: "b5-02", who: "vince", text: "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple — if the road behaves." },
+      { id: "b5-03", who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
     ],
     choices: [
       { t: "Take the shortcut past the precinct", sub: "Faster — but eyes everywhere", fx: { heat: 14, cash: 25 },
         lines: [
-          { who: "narr", text: "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\"" }
+          { id: "b5-04", who: "narr", text: "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\"" }
         ] },
       { t: "Take the long, quiet way", sub: "Slow and invisible", fx: { heat: -4, loyalty: 3 },
         lines: [
-          { who: "vince", text: "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
+          { id: "b5-05", who: "vince", text: "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
         ] }
     ]
   },
@@ -770,21 +770,21 @@ var STORY = [
     id: "b6", scene: "alley", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }],
     lines: [
-      { who: "narr", text: "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
-      { who: "vince", text: "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty." }
+      { id: "b6-01", who: "narr", text: "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
+      { id: "b6-02", who: "vince", text: "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty." }
     ],
     choices: [
       { t: "Tell Vince about the watcher", sub: "Loyal eyes", fx: { loyalty: 8, cash: 120 },
         lines: [
-          { who: "vince", text: "Vince doesn't turn around. \"I know. I counted him before you did — but you TOLD me. That's the difference between a driver and a liability.\" He pays you in full." }
+          { id: "b6-03", who: "vince", text: "Vince doesn't turn around. \"I know. I counted him before you did — but you TOLD me. That's the difference between a driver and a liability.\" He pays you in full." }
         ] },
       { t: "Say nothing. Just drive", sub: "Not your business", fx: { cash: 120, heat: 6 },
         lines: [
-          { who: "narr", text: "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should." }
+          { id: "b6-04", who: "narr", text: "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should." }
         ] },
       { t: "Walk over and confront the watcher", sub: "Bold — maybe too bold", fx: { heat: 10, loyalty: 2, cash: 120 },
         lines: [
-          { who: "narr", text: "He's gone before you're halfway — just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
+          { id: "b6-05", who: "narr", text: "He's gone before you're halfway — just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
         ] }
     ]
   },
@@ -792,23 +792,23 @@ var STORY = [
     id: "b7", scene: "donhouse", pan: "r",
     cast: [{ id: "marcus", pos: "l" }, { id: "rosa", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands." },
-      { who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
-      { who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
+      { id: "b7-01", who: "narr", text: "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands." },
+      { id: "b7-02", who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
+      { id: "b7-03", who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
     ],
     choices: [
       { t: "Take it quietly. Her secret stays hers", sub: "+$80, off the Don's books", fx: { cash: 80, heat: 5, loyalty: -4 },
         lines: [
-          { who: "rosa", text: "She presses the envelope into your glove. \"Good man. Whatever's said about this family — some of us pay our debts before Christmas.\"" }
+          { id: "b7-04", who: "rosa", text: "She presses the envelope into your glove. \"Good man. Whatever's said about this family — some of us pay our debts before Christmas.\"" }
         ] },
       { t: "\"I can't run around the Don, Mrs. Marino\"", sub: "Refuse, politely", fx: { loyalty: 5 },
         lines: [
-          { who: "rosa", text: "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus — in this house that's a dangerous combination.\" She keeps the envelope." }
+          { id: "b7-05", who: "rosa", text: "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus — in this house that's a dangerous combination.\" She keeps the envelope." }
         ] },
       { t: "Swear on your kids you'll keep it secret", sub: "Requires LOYALTY 55 — she only trusts proven men", gate: { m: "loyalty", op: ">=", v: 55, label: "Requires LOYALTY 55+" }, fx: { cash: 80, loyalty: 6 },
         lines: [
-          { who: "rosa", text: "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope — and her trust — change hands together." },
-          { who: "narr", text: "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU." }
+          { id: "b7-06", who: "rosa", text: "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope — and her trust — change hands together." },
+          { id: "b7-07", who: "narr", text: "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU." }
         ] }
     ]
   },
@@ -816,21 +816,21 @@ var STORY = [
     id: "b8", scene: "toystore", pan: "c",
     cast: [{ id: "marcus", pos: "l" }, { id: "kowalski", pos: "r" }],
     lines: [
-      { who: "kowalski", text: "Back again! Now — June's bike. The red one, bell and basket. A hundred fifty, and I throw in the wrapping. Or these two — the doll and the game — ninety for the pair." },
-      { who: "kowalski", text: "Or you walk out with your money whole and your layaway where it sits. Santa's watching either way, Mr. Delaney." }
+      { id: "b8-01", who: "kowalski", text: "Back again! Now — June's bike. The red one, bell and basket. A hundred fifty, and I throw in the wrapping. Or these two — the doll and the game — ninety for the pair." },
+      { id: "b8-02", who: "kowalski", text: "Or you walk out with your money whole and your layaway where it sits. Santa's watching either way, Mr. Delaney." }
     ],
     choices: [
       { t: "Buy June's bike — $150", sub: "The big one. 1 gift", gate: { m: "cash", op: ">=", v: 150, label: "Needs $150 in the Gift Fund" }, fx: { cash: -150, gifts: 1 },
         lines: [
-          { who: "kowalski", text: "He rings the little bell himself, grinning. \"She's going to fly on this thing. Whatever you did for that money — tonight, it looks like love.\"" }
+          { id: "b8-03", who: "kowalski", text: "He rings the little bell himself, grinning. \"She's going to fly on this thing. Whatever you did for that money — tonight, it looks like love.\"" }
         ] },
       { t: "Buy the doll and the game — $90", sub: "Two gifts, smaller dent", gate: { m: "cash", op: ">=", v: 90, label: "Needs $90 in the Gift Fund" }, fx: { cash: -90, gifts: 2 },
         lines: [
-          { who: "narr", text: "Two boxes, ribboned and real. The fund feels the hit — but Christmas morning just got twice as loud." }
+          { id: "b8-04", who: "narr", text: "Two boxes, ribboned and real. The fund feels the hit — but Christmas morning just got twice as loud." }
         ] },
       { t: "Keep every dollar. Finish the layaway later", sub: "Cash is armor", fx: {},
         lines: [
-          { who: "kowalski", text: "\"Armor,\" he mutters, \"is heavy to carry into Christmas.\" He turns the CLOSED sign a little early tonight." }
+          { id: "b8-05", who: "kowalski", text: "\"Armor,\" he mutters, \"is heavy to carry into Christmas.\" He turns the CLOSED sign a little early tonight." }
         ] }
     ]
   },
@@ -838,23 +838,23 @@ var STORY = [
     id: "b9", scene: "lot", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "carmine", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold — Carmine, who runs the east side for people who are NOT the Marinos." },
-      { who: "carmine", text: "The Don's new driver. I hear you're good, and I hear you're broke — dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays." },
-      { who: "carmine", text: "He's got you running errands. I'd have you running the road." }
+      { id: "b9-01", who: "narr", text: "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold — Carmine, who runs the east side for people who are NOT the Marinos." },
+      { id: "b9-02", who: "carmine", text: "The Don's new driver. I hear you're good, and I hear you're broke — dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays." },
+      { id: "b9-03", who: "carmine", text: "He's got you running errands. I'd have you running the road." }
     ],
     choices: [
       { t: "\"I drive for the Marinos. Only the Marinos.\"", sub: "Draw the line", fx: { loyalty: 10 },
         lines: [
-          { who: "carmine", text: "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the dark." }
+          { id: "b9-04", who: "carmine", text: "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the dark." }
         ] },
       { t: "Hear him out — information is free", sub: "Listen, promise nothing", fx: { heat: 5 },
         lines: [
-          { who: "carmine", text: "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\"" },
-          { who: "narr", text: "He knows about the bike. He knows about the BIKE. The shiver down your back suddenly has nothing to do with the cold." }
+          { id: "b9-05", who: "carmine", text: "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\"" },
+          { id: "b9-06", who: "narr", text: "He knows about the bike. He knows about the BIKE. The shiver down your back suddenly has nothing to do with the cold." }
         ] },
       { t: "\"Freeze, Carmine\" — send him off loud", sub: "Requires LOYALTY 60 — the Don's men talk like this", gate: { m: "loyalty", op: ">=", v: 60, label: "Requires LOYALTY 60+" }, fx: { loyalty: 6, heat: 8 },
         lines: [
-          { who: "narr", text: "Your voice carries across the whole lot. Carmine raises both gloves, delighted. \"Oh, he's HOUSEBROKEN. Tell Aurelio his dog barks.\" Word of this will reach the Don by morning — the good kind of word." }
+          { id: "b9-07", who: "narr", text: "Your voice carries across the whole lot. Carmine raises both gloves, delighted. \"Oh, he's HOUSEBROKEN. Tell Aurelio his dog barks.\" Word of this will reach the Don by morning — the good kind of word." }
         ] }
     ]
   },
@@ -862,24 +862,24 @@ var STORY = [
     id: "b10", scene: "street", pan: "r",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }, { id: "pete", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "Friday: a collection. Old Pete's deli owes the family for 'protection' — and Pete is counting the register with shaking gloves." },
-      { who: "pete", text: "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business—" },
-      { who: "vince", text: "Vince says nothing. This part, apparently, is YOUR job to finish." }
+      { id: "b10-01", who: "narr", text: "Friday: a collection. Old Pete's deli owes the family for 'protection' — and Pete is counting the register with shaking gloves." },
+      { id: "b10-02", who: "pete", text: "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business—" },
+      { id: "b10-03", who: "vince", text: "Vince says nothing. This part, apparently, is YOUR job to finish." }
     ],
     choices: [
       { t: "Take the sixty and the toys off his shelf", sub: "2 gifts — the Don gets his sixty", fx: { cash: 60, gifts: 2, loyalty: 3 },
         lines: [
-          { who: "pete", text: "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\"" },
-          { who: "narr", text: "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it." }
+          { id: "b10-04", who: "pete", text: "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\"" },
+          { id: "b10-05", who: "narr", text: "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it." }
         ] },
       { t: "Take the full hundred — empty the register", sub: "The family's money is the family's money", fx: { cash: 100, loyalty: 8, heat: 4 },
         lines: [
-          { who: "pete", text: "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself." },
-          { who: "vince", text: "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review." }
+          { id: "b10-06", who: "pete", text: "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself." },
+          { id: "b10-07", who: "vince", text: "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review." }
         ] },
       { t: "Cover Pete's forty from your own fund", sub: "-$40 — Pete never knows", gate: { m: "cash", op: ">=", v: 40, label: "Needs $40 in the Gift Fund" }, fx: { cash: -40, loyalty: -5 },
         lines: [
-          { who: "narr", text: "Vince watches you slide your own bills into the envelope and seal Pete's debt whole. \"The Don gets his hundred,\" he says slowly. \"What YOU are... I'm still deciding.\"" }
+          { id: "b10-08", who: "narr", text: "Vince watches you slide your own bills into the envelope and seal Pete's debt whole. \"The Don gets his hundred,\" he says slowly. \"What YOU are... I'm still deciding.\"" }
         ] }
     ]
   },
@@ -887,25 +887,25 @@ var STORY = [
     id: "b11", scene: "drive", pan: "c",
     cast: [],
     lines: [
-      { who: "narr", text: "Friday night, the last run of the week — and in the mirror, headlights that have matched your last four turns." },
-      { who: "vince", text: "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver — the next thirty seconds are yours." }
+      { id: "b11-01", who: "narr", text: "Friday night, the last run of the week — and in the mirror, headlights that have matched your last four turns." },
+      { id: "b11-02", who: "vince", text: "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver — the next thirty seconds are yours." }
     ],
     choices: [
       { t: "Lose them through the frozen alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4 },
         lines: [
-          { who: "narr", text: "Two alleys, one dark underpass, lights off for a single held breath — and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\"" }
+          { id: "b11-03", who: "narr", text: "Two alleys, one dark underpass, lights off for a single held breath — and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\"" }
         ] },
       { t: "Pull over. Hands visible. Be nobody", sub: "Let them look all they want", fx: { heat: 8 },
         lines: [
-          { who: "narr", text: "The car slows beside you — one long look through the glass — and rolls on into the cold dark." }
+          { id: "b11-04", who: "narr", text: "The car slows beside you — one long look through the glass — and rolls on into the cold dark." }
         ],
         alt: { when: "heat>60", lines: [
-          { who: "narr", text: "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now." },
-          { who: "vince", text: "\"You're getting warm, Marcus. Warm men melt.\"" }
+          { id: "b11-05", who: "narr", text: "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now." },
+          { id: "b11-06", who: "vince", text: "\"You're getting warm, Marcus. Warm men melt.\"" }
         ] } },
       { t: "Ditch the car. Walk home through the freezing streets", sub: "-$40 cab fare for Vince, zero trail", fx: { cash: -40, heat: -10 },
         lines: [
-          { who: "narr", text: "You leave the car sleeping in the frozen dark and walk. Four miles of Christmas lights and frozen gloves — and not one headlight behind you." }
+          { id: "b11-07", who: "narr", text: "You leave the car sleeping in the frozen dark and walk. Four miles of Christmas lights and frozen gloves — and not one headlight behind you." }
         ] }
     ]
   },
@@ -913,19 +913,19 @@ var STORY = [
     id: "b12", scene: "home", pan: "c",
     cast: [{ id: "marcus", pos: "l" }, { id: "lena", pos: "r", from: "r" }],
     lines: [
-      { who: "narr", text: "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can — like a locked door she's tired of knocking on." },
-      { who: "lena", text: "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me." },
-      { who: "marcus", text: "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas." }
+      { id: "b12-01", who: "narr", text: "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can — like a locked door she's tired of knocking on." },
+      { id: "b12-02", who: "lena", text: "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me." },
+      { id: "b12-03", who: "marcus", text: "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas." }
     ],
     choices: [
       { t: "Tell her everything — the Don, the runs, all of it", sub: "The truth, whole", fx: { loyalty: -3, heat: -3 },
         lines: [
-          { who: "lena", text: "She's quiet a long time. Then: \"One more night. Then you come home and you STAY home. The kids need a father more than a bike, Marcus.\"" },
-          { who: "narr", text: "The secret's weight moves from one pair of shoulders to two. It doesn't get lighter. It gets shared." }
+          { id: "b12-04", who: "lena", text: "She's quiet a long time. Then: \"One more night. Then you come home and you STAY home. The kids need a father more than a bike, Marcus.\"" },
+          { id: "b12-05", who: "narr", text: "The secret's weight moves from one pair of shoulders to two. It doesn't get lighter. It gets shared." }
         ] },
       { t: "\"Extra shifts. Don't ask me to lie better than that\"", sub: "Half a truth", fx: { heat: 3 },
         lines: [
-          { who: "lena", text: "\"Extra shifts,\" she repeats, and kisses your crest like she's memorizing it. \"Then shift yourself home safe tomorrow night. That's the whole job.\"" }
+          { id: "b12-06", who: "lena", text: "\"Extra shifts,\" she repeats, and kisses your crest like she's memorizing it. \"Then shift yourself home safe tomorrow night. That's the whole job.\"" }
         ] }
     ]
   },
@@ -933,26 +933,26 @@ var STORY = [
     id: "b13", scene: "donhouse", pan: "c",
     cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r" }],
     lines: [
-      { who: "narr", text: "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso — and Don Aurelio is holding one last envelope, thick as a brick." },
-      { who: "don", text: "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road — everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway." },
-      { who: "rosa", text: "Aurelio. It's Christmas Eve. His children are waiting up for Santa — send Vince. Send ANYONE." },
-      { who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
+      { id: "b13-01", who: "narr", text: "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso — and Don Aurelio is holding one last envelope, thick as a brick." },
+      { id: "b13-02", who: "don", text: "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road — everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway." },
+      { id: "b13-03", who: "rosa", text: "Aurelio. It's Christmas Eve. His children are waiting up for Santa — send Vince. Send ANYONE." },
+      { id: "b13-04", who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
     ],
     choices: [
       { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the cold, into the fire", fx: { cash: 300, heat: 15, loyalty: 8 }, end: "taken",
         lines: [
-          { who: "marcus", text: "I take the envelope. It's heavier than money should be." },
-          { who: "narr", text: "Outside, the cold is biting harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
+          { id: "b13-05", who: "marcus", text: "I take the envelope. It's heavier than money should be." },
+          { id: "b13-06", who: "narr", text: "Outside, the cold is biting harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
         ] },
       { t: "Walk away. Be home for your kids", sub: "Short on money. Long on everything else", fx: { loyalty: -8, heat: -5 }, end: "walked",
         lines: [
-          { who: "don", text: "The Don studies you — then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\"" },
-          { who: "narr", text: "You walk out into the freezing night with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..." }
+          { id: "b13-07", who: "don", text: "The Don studies you — then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\"" },
+          { id: "b13-08", who: "narr", text: "You walk out into the freezing night with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..." }
         ] },
       { t: "Ask the Don for an advance instead — no job", sub: "Requires LOYALTY 70 — only a trusted man may ask", gate: { m: "loyalty", op: ">=", v: 70, label: "Requires LOYALTY 70+" }, fx: { cash: 150, loyalty: -4 }, end: "advance",
         lines: [
-          { who: "don", text: "Silence. Then the Don laughs — a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\"" },
-          { who: "narr", text: "You drive home through the quiet frozen streets, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night." }
+          { id: "b13-09", who: "don", text: "Silence. Then the Don laughs — a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\"" },
+          { id: "b13-10", who: "narr", text: "You drive home through the quiet frozen streets, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night." }
         ] }
     ]
   }
@@ -1178,7 +1178,9 @@ if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = loadVoices;
   if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", loadVoices);
 } else {
-  soundUnavailable();
+  /* No synth on this device: NOT "sound unavailable" — recorded court-voice
+     MP3s are the primary path. soundUnavailable() fires only if a line's
+     MP3 fails AND the synth fallback is reached without speechSynthesis. */
 }
 /* Pick from a fresh list at speak time: a returned voice is guaranteed to
    exist on this device right now. Returns null -> default voice. */
@@ -1193,7 +1195,7 @@ function pickVoice(who) {
   return pool[i % pool.length];
 }
 function unlockSpeech() {
-  if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
+  if (!("speechSynthesis" in window)) { return; }   /* synth absent is not "sound unavailable" while recorded audio can still play */
   loadVoices();
   try { speechSynthesis.resume(); } catch (e) {}
   if (unlockDone) return; unlockDone = true;
@@ -1211,6 +1213,7 @@ function startResumeWatch(token) {
 }
 function stopSpeak() {
   speakSeq++;
+  stopLineAudio();
   stopResumeWatch();
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
 }
@@ -1235,7 +1238,86 @@ function chunkText(text) {
   });
   return out.length ? out : [text];
 }
+/* ---------- recorded court-voice audio (primary speak path) ----------
+   Every script line carries its manifest id; the recording lives at
+   audio/<id>.mp3 next to this page. One reusable element plays them.
+   Speaking indicator + breath vapor key off play/ended. If a recording
+   errors, the hardened speechSynthesis block below speaks that line;
+   "SOUND UNAVAILABLE" appears only if both paths fail. */
+var lineAudio = new Audio();
+lineAudio.preload = "auto";
+var preloadAudio = new Audio();
+preloadAudio.preload = "auto";
+var audioSeq = 0;            /* generation token for the audio element */
+var audioLine = null;        /* line the element is currently playing */
+var audioPrimed = false;
+
+function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3" : null; }
+
+function stopLineAudio() {
+  audioSeq++;
+  audioLine = null;
+  try { lineAudio.pause(); } catch (e) {}
+}
+function onAudioFailed(line) {
+  if (!line || audioLine !== line) return;
+  audioLine = null;
+  var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  if (!voiceOn) return;
+  speakViaSynth(line);   /* recorded file failed -> synth fallback for this line */
+}
+lineAudio.addEventListener("playing", function () {
+  if (!audioLine) return;
+  var ui = $("speakUI"); if (ui) ui.classList.add("on");
+});
+lineAudio.addEventListener("ended", function () {
+  if (!audioLine) return;
+  var who = audioLine.who;
+  audioLine = null;
+  var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  var el = castEls[who];
+  if (el) el.classList.remove("speaking");   /* gestures + fast breath vapor rest */
+});
+lineAudio.addEventListener("error", function () {
+  if (!audioLine) return;
+  if (lineAudio.src.indexOf(audioFileFor(audioLine)) < 0) return;   /* stale load */
+  onAudioFailed(audioLine);
+});
+function playLineAudio(line) {
+  var token = ++audioSeq;
+  audioLine = line;
+  var ui = $("speakUI"); if (ui) ui.classList.add("on");
+  lineAudio.muted = false;   /* in case priming left it muted */
+  try { lineAudio.src = audioFileFor(line); } catch (e) { onAudioFailed(line); return; }
+  var p = null;
+  try { p = lineAudio.play(); } catch (e) { onAudioFailed(line); return; }
+  if (p && p.catch) p.catch(function () { if (token === audioSeq) onAudioFailed(line); });
+}
+/* iOS only lets an element play programmatically after it has played
+   inside a user gesture — prime it (muted) on the first pointerdown so
+   lines reached via timers (chapter cards) still sound. */
+function primeLineAudio() {
+  if (audioPrimed) return; audioPrimed = true;
+  var first = STORY[0] && STORY[0].lines && STORY[0].lines[0];
+  if (!audioFileFor(first)) return;
+  var token = audioSeq;
+  lineAudio.muted = true;
+  try { lineAudio.src = audioFileFor(first); } catch (e) { lineAudio.muted = false; return; }
+  var p = null;
+  try { p = lineAudio.play(); } catch (e) {}
+  function done() {
+    lineAudio.muted = false;
+    if (token === audioSeq && !audioLine) { try { lineAudio.pause(); lineAudio.currentTime = 0; } catch (e) {} }
+  }
+  if (p && p.then) p.then(done, done); else done();
+}
 function speakLine(line) {
+  setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
+  if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); return; }
+  if (audioFileFor(line)) { playLineAudio(line); return; }
+  speakViaSynth(line);
+}
+function speakViaSynth(line) {
   var ui = $("speakUI");
   if (ui) ui.classList.add("on");
   setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
@@ -1298,6 +1380,10 @@ function showLine(line) {
   plate.classList.toggle("narr", line.who === "narr");
   setSpeaking(line.who);
   speakLine(line);
+  /* preload the next line's recording so it starts instantly on advance */
+  if (mode === "lines" && curLines && curLines[lineIdx + 1] && audioFileFor(curLines[lineIdx + 1])) {
+    try { preloadAudio.src = audioFileFor(curLines[lineIdx + 1]); preloadAudio.load(); } catch (e) {}
+  }
 }
 function playLines(lines, after) {
   mode = "lines";
@@ -1532,6 +1618,7 @@ $("voiceBtn").addEventListener("click", function () { setVoice(!voiceOn); });
 $("ccBtn").addEventListener("click", function () { setCC(!ccOn); });
 document.addEventListener("pointerdown", function unlock() {
   unlockSpeech();
+  primeLineAudio();
   document.removeEventListener("pointerdown", unlock);
 });
 $("startBtn").addEventListener("click", startGame);
