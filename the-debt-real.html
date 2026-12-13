@@ -62,6 +62,18 @@
   @keyframes eq { from { transform:scaleY(.35); } to { transform:scaleY(1); } }
   #captionBar { display:none; margin-top:7px; background:rgba(0,0,0,.85); color:#ffe14d; font-family:Arial, sans-serif; font-size:16.5px; font-weight:bold; line-height:1.42; text-align:left; padding:8px 12px; border-radius:6px; border:1px solid rgba(201,162,39,.55); }
   #captionBar.show { display:block; }
+  #tapCue { display:none; margin:12px auto 0; width:fit-content; background:rgba(10,6,2,.92); color:#fff; border:2px solid #f2c230; border-radius:999px; padding:11px 26px; font-family:Arial, sans-serif; font-size:17px; font-weight:bold; letter-spacing:2px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.65); }
+  #tapCue.show { display:block; animation:cueBob 1.1s ease-in-out infinite; }
+  @keyframes cueBob { 0%,100% { transform:translateY(0); opacity:.82; } 50% { transform:translateY(-4px); opacity:1; } }
+  #introSpeak { display:flex; gap:3px; height:15px; align-items:flex-end; justify-content:center; opacity:0; transition:opacity .25s; margin:12px auto 0; }
+  #introSpeak.on { opacity:1; }
+  #introSpeak span { display:block; width:4px; background:#ec1c24; border-radius:2px; animation:introeq .5s ease-in-out infinite alternate; }
+  #introSpeak span:nth-child(1){ height:40%; } #introSpeak span:nth-child(2){ height:90%; animation-delay:.12s; }
+  #introSpeak span:nth-child(3){ height:60%; animation-delay:.24s; } #introSpeak span:nth-child(4){ height:100%; animation-delay:.06s; }
+  #introSpeak span:nth-child(5){ height:50%; animation-delay:.18s; }
+  @keyframes introeq { from { transform:scaleY(.35); } to { transform:scaleY(1); } }
+  #introCaption { display:none; margin:12px auto 0; max-width:92%; background:rgba(0,0,0,.85); color:#ffe14d; font-family:Arial, sans-serif; font-size:16.5px; font-weight:bold; line-height:1.42; text-align:center; padding:8px 12px; border-radius:6px; border:1px solid rgba(201,162,39,.55); }
+  #introCaption.show { display:block; }
   #dlgHint { position:absolute; right:14px; top:10px; font-family:Arial, sans-serif; font-size:11.5px; color:#9a8c6a; font-weight:bold; letter-spacing:1.5px; animation:pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
 
@@ -119,7 +131,7 @@
       <div class="giftchip">GIFTS&nbsp;<b id="valGifts">0</b></div>
       <div class="giftchip banked">BANKED&nbsp;<b id="valBanked">0</b></div>
     </div>
-    <div id="voicerow"><button id="voiceBtn" type="button">VOICE: ON</button><button id="ccBtn" type="button">CC: ON</button></div>
+    <div id="voicerow"><button id="voiceBtn" type="button">VOICE: ON</button><button id="ccBtn" type="button">CC: OFF</button></div>
   </header>
 
   <div id="stageWrap">
@@ -133,6 +145,7 @@
     <div id="nameplate">THE DEBT</div>
     <div id="speakUI"><span></span><span></span><span></span><span></span><span></span></div>
     <div id="captionBar" aria-live="polite"></div>
+    <div id="tapCue">TAP TO CONTINUE ▸</div>
     <div id="dlgHint">TAP TO CONTINUE ▾</div>
   </div>
 
@@ -142,6 +155,8 @@
     <div class="title-sub">A CHRISTMAS MAFIA CHOICE STORY</div>
     <div class="mini-cast" id="miniCast"></div>
     <div class="prize-note">$10 PRIZE TUESDAY — most gifts banked wins. Every run adds up — keep playing, keep stacking gifts.</div>
+    <div id="introSpeak"><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="introCaption" aria-live="polite"></div>
     <button class="big-btn primary" id="startBtn">START CHAPTER 1</button>
     <button class="big-btn ghost" id="scoreBtnTitle">SCOREBOOK</button>
   </div>
@@ -580,24 +595,52 @@ var resumeTimer = null;
    Captions are INDEPENDENT of the voice toggle — VOICE OFF must not hide
    them (they exist for a device whose speech stays silent). CC OFF hides
    captions only; the stored line is kept so CC ON restores it. */
-var ccOn = true, ccText = "";
+var ccOn = false, ccText = "";
 function setCaption(text) {
   ccText = text || "";
-  var bar = $("captionBar"); if (!bar) return;
-  bar.textContent = ccText;
-  bar.classList.toggle("show", !!(ccOn && ccText));
+  var bar = $("captionBar");
+  if (bar) { bar.textContent = ccText; bar.classList.toggle("show", !!(ccOn && ccText)); }
+  var ic = $("introCaption");   /* title-screen mirror for the intro line */
+  if (ic) { ic.textContent = ccText; ic.classList.toggle("show", !!(ccOn && ccText)); }
 }
 function clearCaption() {
   ccText = "";
-  var bar = $("captionBar"); if (!bar) return;
-  bar.textContent = "";
-  bar.classList.remove("show");
+  var bar = $("captionBar");
+  if (bar) { bar.textContent = ""; bar.classList.remove("show"); }
+  var ic = $("introCaption");
+  if (ic) { ic.textContent = ""; ic.classList.remove("show"); }
 }
 function setCC(on) {
   ccOn = on;
   var b = $("ccBtn"); if (b) b.textContent = on ? "CC: ON" : "CC: OFF";
-  var bar = $("captionBar"); if (!bar) return;
-  bar.classList.toggle("show", !!(on && ccText));
+  var bar = $("captionBar");
+  if (bar) bar.classList.toggle("show", !!(on && ccText));
+  var ic = $("introCaption");
+  if (ic) ic.classList.toggle("show", !!(on && ccText));
+}
+
+/* ---------- tap cue ----------
+   A bold pill under the caption bar that appears ONLY when the current
+   line has finished speaking (recording ended, synth onend, sound
+   unavailable, or — VOICE OFF — an estimated read-time), telling the
+   player to tap for the next line. Hidden while a line speaks, while
+   choices are up, and during the title-screen intro (which has its
+   own skip label). */
+var cueToken = 0, cueTimer = null;
+function showTapCue() {
+  if (introActive || mode !== "lines") return;
+  var c = $("tapCue"); if (c) c.classList.add("show");
+}
+function hideTapCue() {
+  cueToken++;
+  if (cueTimer) { clearTimeout(cueTimer); cueTimer = null; }
+  var c = $("tapCue"); if (c) c.classList.remove("show");
+}
+function cueAfterReadTime(text) {
+  var token = ++cueToken;
+  if (cueTimer) clearTimeout(cueTimer);
+  var ms = Math.min(9000, Math.max(1600, 700 + (text ? text.length : 0) * 55));
+  cueTimer = setTimeout(function () { if (token === cueToken) showTapCue(); }, ms);
 }
 
 function setHint(t) {
@@ -610,6 +653,7 @@ function soundUnavailable() {
   if (h) { h.textContent = "SOUND UNAVAILABLE ON THIS DEVICE"; h.style.animation = "none"; h.style.color = "#ff7a6b"; }
   var ui = $("speakUI"); if (ui) ui.classList.remove("on");
   if (window.console && console.error) console.error("[the-debt] speech unavailable on this device");
+  showTapCue();
 }
 function loadVoices() {
   if (!("speechSynthesis" in window)) return;
@@ -660,6 +704,7 @@ function startResumeWatch(token) {
 }
 function stopSpeak() {
   speakSeq++;
+  hideTapCue();
   stopLineAudio();
   stopResumeWatch();
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
@@ -724,6 +769,7 @@ lineAudio.addEventListener("ended", function () {
   var ui = $("speakUI"); if (ui) ui.classList.remove("on");
   var el = castEls[who];
   if (el) el.classList.remove("speaking");   /* gestures + fast breath vapor rest */
+  showTapCue();   /* line finished — invite the tap for the next one */
 });
 lineAudio.addEventListener("error", function () {
   if (!audioLine) return;
@@ -760,7 +806,7 @@ function primeLineAudio() {
 }
 function speakLine(line) {
   setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
-  if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); return; }
+  if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); cueAfterReadTime(line.text); return; }
   if (audioFileFor(line)) { playLineAudio(line); return; }
   speakViaSynth(line);
 }
@@ -793,6 +839,8 @@ function speakViaSynth(line) {
           if (token !== speakSeq) return;
           stopResumeWatch();
           if (ui) ui.classList.remove("on");
+          showTapCue();
+          if (introActive) finishIntro();   /* synth fallback carried the intro line */
         };
       }
       try { speechSynthesis.speak(u); } catch (e) { soundUnavailable(); }
@@ -822,6 +870,7 @@ function setVoice(on) {
 
 /* ---------- dialogue (voice; line text shown only as CC captions) ---------- */
 function showLine(line) {
+  hideTapCue();   /* a new line is speaking — the cue waits for its end */
   var plate = $("nameplate");
   plate.textContent = line.who === "narr" ? "SUN CITY · DECEMBER" : CHARACTERS[line.who].name;
   plate.classList.toggle("narr", line.who === "narr");
@@ -844,6 +893,7 @@ function advance() {
      engine synchronously here so the line below speaks inside the same
      user gesture. */
   unlockSpeech();
+  if (introActive) { finishIntro(); return; }   /* a tap during the intro skips it */
   if (mode !== "lines") return;
   stopSpeak();
   lineIdx++;
@@ -933,7 +983,11 @@ function runBeat() {
   var beat = STORY[beatIdx];
   setScene(beat);
   stageCast(beat);
-  playLines(beat.lines, function () { showChoices(beat); });
+  var lines = beat.lines;
+  /* Beat 1 opens at its SECOND line when b1-01 already played as the
+     title intro — the intro never double-plays. */
+  if (beatIdx === 0 && introConsumed) { introConsumed = false; lines = lines.slice(1); }
+  playLines(lines, function () { showChoices(beat); });
 }
 function showChapter(cb) {
   var beat = STORY[beatIdx];
@@ -1038,16 +1092,57 @@ function finishRun(endKind) {
   $("bankBtn").style.opacity = "1";
   $("endScreen").classList.add("show");
 }
-function startGame() {
-  resetState();
-  /* speech engines only unlock after a user gesture — the START tap is it */
-  unlockSpeech();
+/* ---------- title intro: the game starts with sound ----------
+   The START tap plays Lady Kathy's opening narration (b1-01) as an
+   intro over the title screen — her voice is the first thing the
+   player hears. speakLine() runs synchronously inside the tap
+   handler, so the recorded line's play() call lands in the same
+   user gesture that primed the element (iOS rule). The caption
+   mirrors onto the title screen under the normal CC rules (default
+   OFF — it shows only if the player pressed CC on). When the line
+   ends, or the player taps again to skip, beginChapter() runs
+   beat 1, which skips b1-01 (introConsumed) so it never plays
+   twice. VOICE OFF: no intro audio; the second tap begins. */
+var introActive = false, introConsumed = false;
+function setIntroSpeaking(on) {
+  var el = $("introSpeak"); if (el) el.classList.toggle("on", !!on);
+}
+function playIntro() {
+  var line = STORY[0] && STORY[0].lines && STORY[0].lines[0];
+  if (!line) { beginChapter(); return; }
+  introActive = true;
+  introConsumed = true;
+  var b = $("startBtn");
+  if (b) b.textContent = voiceOn ? "INTRO PLAYING — TAP TO SKIP ▸" : "TAP TO BEGIN ▸";
+  if (voiceOn) setIntroSpeaking(true);
+  speakLine(line);
+}
+function finishIntro() {
+  if (!introActive) return;
+  introActive = false;
+  stopSpeak();
+  setIntroSpeaking(false);
+  clearCaption();
+  var b = $("startBtn"); if (b) b.textContent = "START CHAPTER 1";
+  beginChapter();
+}
+lineAudio.addEventListener("ended", function () { if (introActive) finishIntro(); });
+function beginChapter() {
   updateHUD();
   $("titleScreen").classList.remove("show");
   $("endScreen").classList.remove("show");
   Object.keys(castEls).forEach(function (id) { castEls[id].remove(); });
   castEls = {};
   showChapter(function () { runBeat(); });
+}
+function startGame() {
+  if (introActive) { finishIntro(); return; }   /* second tap skips the intro */
+  resetState();
+  /* speech engines only unlock after a user gesture — the START tap is it */
+  unlockSpeech();
+  updateHUD();
+  if ($("titleScreen").classList.contains("show")) { playIntro(); return; }
+  beginChapter();
 }
 
 
