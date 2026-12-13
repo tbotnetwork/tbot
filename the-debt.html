@@ -98,10 +98,14 @@
 
       /* breath vapor — little clouds of breath in the cold air */
       .breath { position: absolute; top: 40%; left: 50%; width: 46px; height: 30px; transform: translateX(-38%); pointer-events: none; z-index: 9; }
-      .breath i { position: absolute; bottom: 0; left: 55%; width: 15px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse, rgba(232,240,252,.8), rgba(232,240,252,0) 70%); filter: blur(2px); opacity: 0; animation: puff 3s ease-out infinite; }
-      .breath i:nth-child(2) { animation-delay: 1s; }
-      .breath i:nth-child(3) { animation-delay: 2s; }
-      .char.speaking .breath i { animation-duration: 1.7s; }
+      .breath i { position: absolute; bottom: 0; left: 55%; width: 15px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse, rgba(232,240,252,.8), rgba(232,240,252,0) 70%); filter: blur(2px); opacity: 0; }
+      /* cold-air vapor is OUTDOORS ONLY: the puff animation exists solely
+         under #stageWrap.outdoors, toggled per beat by setScene(); indoor
+         scenes (home, toystore, donhouse) can never reach it */
+      #stageWrap.outdoors .breath i { animation: puff 3s ease-out infinite; }
+      #stageWrap.outdoors .breath i:nth-child(2) { animation-delay: 1s; }
+      #stageWrap.outdoors .breath i:nth-child(3) { animation-delay: 2s; }
+      #stageWrap.outdoors .char.speaking .breath i { animation-duration: 1.7s; }
       @keyframes puff { 0% { transform: translate(-50%, 0) scale(.45); opacity: 0; } 16% { opacity: .85; } 100% { transform: translate(6%, -27px) scale(1.8); opacity: 0; } }
 
       /* driving scene */
@@ -1066,10 +1070,16 @@ function stageCast(beat) {
     el.dataset.pos = c.pos;
   });
 }
+/* outdoor beats — the only places breath vapor may appear */
+var OUTDOOR_SCENES = { street: true, alley: true, lot: true, drive: true };
 function setScene(beat) {
   document.querySelectorAll(".scene").forEach(function (s) { s.classList.remove("active"); });
   var sc = document.querySelector('[data-scene="' + beat.scene + '"]');
   if (sc) { sc.classList.add("active"); }
+  /* vapor gate: outdoors class on the stage only for exterior/driving
+     beats; interiors (home, toystore, donhouse) never carry it */
+  var wrap = $("stageWrap");
+  if (wrap) wrap.classList.toggle("outdoors", !!OUTDOOR_SCENES[beat.scene]);
   $("stageInner").className = beat.pan ? "pan-" + beat.pan : "pan-c";
   $("stageInner").id = "stageInner";
 }
@@ -1252,7 +1262,7 @@ var audioSeq = 0;            /* generation token for the audio element */
 var audioLine = null;        /* line the element is currently playing */
 var audioPrimed = false;
 
-function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3" : null; }
+function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3?v=20261213b" : null; }
 
 function stopLineAudio() {
   audioSeq++;
