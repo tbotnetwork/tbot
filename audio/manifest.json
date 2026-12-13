@@ -1,590 +1,590 @@
 {
- "b1-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b1-01.mp3",
-  "duration_seconds": 12.67,
-  "text": "Six days before Christmas. Cold over Sun City \u2014 a biting wind whipping down the frozen streets \u2014 and Marcus Delaney is counting the same forty dollars for the third time tonight."
- },
- "b1-02": {
-  "speaker": "marcus",
-  "voice_id": "avocado_v2:vd2_confident_toolbox",
-  "file": "audio/b1-02.mp3",
-  "duration_seconds": 7.8,
-  "text": "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve \u2014 or June's bike and Theo's train go back on the shelf."
- },
- "b1-03": {
-  "speaker": "marcus",
-  "voice_id": "avocado_v2:vd2_confident_toolbox",
-  "file": "audio/b1-03.mp3",
-  "duration_seconds": 5.21,
-  "text": "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November."
- },
- "b1-04": {
-  "speaker": "marcus",
-  "voice_id": "avocado_v2:vd2_confident_toolbox",
-  "file": "audio/b1-04.mp3",
-  "duration_seconds": 6.34,
-  "text": "I almost say it. The words get as far as my teeth \u2014 then Theo runs in asking if Santa knows our address."
- },
- "b1-05": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b1-05.mp3",
-  "duration_seconds": 7.32,
-  "text": "You smile, and you keep the secret one more night. But secrets have a way of finding work."
- },
- "b1-06": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b1-06.mp3",
-  "duration_seconds": 7.8,
-  "text": "You fold the layaway slip into your wallet like a prayer card. Whatever it takes \u2014 it happens outside this house."
- },
- "b2-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b2-01.mp3",
-  "duration_seconds": 10.23,
-  "text": "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family."
- },
- "b2-02": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b2-02.mp3",
-  "duration_seconds": 7.29,
-  "text": "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night."
- },
- "b2-03": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b2-03.mp3",
-  "duration_seconds": 4.56,
-  "text": "You'd be doing the family a favor. The family remembers favors."
- },
- "b2-04": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b2-04.mp3",
-  "duration_seconds": 6.12,
-  "text": "Tonight. And Marcus \u2014 eagerness looks good on a new man. The Don notices things like that."
- },
- "b2-05": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b2-05.mp3",
-  "duration_seconds": 6.09,
-  "text": "Hundred and change a run, more when it's heavy. Enough to make Santa look generous \u2014 if you don't get cute."
- },
- "b2-06": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b2-06.mp3",
-  "duration_seconds": 8.01,
-  "text": "He counts out fifty like he's peeling it off his own skin. \"Advances are debts, Marcus. Small ones. Pay it back in good driving.\""
- },
- "b3-01": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b3-01.mp3",
-  "duration_seconds": 8.92,
-  "text": "Mr. Delaney! Your layaway \u2014 the red bike for June, the wooden train for Theo. Five hundred even, due Christmas Eve. No extensions this year, I'm sorry."
- },
- "b3-02": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b3-02.mp3",
-  "duration_seconds": 7.47,
-  "text": "But that train? Last one in the store. I could take it off the layaway and sell it to you outright \u2014 sixty dollars, today only."
- },
- "b3-03": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b3-03.mp3",
-  "duration_seconds": 6.01,
-  "text": "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\""
- },
- "b3-04": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b3-04.mp3",
-  "duration_seconds": 9.94,
-  "text": "The train rides home under your coat, safe from the biting cold. One gift real. One to go \u2014 and the big one costs the most."
- },
- "b3-05": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b3-05.mp3",
-  "duration_seconds": 7.47,
-  "text": "\"Suit yourself.\" He pats the train box like a dog he's sending back to the pound. \"Christmas Eve, Mr. Delaney. Not a day later.\""
- },
- "b4-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b4-01.mp3",
-  "duration_seconds": 11.4,
-  "text": "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all \u2014 Don Aurelio, who has never once raised his voice."
- },
- "b4-02": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b4-02.mp3",
-  "duration_seconds": 8.67,
-  "text": "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?"
- },
- "b4-03": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b4-03.mp3",
-  "duration_seconds": 7.83,
-  "text": "Aurelio, let the man breathe. Marcus \u2014 I'm Rosa. Anyone who works this close to my husband, I like to know his face."
- },
- "b4-04": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b4-04.mp3",
-  "duration_seconds": 7.36,
-  "text": "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..."
- },
- "b4-05": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b4-05.mp3",
-  "duration_seconds": 8.96,
-  "text": "Something like respect warms his red eyes. \"Good. Words are cheap, driver \u2014 so I treasure a man who spends his carefully.\""
- },
- "b4-06": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b4-06.mp3",
-  "duration_seconds": 9.65,
-  "text": "The room goes very quiet. Rosa studies her necklace. \"Christmas presents,\" the Don says at last. \"For people who've been... naughty.\""
- },
- "b4-07": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b4-07.mp3",
-  "duration_seconds": 8.63,
-  "text": "Rosa smiles into her cup. \"Careful, this one. I like him.\" The Don nods, slow, like a deal just signed itself."
- },
- "b5-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b5-01.mp3",
-  "duration_seconds": 10.01,
-  "text": "The city slides past the windows \u2014 Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky."
- },
- "b5-02": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b5-02.mp3",
-  "duration_seconds": 6.85,
-  "text": "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple \u2014 if the road behaves."
- },
- "b5-03": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b5-03.mp3",
-  "duration_seconds": 7.32,
-  "text": "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver."
- },
- "b5-04": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b5-04.mp3",
-  "duration_seconds": 10.2,
-  "text": "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\""
- },
- "b5-05": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b5-05.mp3",
-  "duration_seconds": 7.58,
-  "text": "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\""
- },
- "b6-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b6-01.mp3",
-  "duration_seconds": 11.94,
-  "text": "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds \u2014 but across the street, under a dead streetlamp, a figure stands very still, watching."
- },
- "b6-02": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b6-02.mp3",
-  "duration_seconds": 4.52,
-  "text": "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty."
- },
- "b6-03": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b6-03.mp3",
-  "duration_seconds": 9.98,
-  "text": "Vince doesn't turn around. \"I know. I counted him before you did \u2014 but you TOLD me. That's the difference between a driver and a liability.\" He pays you in full."
- },
- "b6-04": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b6-04.mp3",
-  "duration_seconds": 8.01,
-  "text": "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should."
- },
- "b6-05": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b6-05.mp3",
-  "duration_seconds": 9.69,
-  "text": "He's gone before you're halfway \u2014 just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\""
- },
- "b7-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b7-01.mp3",
-  "duration_seconds": 7.98,
-  "text": "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands."
- },
- "b7-02": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b7-02.mp3",
-  "duration_seconds": 11.43,
-  "text": "Marcus. A favor \u2014 woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude."
- },
- "b7-03": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b7-03.mp3",
-  "duration_seconds": 3.9,
-  "text": "My gratitude is worth more than the eighty. Ask anyone."
- },
- "b7-04": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b7-04.mp3",
-  "duration_seconds": 8.2,
-  "text": "She presses the envelope into your glove. \"Good man. Whatever's said about this family \u2014 some of us pay our debts before Christmas.\""
- },
- "b7-05": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b7-05.mp3",
-  "duration_seconds": 10.34,
-  "text": "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus \u2014 in this house that's a dangerous combination.\" She keeps the envelope."
- },
- "b7-06": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b7-06.mp3",
-  "duration_seconds": 9.65,
-  "text": "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope \u2014 and her trust \u2014 change hands together."
- },
- "b7-07": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b7-07.mp3",
-  "duration_seconds": 7.18,
-  "text": "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU."
- },
- "b8-01": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b8-01.mp3",
-  "duration_seconds": 10.09,
-  "text": "Back again! Now \u2014 June's bike. The red one, bell and basket. A hundred fifty, and I throw in the wrapping. Or these two \u2014 the doll and the game \u2014 ninety for the pair."
- },
- "b8-02": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b8-02.mp3",
-  "duration_seconds": 5.8,
-  "text": "Or you walk out with your money whole and your layaway where it sits. Santa's watching either way, Mr. Delaney."
- },
- "b8-03": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b8-03.mp3",
-  "duration_seconds": 7.83,
-  "text": "He rings the little bell himself, grinning. \"She's going to fly on this thing. Whatever you did for that money \u2014 tonight, it looks like love.\""
- },
- "b8-04": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b8-04.mp3",
-  "duration_seconds": 7.25,
-  "text": "Two boxes, ribboned and real. The fund feels the hit \u2014 but Christmas morning just got twice as loud."
- },
- "b8-05": {
-  "speaker": "kowalski",
-  "voice_id": "avocado_v2:vd2_wistful_hearth",
-  "file": "audio/b8-05.mp3",
-  "duration_seconds": 6.81,
-  "text": "\"Armor,\" he mutters, \"is heavy to carry into Christmas.\" He turns the CLOSED sign a little early tonight."
- },
- "b9-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b9-01.mp3",
-  "duration_seconds": 11.47,
-  "text": "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold \u2014 Carmine, who runs the east side for people who are NOT the Marinos."
- },
- "b9-02": {
-  "speaker": "carmine",
-  "voice_id": "avocado_v2:vdc_23566",
-  "file": "audio/b9-02.mp3",
-  "duration_seconds": 9.72,
-  "text": "The Don's new driver. I hear you're good, and I hear you're broke \u2014 dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays."
- },
- "b9-03": {
-  "speaker": "carmine",
-  "voice_id": "avocado_v2:vdc_23566",
-  "file": "audio/b9-03.mp3",
-  "duration_seconds": 3.21,
-  "text": "He's got you running errands. I'd have you running the road."
- },
- "b9-04": {
-  "speaker": "carmine",
-  "voice_id": "avocado_v2:vdc_23566",
-  "file": "audio/b9-04.mp3",
-  "duration_seconds": 8.78,
-  "text": "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the dark."
- },
- "b9-05": {
-  "speaker": "carmine",
-  "voice_id": "avocado_v2:vdc_23566",
-  "file": "audio/b9-05.mp3",
-  "duration_seconds": 10.05,
-  "text": "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\""
- },
- "b9-06": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b9-06.mp3",
-  "duration_seconds": 8.05,
-  "text": "He knows about the bike. He knows about the BIKE. The shiver down your back suddenly has nothing to do with the cold."
- },
- "b9-07": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b9-07.mp3",
-  "duration_seconds": 15.87,
-  "text": "Your voice carries across the whole lot. Carmine raises both gloves, delighted. \"Oh, he's HOUSEBROKEN. Tell Aurelio his dog barks.\" Word of this will reach the Don by morning \u2014 the good kind of word."
- },
- "b10-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b10-01.mp3",
-  "duration_seconds": 9.87,
-  "text": "Friday: a collection. Old Pete's deli owes the family for 'protection' \u2014 and Pete is counting the register with shaking gloves."
- },
- "b10-02": {
-  "speaker": "pete",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0103_v068_28k_g5k",
-  "file": "audio/b10-02.mp3",
-  "duration_seconds": 9.76,
-  "text": "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business\u2014"
- },
- "b10-03": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b10-03.mp3",
-  "duration_seconds": 4.45,
-  "text": "Vince says nothing. This part, apparently, is YOUR job to finish."
- },
- "b10-04": {
-  "speaker": "pete",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0103_v068_28k_g5k",
-  "file": "audio/b10-04.mp3",
-  "duration_seconds": 8.52,
-  "text": "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\""
- },
- "b10-05": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b10-05.mp3",
-  "duration_seconds": 8.3,
-  "text": "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it."
- },
- "b10-06": {
-  "speaker": "pete",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0103_v068_28k_g5k",
-  "file": "audio/b10-06.mp3",
-  "duration_seconds": 6.41,
-  "text": "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself."
- },
- "b10-07": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b10-07.mp3",
-  "duration_seconds": 5.61,
-  "text": "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review."
- },
- "b10-08": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b10-08.mp3",
-  "duration_seconds": 12.6,
-  "text": "Vince watches you slide your own bills into the envelope and seal Pete's debt whole. \"The Don gets his hundred,\" he says slowly. \"What YOU are... I'm still deciding.\""
- },
- "b11-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b11-01.mp3",
-  "duration_seconds": 7.61,
-  "text": "Friday night, the last run of the week \u2014 and in the mirror, headlights that have matched your last four turns."
- },
- "b11-02": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b11-02.mp3",
-  "duration_seconds": 8.7,
-  "text": "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver \u2014 the next thirty seconds are yours."
- },
- "b11-03": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b11-03.mp3",
-  "duration_seconds": 11.14,
-  "text": "Two alleys, one dark underpass, lights off for a single held breath \u2014 and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\""
- },
- "b11-04": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b11-04.mp3",
-  "duration_seconds": 7.61,
-  "text": "The car slows beside you \u2014 one long look through the glass \u2014 and rolls on into the cold dark."
- },
- "b11-05": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b11-05.mp3",
-  "duration_seconds": 13.8,
-  "text": "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now."
- },
- "b11-06": {
-  "speaker": "vince",
-  "voice_id": "avocado_v2:vdc_14595",
-  "file": "audio/b11-06.mp3",
-  "duration_seconds": 2.96,
-  "text": "\"You're getting warm, Marcus. Warm men melt.\""
- },
- "b11-07": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b11-07.mp3",
-  "duration_seconds": 10.05,
-  "text": "You leave the car sleeping in the frozen dark and walk. Four miles of Christmas lights and frozen gloves \u2014 and not one headlight behind you."
- },
- "b12-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b12-01.mp3",
-  "duration_seconds": 11.25,
-  "text": "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can \u2014 like a locked door she's tired of knocking on."
- },
- "b12-02": {
-  "speaker": "lena",
-  "voice_id": "avocado_v2:isabella",
-  "file": "audio/b12-02.mp3",
-  "duration_seconds": 7.43,
-  "text": "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me."
- },
- "b12-03": {
-  "speaker": "marcus",
-  "voice_id": "avocado_v2:vd2_confident_toolbox",
-  "file": "audio/b12-03.mp3",
-  "duration_seconds": 5.1,
-  "text": "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas."
- },
- "b12-04": {
-  "speaker": "lena",
-  "voice_id": "avocado_v2:isabella",
-  "file": "audio/b12-04.mp3",
-  "duration_seconds": 9.25,
-  "text": "She's quiet a long time. Then: \"One more night. Then you come home and you STAY home. The kids need a father more than a bike, Marcus.\""
- },
- "b12-05": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b12-05.mp3",
-  "duration_seconds": 6.81,
-  "text": "The secret's weight moves from one pair of shoulders to two. It doesn't get lighter. It gets shared."
- },
- "b12-06": {
-  "speaker": "lena",
-  "voice_id": "avocado_v2:isabella",
-  "file": "audio/b12-06.mp3",
-  "duration_seconds": 9.03,
-  "text": "\"Extra shifts,\" she repeats, and kisses your crest like she's memorizing it. \"Then shift yourself home safe tomorrow night. That's the whole job.\""
- },
- "b13-01": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b13-01.mp3",
-  "duration_seconds": 11.18,
-  "text": "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso \u2014 and Don Aurelio is holding one last envelope, thick as a brick."
- },
- "b13-02": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b13-02.mp3",
-  "duration_seconds": 13.36,
-  "text": "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road \u2014 everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway."
- },
- "b13-03": {
-  "speaker": "rosa",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
-  "file": "audio/b13-03.mp3",
-  "duration_seconds": 6.52,
-  "text": "Aurelio. It's Christmas Eve. His children are waiting up for Santa \u2014 send Vince. Send ANYONE."
- },
- "b13-04": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b13-04.mp3",
-  "duration_seconds": 9.07,
-  "text": "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?"
- },
- "b13-05": {
-  "speaker": "marcus",
-  "voice_id": "avocado_v2:vd2_confident_toolbox",
-  "file": "audio/b13-05.mp3",
-  "duration_seconds": 3.07,
-  "text": "I take the envelope. It's heavier than money should be."
- },
- "b13-06": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b13-06.mp3",
-  "duration_seconds": 9.03,
-  "text": "Outside, the cold is biting harder. The car is warm. The river road is waiting \u2014 and somewhere on it, so is Carmine."
- },
- "b13-07": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b13-07.mp3",
-  "duration_seconds": 10.96,
-  "text": "The Don studies you \u2014 then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\""
- },
- "b13-08": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b13-08.mp3",
-  "duration_seconds": 9.03,
-  "text": "You walk out into the freezing night with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..."
- },
- "b13-09": {
-  "speaker": "don",
-  "voice_id": "avocado_v2:hubert",
-  "file": "audio/b13-09.mp3",
-  "duration_seconds": 14.92,
-  "text": "Silence. Then the Don laughs \u2014 a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\""
- },
- "b13-10": {
-  "speaker": "narr",
-  "voice_id": "avocado_v2:vd2_r82_rep5k_2237_v068_28k_g5k",
-  "file": "audio/b13-10.mp3",
-  "duration_seconds": 11.07,
-  "text": "You drive home through the quiet frozen streets, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night."
- }
+  "b1-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b1-01.mp3",
+    "duration_seconds": 12.28,
+    "text": "Six days before Christmas. Cold over Sun City \u2014 a biting wind whipping down the frozen streets \u2014 and Marcus Delaney is counting the same forty dollars for the third time tonight."
+  },
+  "b1-02": {
+    "speaker": "marcus",
+    "voice_id": "avocado_v2:vd2_confident_toolbox",
+    "file": "audio/b1-02.mp3",
+    "duration_seconds": 7.8,
+    "text": "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve \u2014 or June's bike and Theo's train go back on the shelf."
+  },
+  "b1-03": {
+    "speaker": "marcus",
+    "voice_id": "avocado_v2:vd2_confident_toolbox",
+    "file": "audio/b1-03.mp3",
+    "duration_seconds": 5.21,
+    "text": "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November."
+  },
+  "b1-04": {
+    "speaker": "marcus",
+    "voice_id": "avocado_v2:vd2_confident_toolbox",
+    "file": "audio/b1-04.mp3",
+    "duration_seconds": 6.34,
+    "text": "I almost say it. The words get as far as my teeth \u2014 then Theo runs in asking if Santa knows our address."
+  },
+  "b1-05": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b1-05.mp3",
+    "duration_seconds": 6.6,
+    "text": "You smile, and you keep the secret one more night. But secrets have a way of finding work."
+  },
+  "b1-06": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b1-06.mp3",
+    "duration_seconds": 8.16,
+    "text": "You fold the layaway slip into your wallet like a prayer card. Whatever it takes \u2014 it happens outside this house."
+  },
+  "b2-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b2-01.mp3",
+    "duration_seconds": 9.88,
+    "text": "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family."
+  },
+  "b2-02": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b2-02.mp3",
+    "duration_seconds": 7.29,
+    "text": "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night."
+  },
+  "b2-03": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b2-03.mp3",
+    "duration_seconds": 4.56,
+    "text": "You'd be doing the family a favor. The family remembers favors."
+  },
+  "b2-04": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b2-04.mp3",
+    "duration_seconds": 6.12,
+    "text": "Tonight. And Marcus \u2014 eagerness looks good on a new man. The Don notices things like that."
+  },
+  "b2-05": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b2-05.mp3",
+    "duration_seconds": 6.09,
+    "text": "Hundred and change a run, more when it's heavy. Enough to make Santa look generous \u2014 if you don't get cute."
+  },
+  "b2-06": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b2-06.mp3",
+    "duration_seconds": 8.01,
+    "text": "He counts out fifty like he's peeling it off his own skin. \"Advances are debts, Marcus. Small ones. Pay it back in good driving.\""
+  },
+  "b3-01": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b3-01.mp3",
+    "duration_seconds": 8.92,
+    "text": "Mr. Delaney! Your layaway \u2014 the red bike for June, the wooden train for Theo. Five hundred even, due Christmas Eve. No extensions this year, I'm sorry."
+  },
+  "b3-02": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b3-02.mp3",
+    "duration_seconds": 7.47,
+    "text": "But that train? Last one in the store. I could take it off the layaway and sell it to you outright \u2014 sixty dollars, today only."
+  },
+  "b3-03": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b3-03.mp3",
+    "duration_seconds": 6.01,
+    "text": "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\""
+  },
+  "b3-04": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b3-04.mp3",
+    "duration_seconds": 9.72,
+    "text": "The train rides home under your coat, safe from the biting cold. One gift real. One to go \u2014 and the big one costs the most."
+  },
+  "b3-05": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b3-05.mp3",
+    "duration_seconds": 7.47,
+    "text": "\"Suit yourself.\" He pats the train box like a dog he's sending back to the pound. \"Christmas Eve, Mr. Delaney. Not a day later.\""
+  },
+  "b4-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b4-01.mp3",
+    "duration_seconds": 10.76,
+    "text": "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all \u2014 Don Aurelio, who has never once raised his voice."
+  },
+  "b4-02": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b4-02.mp3",
+    "duration_seconds": 8.67,
+    "text": "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?"
+  },
+  "b4-03": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b4-03.mp3",
+    "duration_seconds": 7.83,
+    "text": "Aurelio, let the man breathe. Marcus \u2014 I'm Rosa. Anyone who works this close to my husband, I like to know his face."
+  },
+  "b4-04": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b4-04.mp3",
+    "duration_seconds": 7.36,
+    "text": "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..."
+  },
+  "b4-05": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b4-05.mp3",
+    "duration_seconds": 8.96,
+    "text": "Something like respect warms his red eyes. \"Good. Words are cheap, driver \u2014 so I treasure a man who spends his carefully.\""
+  },
+  "b4-06": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b4-06.mp3",
+    "duration_seconds": 9.65,
+    "text": "The room goes very quiet. Rosa studies her necklace. \"Christmas presents,\" the Don says at last. \"For people who've been... naughty.\""
+  },
+  "b4-07": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b4-07.mp3",
+    "duration_seconds": 8.63,
+    "text": "Rosa smiles into her cup. \"Careful, this one. I like him.\" The Don nods, slow, like a deal just signed itself."
+  },
+  "b5-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b5-01.mp3",
+    "duration_seconds": 9.56,
+    "text": "The city slides past the windows \u2014 Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky."
+  },
+  "b5-02": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b5-02.mp3",
+    "duration_seconds": 6.85,
+    "text": "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple \u2014 if the road behaves."
+  },
+  "b5-03": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b5-03.mp3",
+    "duration_seconds": 7.32,
+    "text": "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver."
+  },
+  "b5-04": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b5-04.mp3",
+    "duration_seconds": 10.36,
+    "text": "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\""
+  },
+  "b5-05": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b5-05.mp3",
+    "duration_seconds": 7.58,
+    "text": "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\""
+  },
+  "b6-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b6-01.mp3",
+    "duration_seconds": 12.52,
+    "text": "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds \u2014 but across the street, under a dead streetlamp, a figure stands very still, watching."
+  },
+  "b6-02": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b6-02.mp3",
+    "duration_seconds": 4.52,
+    "text": "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty."
+  },
+  "b6-03": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b6-03.mp3",
+    "duration_seconds": 9.98,
+    "text": "Vince doesn't turn around. \"I know. I counted him before you did \u2014 but you TOLD me. That's the difference between a driver and a liability.\" He pays you in full."
+  },
+  "b6-04": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b6-04.mp3",
+    "duration_seconds": 8.12,
+    "text": "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should."
+  },
+  "b6-05": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b6-05.mp3",
+    "duration_seconds": 9.96,
+    "text": "He's gone before you're halfway \u2014 just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\""
+  },
+  "b7-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-01.mp3",
+    "duration_seconds": 8.44,
+    "text": "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands."
+  },
+  "b7-02": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-02.mp3",
+    "duration_seconds": 11.43,
+    "text": "Marcus. A favor \u2014 woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude."
+  },
+  "b7-03": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-03.mp3",
+    "duration_seconds": 3.9,
+    "text": "My gratitude is worth more than the eighty. Ask anyone."
+  },
+  "b7-04": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-04.mp3",
+    "duration_seconds": 8.2,
+    "text": "She presses the envelope into your glove. \"Good man. Whatever's said about this family \u2014 some of us pay our debts before Christmas.\""
+  },
+  "b7-05": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-05.mp3",
+    "duration_seconds": 10.34,
+    "text": "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus \u2014 in this house that's a dangerous combination.\" She keeps the envelope."
+  },
+  "b7-06": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-06.mp3",
+    "duration_seconds": 9.65,
+    "text": "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope \u2014 and her trust \u2014 change hands together."
+  },
+  "b7-07": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b7-07.mp3",
+    "duration_seconds": 7.6,
+    "text": "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU."
+  },
+  "b8-01": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b8-01.mp3",
+    "duration_seconds": 10.09,
+    "text": "Back again! Now \u2014 June's bike. The red one, bell and basket. A hundred fifty, and I throw in the wrapping. Or these two \u2014 the doll and the game \u2014 ninety for the pair."
+  },
+  "b8-02": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b8-02.mp3",
+    "duration_seconds": 5.8,
+    "text": "Or you walk out with your money whole and your layaway where it sits. Santa's watching either way, Mr. Delaney."
+  },
+  "b8-03": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b8-03.mp3",
+    "duration_seconds": 7.83,
+    "text": "He rings the little bell himself, grinning. \"She's going to fly on this thing. Whatever you did for that money \u2014 tonight, it looks like love.\""
+  },
+  "b8-04": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b8-04.mp3",
+    "duration_seconds": 7.44,
+    "text": "Two boxes, ribboned and real. The fund feels the hit \u2014 but Christmas morning just got twice as loud."
+  },
+  "b8-05": {
+    "speaker": "kowalski",
+    "voice_id": "avocado_v2:vd2_wistful_hearth",
+    "file": "audio/b8-05.mp3",
+    "duration_seconds": 6.81,
+    "text": "\"Armor,\" he mutters, \"is heavy to carry into Christmas.\" He turns the CLOSED sign a little early tonight."
+  },
+  "b9-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b9-01.mp3",
+    "duration_seconds": 11.24,
+    "text": "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold \u2014 Carmine, who runs the east side for people who are NOT the Marinos."
+  },
+  "b9-02": {
+    "speaker": "carmine",
+    "voice_id": "avocado_v2:vdc_23566",
+    "file": "audio/b9-02.mp3",
+    "duration_seconds": 9.72,
+    "text": "The Don's new driver. I hear you're good, and I hear you're broke \u2014 dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays."
+  },
+  "b9-03": {
+    "speaker": "carmine",
+    "voice_id": "avocado_v2:vdc_23566",
+    "file": "audio/b9-03.mp3",
+    "duration_seconds": 3.21,
+    "text": "He's got you running errands. I'd have you running the road."
+  },
+  "b9-04": {
+    "speaker": "carmine",
+    "voice_id": "avocado_v2:vdc_23566",
+    "file": "audio/b9-04.mp3",
+    "duration_seconds": 8.78,
+    "text": "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the dark."
+  },
+  "b9-05": {
+    "speaker": "carmine",
+    "voice_id": "avocado_v2:vdc_23566",
+    "file": "audio/b9-05.mp3",
+    "duration_seconds": 10.05,
+    "text": "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\""
+  },
+  "b9-06": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b9-06.mp3",
+    "duration_seconds": 8.32,
+    "text": "He knows about the bike. He knows about the BIKE. The shiver down your back suddenly has nothing to do with the cold."
+  },
+  "b9-07": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b9-07.mp3",
+    "duration_seconds": 14.76,
+    "text": "Your voice carries across the whole lot. Carmine raises both gloves, delighted. \"Oh, he's HOUSEBROKEN. Tell Aurelio his dog barks.\" Word of this will reach the Don by morning \u2014 the good kind of word."
+  },
+  "b10-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b10-01.mp3",
+    "duration_seconds": 9.76,
+    "text": "Friday: a collection. Old Pete's deli owes the family for 'protection' \u2014 and Pete is counting the register with shaking gloves."
+  },
+  "b10-02": {
+    "speaker": "pete",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0103_v068_28k_g5k",
+    "file": "audio/b10-02.mp3",
+    "duration_seconds": 9.76,
+    "text": "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business\u2014"
+  },
+  "b10-03": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b10-03.mp3",
+    "duration_seconds": 4.45,
+    "text": "Vince says nothing. This part, apparently, is YOUR job to finish."
+  },
+  "b10-04": {
+    "speaker": "pete",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0103_v068_28k_g5k",
+    "file": "audio/b10-04.mp3",
+    "duration_seconds": 8.52,
+    "text": "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\""
+  },
+  "b10-05": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b10-05.mp3",
+    "duration_seconds": 8.08,
+    "text": "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it."
+  },
+  "b10-06": {
+    "speaker": "pete",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0103_v068_28k_g5k",
+    "file": "audio/b10-06.mp3",
+    "duration_seconds": 6.41,
+    "text": "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself."
+  },
+  "b10-07": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b10-07.mp3",
+    "duration_seconds": 5.61,
+    "text": "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review."
+  },
+  "b10-08": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b10-08.mp3",
+    "duration_seconds": 12.6,
+    "text": "Vince watches you slide your own bills into the envelope and seal Pete's debt whole. \"The Don gets his hundred,\" he says slowly. \"What YOU are... I'm still deciding.\""
+  },
+  "b11-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b11-01.mp3",
+    "duration_seconds": 7.44,
+    "text": "Friday night, the last run of the week \u2014 and in the mirror, headlights that have matched your last four turns."
+  },
+  "b11-02": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b11-02.mp3",
+    "duration_seconds": 8.7,
+    "text": "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver \u2014 the next thirty seconds are yours."
+  },
+  "b11-03": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b11-03.mp3",
+    "duration_seconds": 12.04,
+    "text": "Two alleys, one dark underpass, lights off for a single held breath \u2014 and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\""
+  },
+  "b11-04": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b11-04.mp3",
+    "duration_seconds": 7.4,
+    "text": "The car slows beside you \u2014 one long look through the glass \u2014 and rolls on into the cold dark."
+  },
+  "b11-05": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b11-05.mp3",
+    "duration_seconds": 13.04,
+    "text": "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now."
+  },
+  "b11-06": {
+    "speaker": "vince",
+    "voice_id": "avocado_v2:vdc_14595",
+    "file": "audio/b11-06.mp3",
+    "duration_seconds": 2.96,
+    "text": "\"You're getting warm, Marcus. Warm men melt.\""
+  },
+  "b11-07": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b11-07.mp3",
+    "duration_seconds": 10.16,
+    "text": "You leave the car sleeping in the frozen dark and walk. Four miles of Christmas lights and frozen gloves \u2014 and not one headlight behind you."
+  },
+  "b12-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b12-01.mp3",
+    "duration_seconds": 11.28,
+    "text": "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can \u2014 like a locked door she's tired of knocking on."
+  },
+  "b12-02": {
+    "speaker": "lena",
+    "voice_id": "avocado_v2:isabella",
+    "file": "audio/b12-02.mp3",
+    "duration_seconds": 7.43,
+    "text": "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me."
+  },
+  "b12-03": {
+    "speaker": "marcus",
+    "voice_id": "avocado_v2:vd2_confident_toolbox",
+    "file": "audio/b12-03.mp3",
+    "duration_seconds": 5.1,
+    "text": "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas."
+  },
+  "b12-04": {
+    "speaker": "lena",
+    "voice_id": "avocado_v2:isabella",
+    "file": "audio/b12-04.mp3",
+    "duration_seconds": 9.25,
+    "text": "She's quiet a long time. Then: \"One more night. Then you come home and you STAY home. The kids need a father more than a bike, Marcus.\""
+  },
+  "b12-05": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b12-05.mp3",
+    "duration_seconds": 7.12,
+    "text": "The secret's weight moves from one pair of shoulders to two. It doesn't get lighter. It gets shared."
+  },
+  "b12-06": {
+    "speaker": "lena",
+    "voice_id": "avocado_v2:isabella",
+    "file": "audio/b12-06.mp3",
+    "duration_seconds": 9.03,
+    "text": "\"Extra shifts,\" she repeats, and kisses your crest like she's memorizing it. \"Then shift yourself home safe tomorrow night. That's the whole job.\""
+  },
+  "b13-01": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b13-01.mp3",
+    "duration_seconds": 11.08,
+    "text": "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso \u2014 and Don Aurelio is holding one last envelope, thick as a brick."
+  },
+  "b13-02": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b13-02.mp3",
+    "duration_seconds": 13.36,
+    "text": "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road \u2014 everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway."
+  },
+  "b13-03": {
+    "speaker": "rosa",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b13-03.mp3",
+    "duration_seconds": 6.52,
+    "text": "Aurelio. It's Christmas Eve. His children are waiting up for Santa \u2014 send Vince. Send ANYONE."
+  },
+  "b13-04": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b13-04.mp3",
+    "duration_seconds": 9.07,
+    "text": "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?"
+  },
+  "b13-05": {
+    "speaker": "marcus",
+    "voice_id": "avocado_v2:vd2_confident_toolbox",
+    "file": "audio/b13-05.mp3",
+    "duration_seconds": 3.07,
+    "text": "I take the envelope. It's heavier than money should be."
+  },
+  "b13-06": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b13-06.mp3",
+    "duration_seconds": 9.72,
+    "text": "Outside, the cold is biting harder. The car is warm. The river road is waiting \u2014 and somewhere on it, so is Carmine."
+  },
+  "b13-07": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b13-07.mp3",
+    "duration_seconds": 10.96,
+    "text": "The Don studies you \u2014 then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\""
+  },
+  "b13-08": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b13-08.mp3",
+    "duration_seconds": 9.2,
+    "text": "You walk out into the freezing night with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..."
+  },
+  "b13-09": {
+    "speaker": "don",
+    "voice_id": "avocado_v2:hubert",
+    "file": "audio/b13-09.mp3",
+    "duration_seconds": 14.92,
+    "text": "Silence. Then the Don laughs \u2014 a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\""
+  },
+  "b13-10": {
+    "speaker": "narr",
+    "voice_id": "avocado_v2:vd2_r82_rep5k_0233_v068_28k_g5k",
+    "file": "audio/b13-10.mp3",
+    "duration_seconds": 10.52,
+    "text": "You drive home through the quiet frozen streets, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night."
+  }
 }
