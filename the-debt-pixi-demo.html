@@ -422,13 +422,42 @@
     } });
   }
 
-  /* ================= voice (same system as the live game) ================= */
+  /* ================= voice (iOS-hardened) =================
+     iOS Safari failure modes addressed here:
+     - the synthesizer often sits PAUSED -> resume() before every speak and
+       on a watchdog while our line is playing;
+     - an utterance spoken in the same task as cancel() is silently dropped
+       -> cancel-then-speak is deferred ~60ms (the first line of the session
+       speaks synchronously inside the tap handler, with no cancel);
+     - voices load async -> the voice is picked from a FRESH getVoices()
+       list at speak time, so an assigned voice always actually exists;
+       if the list is still empty we speak with the default voice;
+     - long utterances stall -> lines are chunked to sentence-sized pieces;
+     - failures must not be silent -> a real utterance error (or no
+       speechSynthesis at all) shows SOUND UNAVAILABLE in the hint area. */
   var voiceOn = true, charVoices = {};
   var VOICE_TREAT = {
     marcus: { pitch: 0.9, rate: 0.98 },
     don:    { pitch: 0.5, rate: 0.8 },
     narr:   { pitch: 1.0, rate: 1.0 }
   };
+  var speakSeq = 0;          /* generation token: invalidates stale callbacks */
+  var speechUnlocked = false;
+  var unlockDone = false;
+  var soundBroken = false;
+  var resumeTimer = null;
+
+  function setHint(t) {
+    var h = $("hint"); if (!h) return;
+    h.textContent = soundBroken ? "SOUND UNAVAILABLE ON THIS DEVICE" : t;
+  }
+  function soundUnavailable() {
+    if (soundBroken) return; soundBroken = true;
+    var h = $("hint");
+    if (h) { h.textContent = "SOUND UNAVAILABLE ON THIS DEVICE"; h.style.animation = "none"; h.style.color = "#ff7a6b"; }
+    var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+    if (window.console && console.error) console.error("[the-debt-pixi-demo] speech unavailable on this device");
+  }
   function loadVoices() {
     if (!("speechSynthesis" in window)) return;
     var vs = speechSynthesis.getVoices(); if (!vs.length) return;
@@ -437,24 +466,121 @@
     var order = ["don", "marcus", "narr"];
     order.forEach(function (id, i) { charVoices[id] = pool[i % pool.length]; });
   }
-  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-  function stopSpeak() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+    if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", loadVoices);
+  } else {
+    soundUnavailable();
+  }
+  /* Pick from a fresh list at speak time: a returned voice is guaranteed to
+     exist on this device right now. Returns null -> default voice. */
+  function pickVoice(who) {
+    if (!("speechSynthesis" in window)) return null;
+    var vs = speechSynthesis.getVoices();
+    if (!vs.length) return null;
+    var en = vs.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
+    var pool = en.length ? en : vs;
+    var order = ["don", "marcus", "narr"];
+    var i = order.indexOf(who); if (i < 0) i = 2;
+    return pool[i % pool.length];
+  }
+  function unlockSpeech() {
+    if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
+    loadVoices();
+    try { speechSynthesis.resume(); } catch (e) {}
+    if (unlockDone) return; unlockDone = true;
+    try { var wu = new SpeechSynthesisUtterance(" "); wu.volume = 0; speechSynthesis.speak(wu); } catch (e) {}
+  }
+  function stopResumeWatch() { if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; } }
+  function startResumeWatch(token) {
+    stopResumeWatch();
+    resumeTimer = setInterval(function () {
+      if (token !== speakSeq || !("speechSynthesis" in window)) { stopResumeWatch(); return; }
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        try { speechSynthesis.resume(); } catch (e) {}
+      } else stopResumeWatch();
+    }, 1000);
+  }
+  function stopSpeak() {
+    speakSeq++;
+    stopResumeWatch();
+    if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function chunkText(text) {
+    var parts = text.match(/[^.!?…]+[.!?…]*["']?\s*/g) || [text];
+    var chunks = [], cur = "";
+    parts.forEach(function (p) {
+      if (!cur || (cur + p).length <= 170) { cur += p; }
+      else { chunks.push(cur); cur = p; }
+    });
+    if (cur.trim()) chunks.push(cur);
+    var out = [];
+    chunks.forEach(function (c) {
+      c = c.trim();
+      while (c.length > 180) {
+        var cut = c.lastIndexOf(" ", 180);
+        if (cut < 60) cut = 180;
+        out.push(c.slice(0, cut).trim());
+        c = c.slice(cut).trim();
+      }
+      if (c) out.push(c);
+    });
+    return out.length ? out : [text];
+  }
   function speakLine(line) {
     var ui = $("speakUI"); if (ui) ui.classList.add("on");
-    if (!voiceOn || !("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(line.text);
+    if (!voiceOn) return;
+    if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
+    var token = ++speakSeq;
+    stopResumeWatch();
+    var chunks = chunkText(line.text);
+    var voice = pickVoice(line.who);
     var t = VOICE_TREAT[line.who] || VOICE_TREAT.narr;
-    if (charVoices[line.who]) u.voice = charVoices[line.who];
-    u.pitch = t.pitch; u.rate = t.rate; u.volume = 1;
-    u.onend = u.onerror = function () { if (ui) ui.classList.remove("on"); };
-    try { speechSynthesis.speak(u); } catch (e) {}
+    function speakAll() {
+      if (token !== speakSeq || !voiceOn) return;
+      try { speechSynthesis.resume(); } catch (e) {}
+      chunks.forEach(function (txt, ci) {
+        var u = new SpeechSynthesisUtterance(txt);
+        if (voice) { u.voice = voice; u.lang = voice.lang; }
+        u.pitch = t.pitch; u.rate = t.rate; u.volume = 1;
+        u.onerror = function (ev) {
+          if (token !== speakSeq) return;
+          var err = ev && ev.error;
+          if (err === "interrupted" || err === "canceled" || err === "cancelled") return;
+          soundUnavailable();
+        };
+        if (ci === chunks.length - 1) {
+          u.onend = function () {
+            if (token !== speakSeq) return;
+            stopResumeWatch();
+            if (ui) ui.classList.remove("on");
+          };
+        }
+        try { speechSynthesis.speak(u); } catch (e) { soundUnavailable(); }
+      });
+      startResumeWatch(token);
+    }
+    if (!speechUnlocked) {
+      /* First line of the session: fire synchronously inside the tap
+         handler, no cancel() first — this speak IS the iOS unlock. */
+      speechUnlocked = true;
+      speakAll();
+    } else if (speechSynthesis.speaking || speechSynthesis.pending) {
+      /* iOS drops utterances spoken in the same task as a cancel(), so
+         cancel now and speak a beat later (synthesis is already unlocked). */
+      try { speechSynthesis.cancel(); } catch (e) {}
+      setTimeout(speakAll, 60);
+    } else {
+      speakAll();
+    }
   }
   $("voiceBtn").addEventListener("click", function (ev) {
     ev.stopPropagation();
     voiceOn = !voiceOn;
     $("voiceBtn").textContent = voiceOn ? "VOICE: ON" : "VOICE: OFF";
     if (!voiceOn) { stopSpeak(); $("speakUI").classList.remove("on"); }
+    else unlockSpeech();
   });
 
   /* ================= speaking performance ================= */
@@ -510,6 +636,10 @@
     speakLine(line);
   }
   function advance() {
+    /* Runs directly in the canvas pointerdown handler: unlock/resume the
+       speech engine synchronously here so the first line below speaks
+       inside the same user gesture. */
+    unlockSpeech();
     if (!started) {
       started = true;
       walkTo(marcus, 128, 2.4);
@@ -527,7 +657,7 @@
       gsap.to(donUD.body.position, { y: 44, duration: 0.4 });
       $("nameplate").textContent = "THE DEBT — CHAPTER 1";
       $("nameplate").classList.remove("narr");
-      $("hint").textContent = "TAP TO BEGIN";
+      setHint("TAP TO BEGIN");
       return;
     }
     stopSpeak();
@@ -536,19 +666,17 @@
     finished = true; clearSpeaking();
     $("nameplate").textContent = "DEMO COMPLETE";
     $("nameplate").classList.remove("narr");
-    $("hint").textContent = "TAP TO REPLAY";
+    setHint("TAP TO REPLAY");
   }
   $("nameplate").textContent = "THE DEBT — CHAPTER 1";
-  $("hint").textContent = "TAP TO BEGIN";
+  setHint("TAP TO BEGIN");
   app.view.addEventListener("pointerdown", advance);
   document.addEventListener("keydown", function (e) {
     if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advance(); }
   });
 
   document.addEventListener("pointerdown", function unlock() {
-    if ("speechSynthesis" in window) {
-      try { var wu = new SpeechSynthesisUtterance(" "); wu.volume = 0; speechSynthesis.speak(wu); } catch (e) {}
-    }
+    unlockSpeech();
     document.removeEventListener("pointerdown", unlock);
   });
 })();
