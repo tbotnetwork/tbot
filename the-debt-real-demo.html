@@ -19,6 +19,9 @@
   #ccBtn:active { background:#3a2a10; }
   #caption { display:none; max-width:94%; background:rgba(0,0,0,.85); color:#ffe14d; font-family:Arial, sans-serif; font-size:16px; font-weight:bold; line-height:1.4; text-align:center; padding:8px 14px; border-radius:6px; border:1px solid rgba(201,162,39,.55); }
   #caption.show { display:block; }
+  #tapCue { display:none; background:rgba(10,6,2,.92); color:#fff; border:2px solid #f2c230; border-radius:999px; padding:11px 26px; font-family:Arial, sans-serif; font-size:17px; font-weight:bold; letter-spacing:2px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.65); }
+  #tapCue.show { display:block; animation:cueBob 1.1s ease-in-out infinite; }
+  @keyframes cueBob { 0%,100% { transform:translateY(0); opacity:.82; } 50% { transform:translateY(-4px); opacity:1; } }
   #plate { position:absolute; left:0; right:0; bottom:0; z-index:10; padding:14px 16px 20px; background:linear-gradient(to top, rgba(5,3,1,.88) 55%, rgba(5,3,1,0)); display:flex; flex-direction:column; align-items:center; gap:8px; }
   #nameplate { color:#f2c230; font-size:19px; letter-spacing:4px; text-shadow:0 2px 8px #000; min-height:24px; }
   #nameplate.narr { color:#cfc4a8; font-size:14px; letter-spacing:3px; font-style:italic; }
@@ -39,12 +42,13 @@
   <div id="stageBox">
     <div id="hud">
       <div id="demoTag">REALISTIC DEMO</div>
-      <div id="hudBtns"><button id="ccBtn" type="button">CC: ON</button><button id="voiceBtn" type="button">VOICE: ON</button></div>
+      <div id="hudBtns"><button id="ccBtn" type="button">CC: OFF</button><button id="voiceBtn" type="button">VOICE: ON</button></div>
     </div>
     <div id="plate">
       <div id="nameplate"></div>
       <div id="speakUI"><span></span><span></span><span></span><span></span><span></span></div>
       <div id="caption" aria-live="polite"></div>
+      <div id="tapCue">TAP TO CONTINUE ▸</div>
       <div id="hint">TAP TO CONTINUE</div>
     </div>
     <div id="fallback">This demo needs WebGL and the PixiJS / GSAP libraries from CDN.<br>Check your connection and reload.</div>
@@ -307,7 +311,7 @@
   var soundBroken = false;
   var resumeTimer = null;
 
-  var ccOn = true, ccText = "";
+  var ccOn = false, ccText = "";
   function setCaption(text) {
     ccText = text || "";
     var bar = $("caption"); if (!bar) return;
@@ -327,6 +331,24 @@
     bar.classList.toggle("show", !!(on && ccText));
   }
 
+  /* ---------- tap cue: shown only when the current line has ended ---------- */
+  var cueToken = 0, cueTimer = null;
+  function showTapCue() {
+    if (!started || finished) return;
+    var c = $("tapCue"); if (c) c.classList.add("show");
+  }
+  function hideTapCue() {
+    cueToken++;
+    if (cueTimer) { clearTimeout(cueTimer); cueTimer = null; }
+    var c = $("tapCue"); if (c) c.classList.remove("show");
+  }
+  function cueAfterReadTime(text) {
+    var token = ++cueToken;
+    if (cueTimer) clearTimeout(cueTimer);
+    var ms = Math.min(9000, Math.max(1600, 700 + (text ? text.length : 0) * 55));
+    cueTimer = setTimeout(function () { if (token === cueToken) showTapCue(); }, ms);
+  }
+
   function setHint(t) {
     var h = $("hint"); if (!h) return;
     h.textContent = soundBroken ? "SOUND UNAVAILABLE ON THIS DEVICE" : t;
@@ -337,6 +359,7 @@
     if (h) { h.textContent = "SOUND UNAVAILABLE ON THIS DEVICE"; h.style.animation = "none"; h.style.color = "#ff7a6b"; }
     var ui = $("speakUI"); if (ui) ui.classList.remove("on");
     if (window.console && console.error) console.error("[the-debt-real-demo] speech unavailable on this device");
+    showTapCue();
   }
   function loadVoices() {
     if (!("speechSynthesis" in window)) return;
@@ -384,6 +407,7 @@
   }
   function stopSpeak() {
     speakSeq++;
+    hideTapCue();
     stopLineAudio();
     stopResumeWatch();
     if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
@@ -437,6 +461,7 @@
             if (token !== speakSeq) return;
             stopResumeWatch();
             if (ui) ui.classList.remove("on");
+            showTapCue();
           };
         }
         try { speechSynthesis.speak(u); } catch (e) { soundUnavailable(); }
@@ -498,6 +523,7 @@
     if (!audioLine) return;
     audioLine = null;
     var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+    showTapCue();   /* line finished — invite the tap for the next one */
   });
   lineAudio.addEventListener("error", function () {
     if (!audioLine) return;
@@ -516,7 +542,7 @@
   }
   function playLineAudio(line) {
     setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
-    if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); return; }
+    if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); cueAfterReadTime(line.text); return; }
     if (audioFileFor(line)) { playRecording(line); return; }
     speakViaSynth(line);
   }
@@ -576,6 +602,7 @@
   var idx = -1, started = false, finished = false;
 
   function showLine(line) {
+    hideTapCue(); setHint("");   /* speaking — the cue waits for the line end */
     var plate = $("nameplate");
     plate.textContent = NAMES[line.who];
     plate.classList.toggle("narr", line.who === "narr");
