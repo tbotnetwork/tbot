@@ -1664,9 +1664,17 @@ if (!window.PIXI || !window.gsap) {
     TEX.donChair = tex["assets/chair-empty.png"];
     buildDrive(tex["assets/plate-drive.jpg"]);
     pixiReady = true;
-    /* title backdrop: the Don's room, Marcus waiting, the Don seated */
-    setScene({ scene: "donhouse", pan: "c", id: "title" });
-    stageCast({ cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }] });
+    if ($("titleScreen").classList.contains("show")) {
+      /* title backdrop: the Don's room, Marcus waiting, the Don seated */
+      setScene({ scene: "donhouse", pan: "c", id: "title" });
+      stageCast({ cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }] });
+    } else if (STORY[beatIdx]) {
+      /* Player started before the ~10MB of plates/sprites finished loading:
+         early beats staged nothing (pixiReady was false). Re-stage the beat
+         actually on screen instead of forcing the title backdrop mid-game. */
+      setScene(STORY[beatIdx]);
+      stageCast(STORY[beatIdx]);
+    }
   }).catch(function (err) {
     if (window.console && console.error) console.error("[the-debt-real] asset load failed:", err);
     $("fallback").style.display = "flex";
