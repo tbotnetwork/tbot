@@ -215,10 +215,15 @@
       .char.speaking .speak-ind { display: flex; }
       .speak-ind i { width: 5px; border-radius: 3px; background: #ffd97a; box-shadow: 0 0 9px rgba(255,217,122,.85); transform-origin: 50% 100%; animation: eq .4s ease-in-out infinite alternate; }
       .speak-ind i:nth-child(1) { height: 12px; } .speak-ind i:nth-child(2) { height: 20px; animation-delay: .1s; } .speak-ind i:nth-child(3) { height: 15px; animation-delay: .2s; }
-      /* voice toggle */
-      #voicerow { grid-column: 1 / -1; }
-      #voiceBtn { width: 100%; min-height: 40px; border-radius: 9px; border: 2px solid #f2c230; background: linear-gradient(180deg, #232842, #14172a); color: #ffe9a8; font-family: "Bebas Neue", sans-serif; font-size: 17px; letter-spacing: 2.5px; padding: 7px 10px 4px; }
+      /* voice + CC toggles */
+      #voicerow { grid-column: 1 / -1; display: flex; gap: 8px; }
+      #voiceBtn { flex: 1; min-height: 40px; border-radius: 9px; border: 2px solid #f2c230; background: linear-gradient(180deg, #232842, #14172a); color: #ffe9a8; font-family: "Bebas Neue", sans-serif; font-size: 17px; letter-spacing: 2.5px; padding: 7px 10px 4px; }
       #voiceBtn:active { transform: translateY(1px); }
+      #ccBtn { flex: 1; min-height: 40px; border-radius: 9px; border: 2px solid #f2c230; background: linear-gradient(180deg, #232842, #14172a); color: #ffe9a8; font-family: "Bebas Neue", sans-serif; font-size: 17px; letter-spacing: 2.5px; padding: 7px 10px 4px; }
+      #ccBtn:active { transform: translateY(1px); }
+      /* closed captions: the current spoken line, readable on a silent device */
+      #captionBar { display: none; margin-top: 10px; margin-bottom: 14px; padding: 9px 12px; border-radius: 9px; background: rgba(0,0,0,.82); color: #ffe14d; font-size: 18px; font-weight: 700; line-height: 1.35; letter-spacing: .2px; }
+      #captionBar.show { display: block; }
       #dlgHint { position: absolute; right: 14px; bottom: 8px; font-size: 12.5px; color: #9d97a8; font-weight: 600; letter-spacing: .6px; animation: pulse 1.4s ease-in-out infinite; }
       @keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
 
@@ -319,7 +324,7 @@
           <div class="giftchip"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="#b3202a"/><rect x="10.6" y="9" width="2.8" height="12" fill="#f2c230"/><rect x="2" y="5" width="20" height="4.4" rx="1.5" fill="#d42b35"/><rect x="10.6" y="5" width="2.8" height="4.4" fill="#f2c230"/><path d="M12 5c-2.6 0-4-1.2-4-2.6C8 1 9 .4 10 .4c1.4 0 2 1.4 2 3.4 0-2 .6-3.4 2-3.4 1 0 2 .6 2 2C16 3.8 14.6 5 12 5Z" fill="#f2c230"/></svg> GIFTS&nbsp;<b id="valGifts">0</b></div>
           <div class="giftchip banked">BANKED&nbsp;<b id="valBanked">0</b></div>
         </div>
-        <div id="voicerow"><button id="voiceBtn" type="button">VOICE: ON</button></div>
+        <div id="voicerow"><button id="voiceBtn" type="button">VOICE: ON</button><button id="ccBtn" type="button">CC: ON</button></div>
       </header>
 
       <!-- STAGE -->
@@ -419,6 +424,7 @@
       <div id="dialogue">
         <div id="nameplate">MARCUS</div>
         <div id="speakUI"><span class="sdot"></span><span class="sbars"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div id="captionBar" aria-live="polite"></div>
         <div id="dlgHint">TAP TO CONTINUE ▾</div>
       </div>
 
@@ -1121,6 +1127,32 @@ var unlockDone = false;
 var soundBroken = false;
 var resumeTimer = null;
 
+/* ---------- closed captions (accessibility layer) ----------
+   Captions mirror the voice system 1:1: every speakLine() call sets the
+   caption to that line's exact text, shown until the next line starts.
+   Captions are INDEPENDENT of the voice toggle — VOICE OFF must not hide
+   them (they exist for a device whose speech stays silent). CC OFF hides
+   captions only; the stored line is kept so CC ON restores it. */
+var ccOn = true, ccText = "";
+function setCaption(text) {
+  ccText = text || "";
+  var bar = $("captionBar"); if (!bar) return;
+  bar.textContent = ccText;
+  bar.classList.toggle("show", !!(ccOn && ccText));
+}
+function clearCaption() {
+  ccText = "";
+  var bar = $("captionBar"); if (!bar) return;
+  bar.textContent = "";
+  bar.classList.remove("show");
+}
+function setCC(on) {
+  ccOn = on;
+  var b = $("ccBtn"); if (b) b.textContent = on ? "CC: ON" : "CC: OFF";
+  var bar = $("captionBar"); if (!bar) return;
+  bar.classList.toggle("show", !!(on && ccText));
+}
+
 function setHint(t) {
   var h = $("dlgHint"); if (!h) return;
   h.textContent = soundBroken ? "SOUND UNAVAILABLE ON THIS DEVICE" : t;
@@ -1206,6 +1238,7 @@ function chunkText(text) {
 function speakLine(line) {
   var ui = $("speakUI");
   if (ui) ui.classList.add("on");
+  setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
   if (!voiceOn) return;
   if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
   var token = ++speakSeq;
@@ -1258,7 +1291,7 @@ function setVoice(on) {
   else unlockSpeech();
 }
 
-/* ---------- dialogue (voice only — no text is displayed) ---------- */
+/* ---------- dialogue (voice; line text shown only as CC captions) ---------- */
 function showLine(line) {
   var plate = $("nameplate");
   plate.textContent = line.who === "narr" ? "SUN CITY · DECEMBER" : CHARACTERS[line.who].name;
@@ -1318,6 +1351,7 @@ function gateOK(g) {
 }
 function showChoices(beat) {
   stopSpeak();
+  clearCaption();   /* choices are not spoken — no line is current */
   mode = "choices";
   setSpeaking("narr");
   var box = $("choices");
@@ -1449,6 +1483,7 @@ var END_NOTES = {
 };
 function finishRun(endKind) {
   stopSpeak();
+  clearCaption();
   mode = "end";
   setSpeaking("narr");
   $("choices").classList.remove("show");
@@ -1494,6 +1529,7 @@ var mini = $("miniCast");
   mini.appendChild(d);
 });
 $("voiceBtn").addEventListener("click", function () { setVoice(!voiceOn); });
+$("ccBtn").addEventListener("click", function () { setCC(!ccOn); });
 document.addEventListener("pointerdown", function unlock() {
   unlockSpeech();
   document.removeEventListener("pointerdown", unlock);
