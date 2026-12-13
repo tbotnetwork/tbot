@@ -104,6 +104,16 @@
   .name-row input { flex:1; min-height:54px; border-radius:12px; border:2px solid #4a507a; background:#0d0f1a; color:#fff; font-size:18px; font-weight:600; padding:10px 14px; min-width:0; font-family:Arial, sans-serif; }
   .name-row button { flex:none; min-height:54px; border-radius:12px; border:1.5px solid #ffd97a; background:#b3202a; color:#fff; font-size:17px; font-weight:bold; letter-spacing:1px; padding:8px 16px; cursor:pointer; font-family:Arial, sans-serif; }
   #bankedMsg { font-size:15px; color:#8fe3a0; font-weight:700; min-height:20px; margin-top:7px; font-family:Arial, sans-serif; }
+  #dailyMsg { font-size:15px; color:#f2c230; font-weight:700; min-height:20px; margin-top:4px; font-family:Arial, sans-serif; }
+  #endGap { font-size:16px; font-weight:700; color:#ffd97a; margin-top:8px; max-width:430px; line-height:1.45; font-family:Arial, sans-serif; }
+  #titleStandings { margin-top:12px; max-width:420px; display:flex; flex-direction:column; gap:5px; align-items:center; font-family:Arial, sans-serif; }
+  #titleStandings .ts-leader { font-size:18px; font-weight:bold; letter-spacing:1.5px; color:#f2c230; }
+  #titleStandings .ts-mine { font-size:17px; font-weight:bold; letter-spacing:1px; color:#fff; }
+  #titleStandings .ts-gap { font-size:15px; font-weight:700; color:#ffd97a; line-height:1.35; }
+  #titleStandings .ts-streak { font-size:14.5px; font-weight:700; color:#ff9d5c; }
+  #titleStandings .ts-count { font-size:13.5px; font-weight:600; color:#9d97a8; }
+  @keyframes bankPop { 0% { transform:scale(1); } 40% { transform:scale(1.18); } 100% { transform:scale(1); } }
+  .giftchip.banked.pop { animation:bankPop .6s ease; }
 
   /* ---------- SCOREBOOK ---------- */
   #scoreModal { position:absolute; inset:0; z-index:50; display:none; align-items:center; justify-content:center; background:rgba(3,4,8,.85); padding:18px; }
@@ -155,6 +165,7 @@
     <div class="title-sub">A CHRISTMAS MAFIA CHOICE STORY</div>
     <div class="mini-cast" id="miniCast"></div>
     <div class="prize-note">$10 PRIZE TUESDAY — most gifts banked wins. Every run adds up — keep playing, keep stacking gifts.</div>
+    <div id="titleStandings"></div>
     <div id="introSpeak"><span></span><span></span><span></span><span></span><span></span></div>
     <div id="introCaption" aria-live="polite"></div>
     <button class="big-btn primary" id="startBtn">START CHAPTER 1</button>
@@ -177,6 +188,8 @@
       <button id="bankBtn">BANK GIFTS</button>
     </div>
     <div id="bankedMsg"></div>
+    <div id="dailyMsg"></div>
+    <div id="endGap"></div>
     <button class="big-btn primary" id="replayBtn">PLAY AGAIN — STACK MORE GIFTS</button>
     <button class="big-btn ghost" id="scoreBtnEnd">SCOREBOOK</button>
     <p style="color:#9d97a8;font-size:14.5px;font-weight:600;margin-top:14px;font-family:Arial,sans-serif">The most gifts banked by Tuesday wins the $10 prize.</p>
@@ -308,7 +321,7 @@ var STORY = [
       { id: "b5-03", who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
     ],
     choices: [
-      { t: "Take the shortcut past the precinct", sub: "Faster — but eyes everywhere", fx: { heat: 14, cash: 25 },
+      { t: "Take the shortcut past the precinct", sub: "Faster — but eyes everywhere", fx: { heat: 14, cash: 25, gifts: 1 },
         lines: [
           { id: "b5-04", who: "narr", text: "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\"" }
         ] },
@@ -334,7 +347,7 @@ var STORY = [
         lines: [
           { id: "b6-04", who: "narr", text: "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should." }
         ] },
-      { t: "Walk over and confront the watcher", sub: "Bold — maybe too bold", fx: { heat: 10, loyalty: 2, cash: 120 },
+      { t: "Walk over and confront the watcher", sub: "Bold — maybe too bold", fx: { heat: 10, loyalty: 2, cash: 120, gifts: 1 },
         lines: [
           { id: "b6-05", who: "narr", text: "He's gone before you're halfway — just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
         ] }
@@ -349,7 +362,7 @@ var STORY = [
       { id: "b7-03", who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
     ],
     choices: [
-      { t: "Take it quietly. Her secret stays hers", sub: "+$80, off the Don's books", fx: { cash: 80, heat: 5, loyalty: -4 },
+      { t: "Take it quietly. Her secret stays hers", sub: "+$80, off the Don's books", fx: { cash: 80, heat: 5, loyalty: -4, gifts: 1 },
         lines: [
           { id: "b7-04", who: "rosa", text: "She presses the envelope into your glove. \"Good man. Whatever's said about this family — some of us pay our debts before Christmas.\"" }
         ] },
@@ -357,7 +370,7 @@ var STORY = [
         lines: [
           { id: "b7-05", who: "rosa", text: "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus — in this house that's a dangerous combination.\" She keeps the envelope." }
         ] },
-      { t: "Swear on your kids you'll keep it secret", sub: "Requires LOYALTY 55 — she only trusts proven men", gate: { m: "loyalty", op: ">=", v: 55, label: "Requires LOYALTY 55+" }, fx: { cash: 80, loyalty: 6 },
+      { t: "Swear on your kids you'll keep it secret", sub: "Requires LOYALTY 55 — she only trusts proven men", gate: { m: "loyalty", op: ">=", v: 55, label: "Requires LOYALTY 55+" }, fx: { cash: 80, loyalty: 6, gifts: 1 },
         lines: [
           { id: "b7-06", who: "rosa", text: "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope — and her trust — change hands together." },
           { id: "b7-07", who: "narr", text: "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU." }
@@ -424,7 +437,7 @@ var STORY = [
           { id: "b10-04", who: "pete", text: "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\"" },
           { id: "b10-05", who: "narr", text: "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it." }
         ] },
-      { t: "Take the full hundred — empty the register", sub: "The family's money is the family's money", fx: { cash: 100, loyalty: 8, heat: 4 },
+      { t: "Take the full hundred — empty the register", sub: "The family's money is the family's money", fx: { cash: 100, loyalty: 8, heat: 4, gifts: 3 },
         lines: [
           { id: "b10-06", who: "pete", text: "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself." },
           { id: "b10-07", who: "vince", text: "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review." }
@@ -443,7 +456,7 @@ var STORY = [
       { id: "b11-02", who: "vince", text: "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver — the next thirty seconds are yours." }
     ],
     choices: [
-      { t: "Lose them through the frozen alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4 },
+      { t: "Lose them through the frozen alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4, gifts: 1 },
         lines: [
           { id: "b11-03", who: "narr", text: "Two alleys, one dark underpass, lights off for a single held breath — and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\"" }
         ] },
@@ -491,7 +504,7 @@ var STORY = [
       { id: "b13-04", who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
     ],
     choices: [
-      { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the cold, into the fire", fx: { cash: 300, heat: 15, loyalty: 8 }, end: "taken",
+      { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the cold, into the fire", fx: { cash: 300, heat: 15, loyalty: 8, gifts: 2 }, end: "taken",
         lines: [
           { id: "b13-05", who: "marcus", text: "I take the envelope. It's heavier than money should be." },
           { id: "b13-06", who: "narr", text: "Outside, the cold is biting harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
@@ -1024,16 +1037,27 @@ function bankRun() {
   var board = loadBoard();
   var found = null;
   board.forEach(function (e) { if (e.name.toLowerCase() === name.toLowerCase()) found = e; });
-  if (found) { found.total += state.gifts; found.lastHeat = state.heat; }
-  else board.push({ name: name, total: state.gifts, lastHeat: state.heat, firstAt: Date.now() });
+  var prevTotal = found ? found.total : 0;
+  var bonus = claimDailyOnBank();
+  if (found) { found.total += state.gifts + bonus; found.lastHeat = state.heat; }
+  else board.push({ name: name, total: state.gifts + bonus, lastHeat: state.heat, firstAt: Date.now() });
   saveBoard(board);
   bankedThisRun = true;
   $("bankedMsg").style.color = "#8fe3a0";
-  $("bankedMsg").textContent = "Banked! " + state.gifts + " gifts added to " + name + "'s total.";
-  $("endBanked").textContent = bankedTotal();
+  $("bankedMsg").textContent = "Banked! " + (state.gifts + bonus) + " gifts added to " + name + "'s total.";
+  var dm = $("dailyMsg");
+  if (dm) {
+    var st = loadDaily().streak || 0;
+    dm.textContent = bonus
+      ? "🎁 Daily bonus +1 — come back tomorrow for another." + (st >= 2 ? " 🔥 Day " + st + " streak!" : "")
+      : (st >= 2 ? "🔥 Day " + st + " streak — come back tomorrow to keep it alive." : "");
+  }
   $("bankBtn").disabled = true;
   $("bankBtn").style.opacity = ".5";
   updateHUD();
+  tickUpBanked(prevTotal, bankedTotal());
+  renderEndGap();
+  renderTitleStandings();
 }
 function sortedBoard() {
   return loadBoard().slice().sort(function (a, b) {
@@ -1063,6 +1087,135 @@ function renderBoard() {
 function openBoard() { renderBoard(); $("scoreModal").classList.add("show"); }
 function closeBoard() { $("scoreModal").classList.remove("show"); }
 
+/* ================= COME-BACK LOOP =================
+   Replayability layer over the SAME scorebook data bankRun()
+   writes — standings read from loadBoard()/sortedBoard(), never a
+   second store:
+   - the title screen shows your banked presents, your rank, the
+     leader and the gap to the lead, your day streak, and a live
+     countdown to the Tuesday Dec 15, 5:01 PM prize close;
+   - the first banked run of each calendar day adds a +1 DAILY
+     BONUS present and advances the day streak. Both are keyed to
+     the local calendar date, so the bonus fires once per day,
+     never once per run. */
+var DAILY_KEY = "thedebt_daily_v1";
+var PRIZE_CLOSE = new Date(2026, 11, 15, 17, 1, 0); /* Tue Dec 15, 5:01 PM local */
+function loadDaily() {
+  try { return JSON.parse(localStorage.getItem(DAILY_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveDaily(d) {
+  try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch (e) {}
+}
+function dayStr(dt) {
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return dt.getFullYear() + "-" + p(dt.getMonth() + 1) + "-" + p(dt.getDate());
+}
+function dailyBonusAvailable() {
+  return loadDaily().lastBonusDate !== dayStr(new Date());
+}
+function claimDailyOnBank() {
+  var d = loadDaily();
+  var today = dayStr(new Date());
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  if (d.lastPlayDate !== today) {
+    d.streak = (d.lastPlayDate === dayStr(y)) ? (d.streak || 0) + 1 : 1;
+    d.lastPlayDate = today;
+  }
+  var bonus = 0;
+  if (d.lastBonusDate !== today) { bonus = 1; d.lastBonusDate = today; }
+  saveDaily(d);
+  return bonus;
+}
+function playerRank() {
+  var n = playerName(); if (!n) return 0;
+  var rows = sortedBoard();
+  for (var i = 0; i < rows.length; i++) if (rows[i].name.toLowerCase() === n.toLowerCase()) return i + 1;
+  return 0;
+}
+function fmtCountdown() {
+  var ms = PRIZE_CLOSE - new Date();
+  if (ms <= 0) return "CLOSED — the board is final";
+  var s = Math.floor(ms / 1000);
+  var d = Math.floor(s / 86400); s -= d * 86400;
+  var h = Math.floor(s / 3600); s -= h * 3600;
+  var m = Math.floor(s / 60); s -= m * 60;
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return (d > 0 ? d + "d " : "") + p(h) + ":" + p(m) + ":" + p(s) + " left";
+}
+function gapLine(mine, rows, myName) {
+  if (!rows.length) return "The board is wide open — this run sets the pace.";
+  var leader = null;
+  rows.forEach(function (e) {
+    var t = (myName && e.name.toLowerCase() === myName.toLowerCase()) ? Math.max(e.total, mine) : e.total;
+    if (!leader || t > leader.total) leader = { name: e.name, total: t };
+  });
+  if (myName && leader.name.toLowerCase() === myName.toLowerCase())
+    return "You hold the lead with " + mine + " presents — every run stretches it. 👑";
+  var gap = leader.total - mine;
+  if (gap <= 0) return "That run pulls you level with the lead — bank it and take the crown.";
+  return gap + (gap === 1 ? " present" : " presents") + " behind " + leader.name + "'s lead (" + leader.total + ") — every run stacks more.";
+}
+function renderTitleStandings() {
+  var box = $("titleStandings"); if (!box) return;
+  box.innerHTML = "";
+  var rows = sortedBoard();
+  var leader = rows.length ? rows[0] : null;
+  var mine = bankedTotal(), rank = playerRank(), daily = loadDaily();
+  function add(cls, text) {
+    var d = document.createElement("div");
+    d.className = cls; d.textContent = text; box.appendChild(d); return d;
+  }
+  if (leader) add("ts-leader", "👑 LEADER: " + leader.name + " — " + leader.total + " presents");
+  if (rank > 0) {
+    add("ts-mine", "YOUR PRESENTS BANKED: " + mine + " · RANK #" + rank + " OF " + rows.length);
+    if (rank === 1) add("ts-gap", "You hold the lead — every run stretches it.");
+    else {
+      var gap = leader.total - mine;
+      add("ts-gap", gap + (gap === 1 ? " present" : " presents") + " behind the lead — every run stacks more");
+    }
+  } else if (leader) {
+    add("ts-gap", "The lead is in reach — bank your first run and start stacking.");
+  } else {
+    add("ts-gap", "No presents banked yet — the board is wide open. First run sets the pace.");
+  }
+  if (daily.streak >= 2) add("ts-streak", "🔥 Day " + daily.streak + " streak — come back tomorrow to keep it alive");
+  else if (daily.streak === 1 && daily.lastPlayDate === dayStr(new Date())) add("ts-streak", "🔥 Day 1 streak — bank a run tomorrow to grow it");
+  var cd = add("ts-count", "⏰ Prize closes Tue Dec 15 · 5:01 PM — ");
+  var sp = document.createElement("span");
+  sp.id = "tsClock"; sp.textContent = fmtCountdown();
+  cd.appendChild(sp);
+}
+function renderEndGap() {
+  var el = $("endGap"); if (!el) return;
+  var rows = sortedBoard();
+  var name = playerName();
+  var mine;
+  if (bankedThisRun) mine = bankedTotal();
+  else {
+    var cur = 0;
+    rows.forEach(function (e) { if (name && e.name.toLowerCase() === name.toLowerCase()) cur = e.total; });
+    mine = cur + state.gifts + (dailyBonusAvailable() ? 1 : 0);
+  }
+  el.textContent = gapLine(mine, rows, name);
+}
+function tickUpBanked(from, to) {
+  var chip = $("valBanked") ? $("valBanked").parentNode : null;
+  if (chip && chip.classList) {
+    chip.classList.remove("pop"); void chip.offsetWidth; chip.classList.add("pop");
+  }
+  var els = [$("valBanked"), $("endBanked")];
+  function setAll(v) { els.forEach(function (e) { if (e) e.textContent = v; }); }
+  if (from === to) { setAll(to); return; }
+  var start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    var k = Math.min(1, (ts - start) / 700);
+    setAll(Math.round(from + (to - from) * k));
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
 /* ================= RUN FLOW ================= */
 var END_NOTES = {
   taken: "You took the envelope and drove out into the coldest night of the year, toward a river warehouse, a trunk full of questions, and Carmine's headlights waiting somewhere in the dark. What happens on that road is Chapter 2.",
@@ -1076,7 +1229,7 @@ function finishRun(endKind) {
   setSpeaking("narr");
   $("choices").classList.remove("show");
   $("endGifts").textContent = state.gifts;
-  $("endBanked").textContent = bankedTotal() + state.gifts + " after banking";
+  $("endBanked").textContent = bankedTotal() + state.gifts + (dailyBonusAvailable() ? 1 : 0) + " after banking";
   $("endLoyalty").textContent = state.loyalty;
   $("endHeat").textContent = state.heat;
   $("endCash").textContent = "$" + state.cash;
@@ -1088,9 +1241,11 @@ function finishRun(endKind) {
   $("goalLine").textContent = goalMsg;
   $("nameInput").value = playerName();
   $("bankedMsg").textContent = "";
+  $("dailyMsg").textContent = "";
   $("bankBtn").disabled = false;
   $("bankBtn").style.opacity = "1";
   $("endScreen").classList.add("show");
+  renderEndGap();
 }
 /* ---------- title intro: the game starts with sound ----------
    The START tap plays Lady Kathy's opening narration (b1-01) as an
@@ -1542,6 +1697,8 @@ if (!window.PIXI || !window.gsap) {
   $("scoreModal").addEventListener("click", function (e) { if (e.target === this) closeBoard(); });
   resetState();
   updateHUD();
+  renderTitleStandings();
+  setInterval(function () { var c = $("tsClock"); if (c) c.textContent = fmtCountdown(); }, 1000);
 })();
 </script>
 </body>
