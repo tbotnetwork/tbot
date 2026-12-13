@@ -93,7 +93,7 @@
       .lampglow { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,220,140,.62), rgba(255,196,96,.22) 42%, rgba(255,196,96,0) 68%); filter: blur(1px); pointer-events: none; }
 
       /* breath vapor — little clouds of breath in the cold air */
-      .breath { position: absolute; top: 15%; left: 50%; width: 46px; height: 30px; transform: translateX(-38%); pointer-events: none; z-index: 9; }
+      .breath { position: absolute; top: 27%; left: 50%; width: 46px; height: 30px; transform: translateX(-38%); pointer-events: none; z-index: 9; }
       .breath i { position: absolute; bottom: 0; left: 55%; width: 15px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse, rgba(232,240,252,.8), rgba(232,240,252,0) 70%); filter: blur(2px); opacity: 0; animation: puff 3s ease-out infinite; }
       .breath i:nth-child(2) { animation-delay: 1s; }
       .breath i:nth-child(3) { animation-delay: 2s; }
@@ -352,9 +352,9 @@
                 <path d="M92 48 L112 24 Q116 20 124 20 L156 20 L156 48Z" fill="#1d2c4e"/>
                 <path d="M164 20 L206 20 Q216 20 222 26 L242 48 L164 48Z" fill="#1d2c4e"/>
                 <!-- Marcus driving: TBOT head in window -->
-                <g><rect x="112" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="124" y="13" width="9" height="11" rx="3" fill="#0c0c10"/><rect x="136" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="106" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="106" y1="34" x2="94" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="91" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="154" y1="34" x2="166" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="169" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="121" cy="35" r="5.4" fill="#d81f26"/><circle cx="140" cy="35" r="5.4" fill="#d81f26"/></g>
+                <g><path d="M128 19 C121 10 112 6 103 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M132 19 C139 10 148 6 157 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M130 3 C133 9 134 13 134 20 L126 20 C126 13 127 9 130 3 Z" fill="#0c0c10"/><rect x="106" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="106" y1="34" x2="94" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="91" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="154" y1="34" x2="166" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="169" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="121" cy="35" r="6.2" fill="#ec1c24"/><circle cx="140" cy="35" r="6.2" fill="#ec1c24"/></g>
                 <!-- Vince passenger -->
-                <g><rect x="180" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="192" y="13" width="9" height="11" rx="3" fill="#0c0c10"/><rect x="204" y="16" width="9" height="8" rx="3" fill="#0c0c10"/><rect x="174" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="174" y1="34" x2="162" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="159" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="222" y1="34" x2="234" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="237" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="189" cy="35" r="5.4" fill="#d81f26"/><circle cx="208" cy="35" r="5.4" fill="#d81f26"/></g>
+                <g><path d="M196 19 C189 10 180 6 171 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M200 19 C207 10 216 6 225 9" fill="none" stroke="#0c0c10" stroke-width="4.5" stroke-linecap="round"/><path d="M198 3 C201 9 202 13 202 20 L190 20 C190 13 191 9 198 3 Z" fill="#0c0c10"/><rect x="174" y="22" width="48" height="30" rx="9" fill="#0c0c10"/><line x1="174" y1="34" x2="162" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="159" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><line x1="222" y1="34" x2="234" y2="34" stroke="#0c0c10" stroke-width="4"/><circle cx="237" cy="34" r="4.6" fill="#e02424" class="ant-ball"/><circle cx="189" cy="35" r="6.2" fill="#ec1c24"/><circle cx="208" cy="35" r="6.2" fill="#ec1c24"/></g>
                 <rect x="30" y="80" width="280" height="5" fill="#f2c230" opacity=".55"/>
                 <g class="wheel"><circle cx="74" cy="114" r="21" fill="#05070c" stroke="#4a5878" stroke-width="4"/><path d="M74 96 V132 M56 114 H92" stroke="#4a5878" stroke-width="4"/></g>
                 <g class="wheel"><circle cx="258" cy="114" r="21" fill="#05070c" stroke="#4a5878" stroke-width="4"/><path d="M258 96 V132 M240 114 H276" stroke="#4a5878" stroke-width="4"/></g>
@@ -425,76 +425,99 @@
 <script>
 "use strict";
 /* ================= TBOT CHARACTER FACTORY =================
-   Canon for EVERY character: rounded-square black head, plain three-part
-   crest, round red dome eyes, NO mouth, antenna side rods at eye level
-   ending in red balls (synced blink), plain rod mounts (no rings/discs),
-   black gloves incl. wrists. Identity comes only from outfit/tie/dress/
-   jewelry/props. */
+   Matched to the PROMO TBOT person (tbot-mascot-final.png /
+   tbot-logo-transparent.png): a big rounded-square black head, wider
+   than the torso; large flat-red dome eyes set wide in the upper face;
+   a plain three-part crest — tall pointed centre spike with two thick
+   curved horns; NO mouth; antenna side rods at eye level ending in red
+   balls (synced blink), plain rod mounts (no rings/discs), nothing else
+   on top of the head; black gloves incl. wrists.
+   OUTFITS come from John's fashion closet (fashion-closet.md), matched
+   per character — see CHARACTERS below. Heads/rods never change. */
 function charSVG(c) {
   var suit = c.suit || "#15151c";
+  var pants = c.pants || "#0a0a0e";
+  var shoes = c.shoes || "#050505";
   var head = '<g>' +
-    /* crest: three plain parts */
-    '<rect x="76" y="18" width="12" height="20" rx="6" fill="#0c0c10"/>' +
-    '<rect x="94" y="12" width="12" height="26" rx="6" fill="#0c0c10"/>' +
-    '<rect x="112" y="18" width="12" height="20" rx="6" fill="#0c0c10"/>' +
+    /* crest horns: thick curved bands sweeping out from the spike base */
+    '<path d="M97 46 C84 18 58 7 31 15" fill="none" stroke="#0b0b0f" stroke-width="13" stroke-linecap="round"/>' +
+    '<path d="M103 46 C116 18 142 7 169 15" fill="none" stroke="#0b0b0f" stroke-width="13" stroke-linecap="round"/>' +
+    /* crest centre spike: tall pointed leaf */
+    '<path d="M100 1 C108 15 112 27 112 46 L88 46 C88 27 92 15 100 1 Z" fill="#0b0b0f"/>' +
     /* antenna rods at eye level, plain mounts, red balls */
-    '<line x1="60" y1="66" x2="34" y2="66" stroke="#0c0c10" stroke-width="5"/>' +
-    '<circle class="ant-ball" cx="29" cy="66" r="7.5" fill="#e02424"/>' +
-    '<line x1="140" y1="66" x2="166" y2="66" stroke="#0c0c10" stroke-width="5"/>' +
-    '<circle class="ant-ball" cx="171" cy="66" r="7.5" fill="#e02424"/>' +
-    /* rounded-square black head */
-    '<rect x="58" y="34" width="84" height="80" rx="21" fill="#101014" stroke="#000" stroke-width="2"/>' +
-    '<rect x="58" y="34" width="84" height="80" rx="21" fill="url(#gShade)"/>' +
-    /* red dome eyes, no mouth */
-    '<circle cx="84" cy="68" r="10.5" fill="url(#gEye)"/><circle cx="87" cy="64.5" r="3.4" fill="#ff8a80" opacity=".8"/>' +
-    '<circle cx="116" cy="68" r="10.5" fill="url(#gEye)"/><circle cx="119" cy="64.5" r="3.4" fill="#ff8a80" opacity=".8"/>' +
-    (c.earrings ? '<circle cx="60" cy="98" r="3.6" fill="#f2c230"/><circle cx="140" cy="98" r="3.6" fill="#f2c230"/>' : '') +
+    '<line x1="43" y1="80" x2="19" y2="80" stroke="#0b0b0f" stroke-width="5.5"/>' +
+    '<circle class="ant-ball" cx="12" cy="80" r="8" fill="#e02424"/>' +
+    '<line x1="157" y1="80" x2="181" y2="80" stroke="#0b0b0f" stroke-width="5.5"/>' +
+    '<circle class="ant-ball" cx="188" cy="80" r="8" fill="#e02424"/>' +
+    /* rounded-square black head, wider than the torso (promo proportion) */
+    '<rect x="42" y="38" width="116" height="100" rx="19" fill="#101014" stroke="#000" stroke-width="2"/>' +
+    '<rect x="42" y="38" width="116" height="100" rx="19" fill="url(#gShade)"/>' +
+    /* big flat-red dome eyes, no mouth — promo style */
+    '<circle cx="74" cy="80" r="13.5" fill="#ec1c24"/>' +
+    '<circle cx="126" cy="80" r="13.5" fill="#ec1c24"/>' +
+    (c.earrings ? '<circle cx="44" cy="118" r="3.6" fill="#f2c230"/><circle cx="156" cy="118" r="3.6" fill="#f2c230"/>' : '') +
     '</g>';
-  var legs = '<g class="legL"><rect x="80" y="238" width="15" height="52" rx="4" fill="#0a0a0e"/></g>' +
-             '<g class="legR"><rect x="105" y="238" width="15" height="52" rx="4" fill="#0a0a0e"/></g>' +
-             '<rect x="72" y="284" width="24" height="9" rx="4" fill="#000"/><rect x="102" y="284" width="24" height="9" rx="4" fill="#000"/>';
+  var legs = '<g class="legL"><rect x="83" y="242" width="15" height="48" rx="4" fill="' + pants + '"/></g>' +
+             '<g class="legR"><rect x="102" y="242" width="15" height="48" rx="4" fill="' + pants + '"/></g>' +
+             '<rect x="75" y="284" width="26" height="9" rx="4" fill="' + shoes + '"/><rect x="99" y="284" width="26" height="9" rx="4" fill="' + shoes + '"/>';
   var torso, arms;
   if (c.dress) {
-    torso = '<path d="M74 118 L126 118 L158 244 L42 244 Z" fill="' + c.dress + '"/>' +
-      '<path d="M74 118 L126 118 L158 244 L42 244 Z" fill="url(#gShade)"/>' +
-      '<path d="M86 118 L114 118 L100 142 Z" fill="#101014" opacity=".35"/>' +
-      (c.necklace ? '<path d="M82 122 Q100 146 118 122" fill="none" stroke="#f2c230" stroke-width="3.4"/><circle cx="100" cy="141" r="4.6" fill="#f2c230"/>' : '');
-    arms = '<g class="armL"><path d="M66 122 L46 196 Q44 208 52 210 L60 210 Q66 208 66 198 L74 132 Z" fill="' + c.dress + '"/><rect x="46" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="53" cy="216" r="10" fill="#0a0a0e"/></g>' +
-           '<g class="armR"><path d="M134 122 L154 196 Q156 208 148 210 L140 210 Q134 208 134 198 L126 132 Z" fill="' + c.dress + '"/><rect x="139" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="147" cy="216" r="10" fill="#0a0a0e"/></g>';
+    torso = '<path d="M76 140 L124 140 L156 250 L44 250 Z" fill="' + c.dress + '"/>' +
+      '<path d="M76 140 L124 140 L156 250 L44 250 Z" fill="url(#gShade)"/>' +
+      '<path d="M88 140 L112 140 L100 162 Z" fill="#101014" opacity=".35"/>' +
+      (c.cardigan ? '<path d="M76 140 L93 140 L89 196 L68 202 Z" fill="' + c.cardigan + '"/><path d="M124 140 L107 140 L111 196 L132 202 Z" fill="' + c.cardigan + '"/>' : '') +
+      (c.belt ? '<path d="M66 196 L134 196 L137 208 L63 208 Z" fill="#f2c230"/>' : '') +
+      (c.shoulderDots ? '<circle cx="79" cy="150" r="3.4" fill="#f2c230"/><circle cx="121" cy="150" r="3.4" fill="#f2c230"/>' : '') +
+      (c.necklace ? '<path d="M82 144 Q100 168 118 144" fill="none" stroke="#f2c230" stroke-width="3.4"/><circle cx="100" cy="163" r="4.6" fill="#f2c230"/>' : '');
+    arms = '<g class="armL"><path d="M74 144 L52 200 Q50 212 58 214 L68 214 Q74 212 74 202 L82 152 Z" fill="' + (c.cardigan || c.dress) + '"/><rect x="52" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="59" cy="220" r="10" fill="#0a0a0e"/></g>' +
+           '<g class="armR"><path d="M126 144 L148 200 Q150 212 142 214 L132 214 Q126 212 126 202 L118 152 Z" fill="' + (c.cardigan || c.dress) + '"/><rect x="133" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="140" cy="220" r="10" fill="#0a0a0e"/></g>';
   } else {
-    torso = '<path d="M62 116 L138 116 L148 244 L52 244 Z" fill="' + suit + '"/>' +
-      '<path d="M62 116 L138 116 L148 244 L52 244 Z" fill="url(#gShade)"/>' +
-      '<polygon points="86,118 114,118 100,152" fill="#e9e4d8"/>' +
-      (c.tie ? '<polygon points="95,120 105,120 103,146 100,164 97,146" fill="' + c.tie + '"/>' : '') +
-      (c.chain ? '<path d="M78 128 Q100 158 122 128" fill="none" stroke="#f2c230" stroke-width="4"/>' : '') +
-      (c.pocket ? '<rect x="122" y="140" width="13" height="9" fill="#e9e4d8"/>' : '') +
-      (c.apron ? '<path d="M74 150 L126 150 L132 244 L68 244 Z" fill="#1e5c3a"/><rect x="74" y="150" width="52" height="9" fill="#17452b"/>' : '') +
-      (c.bowtie ? '<polygon points="100,124 86,116 86,134" fill="#b3202a"/><polygon points="100,124 114,116 114,134" fill="#b3202a"/><circle cx="100" cy="125" r="3.6" fill="#7d1219"/>' : '');
-    arms = '<g class="armL"><path d="M60 120 L38 196 Q36 208 44 210 L54 210 Q60 208 60 198 L68 130 Z" fill="' + suit + '"/><rect x="38" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="45" cy="216" r="10" fill="#0a0a0e"/></g>' +
-           '<g class="armR"><path d="M140 120 L162 196 Q164 208 156 210 L146 210 Q140 208 140 198 L132 130 Z" fill="' + suit + '"/>' +
-           (c.watch ? '<rect x="140" y="194" width="16" height="10" rx="3" fill="#f2c230"/>' : '') +
-           '<rect x="147" y="196" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="155" cy="216" r="10" fill="#0a0a0e"/></g>';
+    var th = c.shoulders === "xwide" ? 46 : c.shoulders === "wide" ? 42 : 36;
+    var tl = 100 - th, tr = 100 + th, bl = 100 - th - 8, br = 100 + th + 8;
+    var shirtCol = c.shirt || "#e9e4d8";
+    torso = '<path d="M' + tl + ' 140 L' + tr + ' 140 L' + br + ' 248 L' + bl + ' 248 Z" fill="' + suit + '"/>' +
+      '<path d="M' + tl + ' 140 L' + tr + ' 140 L' + br + ' 248 L' + bl + ' 248 Z" fill="url(#gShade)"/>' +
+      (c.hood ?
+        '<path d="M74 138 Q100 124 126 138 L122 158 Q100 148 78 158 Z" fill="' + c.hood + '"/>' +
+        '<line x1="100" y1="146" x2="100" y2="248" stroke="rgba(0,0,0,.35)" stroke-width="3"/>' +
+        '<rect x="82" y="198" width="36" height="24" rx="5" fill="' + c.hood + '" stroke="rgba(0,0,0,.3)" stroke-width="2"/>' :
+        '<polygon points="88,142 112,142 100,174" fill="' + shirtCol + '"/>' +
+        (c.plaid ? '<path d="M93 146 L97 168 M107 146 L103 168 M89 156 L111 156" stroke="#7d2430" stroke-width="2" fill="none"/>' : '') +
+        (c.tie ? '<polygon points="95,144 105,144 103,170 100,188 97,170" fill="' + c.tie + '"/>' : '') +
+        (c.webtie ? '<polygon points="95,144 105,144 103,170 100,188 97,170" fill="#1d7a3f"/><polygon points="96.8,156 103.2,156 102.6,166 97.4,166" fill="#c8102e"/>' : '') +
+        (c.turtleneck ? '<polygon points="88,142 112,142 100,172" fill="#0b0b0f"/>' : '')) +
+      (c.quilt ? '<path d="M' + (bl + 4) + ' 176 L' + (br - 4) + ' 176 M' + (bl + 2) + ' 204 L' + (br - 2) + ' 204 M' + bl + ' 230 L' + br + ' 230" stroke="rgba(0,0,0,.35)" stroke-width="2.5" fill="none"/>' : '') +
+      (c.buttons ? '<circle cx="86" cy="172" r="3.4" fill="#f2c230"/><circle cx="114" cy="172" r="3.4" fill="#f2c230"/><circle cx="87" cy="198" r="3.4" fill="#f2c230"/><circle cx="113" cy="198" r="3.4" fill="#f2c230"/><circle cx="88" cy="224" r="3.4" fill="#f2c230"/><circle cx="112" cy="224" r="3.4" fill="#f2c230"/>' : '') +
+      (c.chain ? '<path d="M78 150 Q100 182 122 150" fill="none" stroke="#f2c230" stroke-width="4.5"/>' : '') +
+      (c.pocket ? '<rect x="' + (tr - 16) + '" y="162" width="13" height="9" fill="#e9e4d8"/>' : '') +
+      (c.apron ? '<path d="M74 168 L126 168 L132 248 L68 248 Z" fill="#1e5c3a"/><rect x="74" y="168" width="52" height="9" fill="#17452b"/>' : '') +
+      (c.bowtie ? '<polygon points="100,148 86,140 86,158" fill="#b3202a"/><polygon points="100,148 114,140 114,158" fill="#b3202a"/><circle cx="100" cy="149" r="3.6" fill="#7d1219"/>' : '');
+    var sL = tl + 2, sR = tr - 2;
+    arms = '<g class="armL"><path d="M' + sL + ' 146 L' + (sL - 22) + ' 200 Q' + (sL - 24) + ' 212 ' + (sL - 16) + ' 214 L' + (sL - 6) + ' 214 Q' + sL + ' 212 ' + sL + ' 202 L' + (sL + 8) + ' 154 Z" fill="' + suit + '"/><rect x="' + (sL - 22) + '" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="' + (sL - 15) + '" cy="220" r="10" fill="#0a0a0e"/></g>' +
+           '<g class="armR"><path d="M' + sR + ' 146 L' + (sR + 22) + ' 200 Q' + (sR + 24) + ' 212 ' + (sR + 16) + ' 214 L' + (sR + 6) + ' 214 Q' + sR + ' 212 ' + sR + ' 202 L' + (sR - 8) + ' 154 Z" fill="' + suit + '"/>' +
+           (c.watch ? '<rect x="' + (sR + 6) + '" y="198" width="16" height="10" rx="3" fill="#f2c230"/>' : '') +
+           '<rect x="' + (sR + 7) + '" y="200" width="15" height="16" rx="6" fill="#0a0a0e"/><circle cx="' + (sR + 15) + '" cy="220" r="10" fill="#0a0a0e"/></g>';
   }
   var prop = '';
-  if (c.prop === 'briefcase') prop = '<g><rect x="146" y="212" width="48" height="34" rx="4" fill="#3a2a18" stroke="#20160b" stroke-width="2"/><path d="M160 212 v-7 a10 7 0 0 1 20 0 v7" fill="none" stroke="#20160b" stroke-width="3.4"/><rect x="146" y="226" width="48" height="4" fill="#f2c230" opacity=".7"/></g>';
-  if (c.prop === 'envelope') prop = '<g transform="rotate(-8 160 214)"><rect x="138" y="200" width="46" height="28" rx="2" fill="#efe9da" stroke="#b9b09a" stroke-width="1.6"/><path d="M138 202 L161 218 L184 202" fill="none" stroke="#b9b09a" stroke-width="1.6"/></g>';
-  if (c.prop === 'gift') prop = '<g><rect x="140" y="204" width="42" height="34" fill="#b3202a"/><rect x="157" y="204" width="8" height="34" fill="#f2c230"/><rect x="140" y="218" width="42" height="6" fill="#f2c230"/><path d="M161 204c-7-9-18-7-16-1 1 4 9 4 16 1Zm0 0c7-9 18-7 16-1-1 4-9 4-16-1Z" fill="#f2c230"/></g>';
-  if (c.prop === 'phone') prop = '<rect x="146" y="196" width="15" height="26" rx="3" fill="#05070c" stroke="#39466a" stroke-width="1.6" transform="rotate(10 153 209)"/>';
+  if (c.prop === 'briefcase') prop = '<g><rect x="142" y="214" width="48" height="34" rx="4" fill="#3a2a18" stroke="#20160b" stroke-width="2"/><path d="M156 214 v-7 a10 7 0 0 1 20 0 v7" fill="none" stroke="#20160b" stroke-width="3.4"/><rect x="142" y="228" width="48" height="4" fill="#f2c230" opacity=".7"/></g>';
+  if (c.prop === 'envelope') prop = '<g transform="rotate(-8 156 216)"><rect x="134" y="202" width="46" height="28" rx="2" fill="#efe9da" stroke="#b9b09a" stroke-width="1.6"/><path d="M134 204 L157 220 L180 204" fill="none" stroke="#b9b09a" stroke-width="1.6"/></g>';
+  if (c.prop === 'gift') prop = '<g><rect x="136" y="206" width="42" height="34" fill="#b3202a"/><rect x="153" y="206" width="8" height="34" fill="#f2c230"/><rect x="136" y="220" width="42" height="6" fill="#f2c230"/><path d="M157 206c-7-9-18-7-16-1 1 4 9 4 16 1Zm0 0c7-9 18-7 16-1-1 4-9 4-16-1Z" fill="#f2c230"/></g>';
+  if (c.prop === 'phone') prop = '<rect x="142" y="198" width="15" height="26" rx="3" fill="#05070c" stroke="#39466a" stroke-width="1.6" transform="rotate(10 149 211)"/>';
   return '<svg viewBox="0 0 200 300" aria-hidden="true"><defs>' +
     '<linearGradient id="gShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".20"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".38"/></linearGradient>' +
-    '<radialGradient id="gEye" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#a3121a"/></radialGradient>' +
     '</defs><g class="fig">' + legs + torso + arms + prop + head + '</g></svg>';
 }
 
 var CHARACTERS = {
-  marcus:   { name: "MARCUS", suit: "#23232e", tie: "#b3202a" },
-  lena:     { name: "LENA", dress: "#1d5c3a", necklace: true, earrings: true },
-  vince:    { name: "VINCE", suit: "#1b2440", tie: "#9aa3b8", prop: "briefcase" },
-  don:      { name: "DON AURELIO", suit: "#101014", tie: "#f2c230", chain: true, pocket: true },
-  rosa:     { name: "ROSA", dress: "#6e1423", necklace: true, earrings: true },
-  carmine:  { name: "CARMINE", suit: "#cfc4ae", tie: "#101014", watch: true },
-  kowalski: { name: "MR. KOWALSKI", suit: "#2b2118", bowtie: true, apron: true },
-  pete:     { name: "OLD PETE", suit: "#3a3f4a", tie: "#5a6070" },
+  /* Outfits: John's fashion closet (fashion-closet.md), matched per character */
+  marcus:   { name: "MARCUS", suit: "#8a7a63", hood: "#77684f", pants: "#17171c", shoes: "#9c8a6d" },
+  lena:     { name: "LENA", dress: "#1d5c3a", cardigan: "#e6dcc4", necklace: true, earrings: true },
+  vince:    { name: "VINCE", suit: "#1b2440", webtie: true, prop: "briefcase", shoes: "#4a2f1d" },
+  don:      { name: "DON AURELIO", suit: "#0e0e12", shoulders: "wide", shirt: "#101014", tie: "#f2c230", buttons: true, chain: true, pocket: true },
+  rosa:     { name: "ROSA", dress: "#6e1423", belt: true, shoulderDots: true, necklace: true, earrings: true },
+  carmine:  { name: "CARMINE", suit: "#d8cdb4", shoulders: "xwide", turtleneck: true, watch: true },
+  kowalski: { name: "MR. KOWALSKI", suit: "#3a2c1c", plaid: true, bowtie: true, apron: true, shoes: "#4a2f1d" },
+  pete:     { name: "OLD PETE", suit: "#2e4a56", quilt: true, shirt: "#7a2e2e" },
   narr:     { name: "—" }
 };
 
