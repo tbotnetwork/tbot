@@ -109,9 +109,9 @@
 
   var gradeFilter = new PIXI.ColorMatrixFilter();
   gradeFilter.matrix = [
-    1.05, 0.00, 0.00, 0, 0.010,
-    0.00, 0.98, 0.00, 0, 0.004,
-    0.00, 0.00, 0.90, 0, -0.010,
+    1.02, 0.00, 0.00, 0, 0.012,
+    0.00, 1.01, 0.00, 0, 0.012,
+    0.00, 0.00, 1.00, 0, 0.010,
     0, 0, 0, 1, 0
   ];
 
@@ -140,14 +140,14 @@
 
     var lampGlow = new PIXI.Sprite(warmGlowTex);
     lampGlow.anchor.set(0.5); lampGlow.position.set(197, 238);
-    lampGlow.scale.set(2.4); lampGlow.alpha = 0.20; lampGlow.blendMode = PIXI.BLEND_MODES.ADD;
+    lampGlow.scale.set(2.4); lampGlow.alpha = 0.08; lampGlow.blendMode = PIXI.BLEND_MODES.ADD;
     world.addChild(lampGlow);
-    gsap.to(lampGlow, { alpha: 0.30, duration: 2.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(lampGlow, { alpha: 0.13, duration: 2.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
     var treeGlow = new PIXI.Sprite(warmGlowTex);
     treeGlow.anchor.set(0.5); treeGlow.position.set(398, 300);
-    treeGlow.scale.set(2.8); treeGlow.alpha = 0.16; treeGlow.blendMode = PIXI.BLEND_MODES.ADD;
+    treeGlow.scale.set(2.8); treeGlow.alpha = 0.07; treeGlow.blendMode = PIXI.BLEND_MODES.ADD;
     world.addChild(treeGlow);
-    gsap.to(treeGlow, { alpha: 0.26, duration: 1.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    gsap.to(treeGlow, { alpha: 0.12, duration: 1.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
 
     chair = new PIXI.Sprite(tex.chairEmpty);
     chair.anchor.set(0.5, 1);
