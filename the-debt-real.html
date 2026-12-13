@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>THE DEBT — A Christmas Mafia Choice Story</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; background:#07080d; overflow:hidden; font-family: Georgia, 'Times New Roman', serif; color:#e8e2d2; }
+  #app { height:100dvh; display:flex; flex-direction:column; background:radial-gradient(120% 100% at 50% 0%, #1c1410 0%, #07080d 70%); }
+
+  /* ---------- HUD ---------- */
+  #hud { flex:none; padding:8px 10px 6px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; background:rgba(10,8,6,.92); border-bottom:1px solid #3a2c14; z-index:30; }
+  .meter { display:flex; align-items:center; gap:7px; font-family:Arial, sans-serif; }
+  .meter label { font-size:11px; font-weight:bold; letter-spacing:1.5px; color:#cbbd93; }
+  .meter .bar { width:74px; height:9px; background:#241c10; border:1px solid #57451c; border-radius:5px; overflow:hidden; }
+  .meter .bar i { display:block; height:100%; width:50%; background:linear-gradient(90deg,#8a6d1f,#f2c230); transition:width .5s ease; }
+  #mHeat .bar i { background:linear-gradient(90deg,#7a1d12,#ec1c24); }
+  #mCash .bar i { background:linear-gradient(90deg,#1d5c2e,#57c46a); }
+  .meter .val { font-size:14px; font-weight:bold; color:#fff; min-width:24px; }
+  .meter .goal { font-size:11px; color:#9a8c6a; font-weight:bold; }
+  .meter.flash { animation:mflash .6s ease; } .meter.flash-bad { animation:mflashb .6s ease; }
+  @keyframes mflash { 0%{ filter:brightness(2);} 100%{ filter:brightness(1);} }
+  @keyframes mflashb { 0%{ filter:brightness(2) sepia(1) hue-rotate(-40deg);} 100%{ filter:brightness(1);} }
+  #giftrow { display:flex; gap:8px; margin-left:auto; }
+  .giftchip { font-family:Arial, sans-serif; font-size:12.5px; font-weight:bold; letter-spacing:1px; color:#ffd97a; background:rgba(179,32,42,.18); border:1px solid #b3202a; padding:5px 10px; border-radius:14px; display:flex; align-items:center; }
+  .giftchip b { color:#fff; font-size:14px; }
+  .giftchip.banked { background:rgba(242,194,48,.12); border-color:#8a6d1f; color:#f2c230; }
+  #voicerow { display:flex; gap:8px; }
+  #voiceBtn, #ccBtn { background:rgba(20,12,4,.9); border:1px solid #c9a227; color:#f5e6bd; font-size:12px; letter-spacing:1px; padding:8px 12px; border-radius:4px; font-family:Arial, sans-serif; font-weight:bold; cursor:pointer; min-height:38px; }
+  #voiceBtn:active, #ccBtn:active { background:#3a2a10; }
+
+  /* ---------- STAGE ---------- */
+  #stageWrap { position:relative; flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:0; }
+  #stageBox { position:relative; width:min(100vw, calc((100dvh - 210px) * 0.75)); height:min(calc(100dvh - 210px), calc(100vw / 0.75)); }
+  #stageBox canvas { display:block; width:100%; height:100%; touch-action:manipulation; }
+  #toast { position:absolute; top:12px; left:50%; transform:translate(-50%,-8px); background:rgba(12,10,4,.92); border:1.5px solid #f2c230; color:#ffe9a8; font-family:Arial, sans-serif; font-weight:bold; font-size:15px; letter-spacing:1px; padding:9px 16px; border-radius:20px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:25; white-space:nowrap; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #toast.bad { border-color:#ec1c24; color:#ffb3ab; }
+  #chapterCard { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(4,3,2,.72); z-index:26; }
+  #chapterCard.show { display:flex; }
+  #chapterCard .cc-in { text-align:center; }
+  #chapterCard h2 { font-size:44px; letter-spacing:8px; color:#f2c230; text-shadow:0 3px 14px #000; font-weight:normal; }
+  #choices { position:absolute; left:0; right:0; bottom:0; z-index:24; display:none; flex-direction:column; gap:9px; padding:14px 14px 16px; background:linear-gradient(to top, rgba(5,3,1,.94) 60%, rgba(5,3,1,0)); }
+  #choices.show { display:flex; }
+  .choice-btn { width:100%; min-height:58px; background:linear-gradient(180deg,#2a2118,#1a130b); border:2px solid #c9a227; color:#fff; font-family:Arial, sans-serif; font-size:17.5px; font-weight:bold; line-height:1.3; padding:10px 14px; border-radius:10px; cursor:pointer; text-align:left; box-shadow:0 4px 0 #0c0803; }
+  .choice-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #0c0803; }
+  .choice-btn .csub { display:block; font-size:13px; font-weight:600; color:#cbbd93; margin-top:3px; }
+  .choice-btn.locked { opacity:.45; border-color:#5a4a28; cursor:default; box-shadow:none; }
+  .choice-btn.locked .csub { color:#ff9d94; }
+
+  /* ---------- DIALOGUE ---------- */
+  #dialogue { flex:none; position:relative; padding:10px 16px 16px; background:linear-gradient(to top, rgba(5,3,1,.96) 55%, rgba(5,3,1,.88)); border-top:1px solid #3a2c14; cursor:pointer; z-index:30; }
+  #nameplate { color:#f2c230; font-size:18px; letter-spacing:4px; text-shadow:0 2px 8px #000; min-height:23px; }
+  #nameplate.narr { color:#cfc4a8; font-size:13.5px; letter-spacing:3px; font-style:italic; }
+  #speakUI { display:flex; gap:3px; height:15px; align-items:flex-end; opacity:0; transition:opacity .25s; margin-top:2px; }
+  #speakUI.on { opacity:1; }
+  #speakUI span { display:block; width:4px; background:#ec1c24; border-radius:2px; animation:eq .5s ease-in-out infinite alternate; }
+  #speakUI span:nth-child(1){ height:40%; } #speakUI span:nth-child(2){ height:90%; animation-delay:.12s; }
+  #speakUI span:nth-child(3){ height:60%; animation-delay:.24s; } #speakUI span:nth-child(4){ height:100%; animation-delay:.06s; }
+  #speakUI span:nth-child(5){ height:50%; animation-delay:.18s; }
+  @keyframes eq { from { transform:scaleY(.35); } to { transform:scaleY(1); } }
+  #captionBar { display:none; margin-top:7px; background:rgba(0,0,0,.85); color:#ffe14d; font-family:Arial, sans-serif; font-size:16.5px; font-weight:bold; line-height:1.42; text-align:left; padding:8px 12px; border-radius:6px; border:1px solid rgba(201,162,39,.55); }
+  #captionBar.show { display:block; }
+  #dlgHint { position:absolute; right:14px; top:10px; font-family:Arial, sans-serif; font-size:11.5px; color:#9a8c6a; font-weight:bold; letter-spacing:1.5px; animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+
+  /* ---------- SCREENS ---------- */
+  .screen { position:absolute; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:26px 22px; overflow-y:auto; background:radial-gradient(120% 90% at 50% 0%, #241a10 0%, #0b0906 78%); }
+  .screen.show { display:flex; }
+  .title-kicker { font-family:Arial, sans-serif; font-weight:bold; letter-spacing:5px; color:#ff5b4d; font-size:15px; margin-bottom:2px; }
+  h1.title { font-size:clamp(52px, 15vw, 76px); letter-spacing:6px; color:#fff; font-weight:normal; text-shadow:0 4px 22px rgba(0,0,0,.8); }
+  .title-sub { font-family:Arial, sans-serif; letter-spacing:3.5px; color:#f2c230; font-size:14.5px; font-weight:bold; margin-top:2px; }
+  .mini-cast { display:flex; gap:6px; justify-content:center; margin-top:16px; }
+  .mini-cast img { height:104px; width:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+  .prize-note { margin:18px 0 6px; background:rgba(242,194,48,.12); border:1.5px dashed #f2c230; color:#ffe9a8; border-radius:12px; padding:11px 15px; font-size:15.5px; font-weight:600; line-height:1.45; max-width:420px; font-family:Arial, sans-serif; }
+  .big-btn { width:100%; max-width:400px; min-height:58px; margin-top:12px; border-radius:12px; font-family:Arial, sans-serif; font-size:19px; font-weight:bold; letter-spacing:1.5px; cursor:pointer; padding:10px 16px; }
+  .big-btn.primary { background:linear-gradient(180deg,#d42b35,#a11822); color:#fff; border:2px solid #ff8a7a; box-shadow:0 5px 0 #5d0d13; }
+  .big-btn.primary:active { transform:translateY(3px); box-shadow:0 2px 0 #5d0d13; }
+  .big-btn.ghost { background:#171b30; color:#e8e2d2; border:2px solid #4a507a; box-shadow:0 4px 0 #0c0e1a; }
+  .big-btn.ghost:active { transform:translateY(2px); }
+  #endScreen { background:radial-gradient(120% 90% at 50% 0%, #14261a 0%, #0b0906 70%); justify-content:flex-start; padding-top:32px; }
+  #endScreen h2 { font-size:clamp(34px, 10vw, 48px); letter-spacing:2.5px; color:#fff; font-weight:normal; }
+  .end-gifts { color:#ff5b4d; font-size:26px; letter-spacing:2px; margin-top:12px; font-family:Arial, sans-serif; font-weight:bold; }
+  .end-gifts b { font-size:52px; color:#fff; }
+  .end-banked { color:#f2c230; font-size:19px; letter-spacing:2px; font-family:Arial, sans-serif; font-weight:bold; }
+  .end-meters { display:flex; gap:10px; margin:14px 0 2px; flex-wrap:wrap; justify-content:center; }
+  .end-meters .em { background:#171b30; border:1px solid #3a3f5e; border-radius:10px; padding:8px 14px; font-weight:700; font-size:16px; font-family:Arial, sans-serif; }
+  .end-meters .em span { display:block; font-weight:400; letter-spacing:1.5px; font-size:12px; color:#9d97a8; }
+  #goalLine { font-size:16px; font-weight:700; color:#ffd97a; margin-top:10px; max-width:430px; line-height:1.45; font-family:Arial, sans-serif; }
+  .name-row { display:flex; gap:9px; width:100%; max-width:400px; margin-top:16px; }
+  .name-row input { flex:1; min-height:54px; border-radius:12px; border:2px solid #4a507a; background:#0d0f1a; color:#fff; font-size:18px; font-weight:600; padding:10px 14px; min-width:0; font-family:Arial, sans-serif; }
+  .name-row button { flex:none; min-height:54px; border-radius:12px; border:1.5px solid #ffd97a; background:#b3202a; color:#fff; font-size:17px; font-weight:bold; letter-spacing:1px; padding:8px 16px; cursor:pointer; font-family:Arial, sans-serif; }
+  #bankedMsg { font-size:15px; color:#8fe3a0; font-weight:700; min-height:20px; margin-top:7px; font-family:Arial, sans-serif; }
+
+  /* ---------- SCOREBOOK ---------- */
+  #scoreModal { position:absolute; inset:0; z-index:50; display:none; align-items:center; justify-content:center; background:rgba(3,4,8,.85); padding:18px; }
+  #scoreModal.show { display:flex; }
+  .score-card { width:100%; max-width:430px; max-height:82dvh; overflow-y:auto; background:linear-gradient(180deg,#181b30,#0e101d); border:2px solid #f2c230; border-radius:16px; padding:20px 18px; }
+  .score-card h3 { font-size:30px; letter-spacing:2.5px; text-align:center; color:#fff; font-weight:normal; }
+  .score-card .sc-note { text-align:center; color:#ffd97a; font-size:14px; font-weight:600; margin-bottom:12px; line-height:1.45; font-family:Arial, sans-serif; }
+  .score-row { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; background:#12152a; margin-bottom:6px; font-size:16.5px; font-family:Arial, sans-serif; }
+  .score-row .rank { font-size:19px; width:30px; text-align:center; color:#9d97a8; flex:none; font-weight:bold; }
+  .score-row.top .rank { color:#f2c230; }
+  .score-row .nm { flex:1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+  .score-row .gf { font-weight:700; color:#ff5b4d; white-space:nowrap; }
+  .score-row .ht { color:#9d97a8; font-size:13px; font-weight:600; white-space:nowrap; }
+  .score-empty { text-align:center; color:#9d97a8; font-size:15.5px; padding:16px 0; line-height:1.5; font-family:Arial, sans-serif; }
+  #fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:#f5e6bd; text-align:center; padding:30px; font-size:16px; line-height:1.5; z-index:60; font-family:Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="meter" id="mLoyalty"><label>LOYALTY</label><div class="bar"><i id="barLoyalty"></i></div><span class="val" id="valLoyalty">50</span></div>
+    <div class="meter" id="mHeat"><label>HEAT</label><div class="bar"><i id="barHeat"></i></div><span class="val" id="valHeat">5</span></div>
+    <div class="meter cash" id="mCash"><label>GIFT FUND</label><div class="bar"><i id="barCash"></i></div><span class="val" id="valCash">$40</span><span class="goal">goal $500</span></div>
+    <div id="giftrow">
+      <div class="giftchip">GIFTS&nbsp;<b id="valGifts">0</b></div>
+      <div class="giftchip banked">BANKED&nbsp;<b id="valBanked">0</b></div>
+    </div>
+    <div id="voicerow"><button id="voiceBtn" type="button">VOICE: ON</button><button id="ccBtn" type="button">CC: ON</button></div>
+  </header>
+
+  <div id="stageWrap">
+    <div id="stageBox"></div>
+    <div id="toast"></div>
+    <div id="chapterCard"><div class="cc-in"><h2 id="ccTitle">CHAPTER 1</h2></div></div>
+    <div id="choices"></div>
+  </div>
+
+  <div id="dialogue">
+    <div id="nameplate">THE DEBT</div>
+    <div id="speakUI"><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="captionBar" aria-live="polite"></div>
+    <div id="dlgHint">TAP TO CONTINUE ▾</div>
+  </div>
+
+  <div class="screen show" id="titleScreen">
+    <div class="title-kicker">TBOT PRESENTS</div>
+    <h1 class="title">THE DEBT</h1>
+    <div class="title-sub">A CHRISTMAS MAFIA CHOICE STORY</div>
+    <div class="mini-cast" id="miniCast"></div>
+    <div class="prize-note">$10 PRIZE TUESDAY — most gifts banked wins. Every run adds up — keep playing, keep stacking gifts.</div>
+    <button class="big-btn primary" id="startBtn">START CHAPTER 1</button>
+    <button class="big-btn ghost" id="scoreBtnTitle">SCOREBOOK</button>
+  </div>
+
+  <div class="screen" id="endScreen">
+    <div class="title-kicker">THE DEBT</div>
+    <h2>CHAPTER 1 COMPLETE</h2>
+    <div class="end-gifts">GIFTS THIS RUN&nbsp; <b id="endGifts">0</b></div>
+    <div class="end-banked">TOTAL BANKED: <span id="endBanked">0</span></div>
+    <div class="end-meters">
+      <div class="em"><span>LOYALTY</span><b id="endLoyalty">0</b></div>
+      <div class="em"><span>HEAT</span><b id="endHeat">0</b></div>
+      <div class="em"><span>GIFT FUND LEFT</span><b id="endCash">$0</b></div>
+    </div>
+    <div id="goalLine"></div>
+    <div class="name-row">
+      <input id="nameInput" type="text" maxlength="18" placeholder="Your name for the board" autocomplete="off" />
+      <button id="bankBtn">BANK GIFTS</button>
+    </div>
+    <div id="bankedMsg"></div>
+    <button class="big-btn primary" id="replayBtn">PLAY AGAIN — STACK MORE GIFTS</button>
+    <button class="big-btn ghost" id="scoreBtnEnd">SCOREBOOK</button>
+    <p style="color:#9d97a8;font-size:14.5px;font-weight:600;margin-top:14px;font-family:Arial,sans-serif">The most gifts banked by Tuesday wins the $10 prize.</p>
+  </div>
+
+  <div id="scoreModal">
+    <div class="score-card">
+      <h3>SCOREBOOK</h3>
+      <div class="sc-note">$10 prize Tuesday — most gifts banked wins.<br/>Ties break on lowest Heat, then earliest entry.</div>
+      <div id="scoreList"></div>
+      <button class="big-btn ghost" id="scoreClose" style="margin-top:12px">CLOSE</button>
+    </div>
+  </div>
+
+  <div id="fallback">THE DEBT needs WebGL and the PixiJS / GSAP libraries from CDN.<br>Check your connection and reload.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.2/pixi.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+"use strict";
+/* ================= CHARACTERS (names for the nameplate) ================= */
+var CHARACTERS = {
+  marcus:   { name: "MARCUS" },
+  lena:     { name: "LENA" },
+  vince:    { name: "VINCE" },
+  don:      { name: "DON AURELIO" },
+  rosa:     { name: "ROSA" },
+  carmine:  { name: "CARMINE" },
+  kowalski: { name: "MR. KOWALSKI" },
+  pete:     { name: "OLD PETE" },
+  narr:     { name: "—" }
+};
+
+var GOAL = 500;
+var STORY = [
+  {
+    id: "b1", scene: "home", pan: "c", chapter: ["CHAPTER 1", "Sun City · Monday, December 18"],
+    cast: [{ id: "marcus", pos: "c", from: "l" }],
+    lines: [
+      { id: "b1-01", who: "narr", text: "Six days before Christmas. Cold over Sun City — a biting wind whipping down the frozen streets — and Marcus Delaney is counting the same forty dollars for the third time tonight." },
+      { id: "b1-02", who: "marcus", text: "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve — or June's bike and Theo's train go back on the shelf." },
+      { id: "b1-03", who: "marcus", text: "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November." }
+    ],
+    choices: [
+      { t: "Tell Lena the truth tonight", sub: "She deserves that much", fx: { loyalty: 2 },
+        lines: [
+          { id: "b1-04", who: "marcus", text: "I almost say it. The words get as far as my teeth — then Theo runs in asking if Santa knows our address." },
+          { id: "b1-05", who: "narr", text: "You smile, and you keep the secret one more night. But secrets have a way of finding work." }
+        ] },
+      { t: "Keep it quiet. Handle it yourself", sub: "One problem at a time", fx: { heat: 2 },
+        lines: [
+          { id: "b1-06", who: "narr", text: "You fold the layaway slip into your wallet like a prayer card. Whatever it takes — it happens outside this house." }
+        ] }
+    ]
+  },
+  {
+    id: "b2", scene: "street", pan: "l",
+    cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "r", from: "r" }],
+    lines: [
+      { id: "b2-01", who: "narr", text: "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family." },
+      { id: "b2-02", who: "vince", text: "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night." },
+      { id: "b2-03", who: "vince", text: "You'd be doing the family a favor. The family remembers favors." }
+    ],
+    choices: [
+      { t: "\"I'm in. When do I start?\"", sub: "No hesitation", fx: { loyalty: 6 },
+        lines: [
+          { id: "b2-04", who: "vince", text: "Tonight. And Marcus — eagerness looks good on a new man. The Don notices things like that." }
+        ] },
+      { t: "\"What's it pay? Exactly.\"", sub: "Business first", fx: {},
+        lines: [
+          { id: "b2-05", who: "vince", text: "Hundred and change a run, more when it's heavy. Enough to make Santa look generous — if you don't get cute." }
+        ] },
+      { t: "Take a $50 advance against tonight", sub: "+$50 now — he'll remember you asked", fx: { cash: 50, loyalty: -3 },
+        lines: [
+          { id: "b2-06", who: "vince", text: "He counts out fifty like he's peeling it off his own skin. \"Advances are debts, Marcus. Small ones. Pay it back in good driving.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b3", scene: "toystore", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "kowalski", pos: "r", from: "r" }],
+    lines: [
+      { id: "b3-01", who: "kowalski", text: "Mr. Delaney! Your layaway — the red bike for June, the wooden train for Theo. Five hundred even, due Christmas Eve. No extensions this year, I'm sorry." },
+      { id: "b3-02", who: "kowalski", text: "But that train? Last one in the store. I could take it off the layaway and sell it to you outright — sixty dollars, today only." }
+    ],
+    choices: [
+      { t: "Buy Theo's train now — $60", sub: "1 gift in hand, cash gone", gate: { m: "cash", op: ">=", v: 60, label: "Needs $60 in the Gift Fund" }, fx: { cash: -60, gifts: 1 },
+        lines: [
+          { id: "b3-03", who: "kowalski", text: "He wraps it in brown paper like it's made of gold. \"One down, Mr. Delaney. Santa's halfway there.\"" },
+          { id: "b3-04", who: "narr", text: "The train rides home under your coat, safe from the biting cold. One gift real. One to go — and the big one costs the most." }
+        ] },
+      { t: "Hold the cash. Keep the layaway whole", sub: "Cash is safety", fx: {},
+        lines: [
+          { id: "b3-05", who: "kowalski", text: "\"Suit yourself.\" He pats the train box like a dog he's sending back to the pound. \"Christmas Eve, Mr. Delaney. Not a day later.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b4", scene: "donhouse", pan: "r",
+    cast: [{ id: "marcus", pos: "l", from: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r", from: "r" }],
+    lines: [
+      { id: "b4-01", who: "narr", text: "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice." },
+      { id: "b4-02", who: "don", text: "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?" },
+      { id: "b4-03", who: "rosa", text: "Aurelio, let the man breathe. Marcus — I'm Rosa. Anyone who works this close to my husband, I like to know his face." },
+      { id: "b4-04", who: "don", text: "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..." }
+    ],
+    choices: [
+      { t: "\"You have my word, Don Aurelio.\"", sub: "Swear it plainly", fx: { loyalty: 10 },
+        lines: [
+          { id: "b4-05", who: "don", text: "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"" }
+        ] },
+      { t: "\"What's in the packages?\"", sub: "Ask the forbidden question", fx: { loyalty: -6, heat: 4 },
+        lines: [
+          { id: "b4-06", who: "don", text: "The room goes very quiet. Rosa studies her necklace. \"Christmas presents,\" the Don says at last. \"For people who've been... naughty.\"" }
+        ] },
+      { t: "Say nothing. Nod once", sub: "Let silence speak", fx: { loyalty: 4 },
+        lines: [
+          { id: "b4-07", who: "rosa", text: "Rosa smiles into her cup. \"Careful, this one. I like him.\" The Don nods, slow, like a deal just signed itself." }
+        ] }
+    ]
+  },
+  {
+    id: "b5", scene: "drive", pan: "c",
+    cast: [],
+    lines: [
+      { id: "b5-01", who: "narr", text: "The city slides past the windows — Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky." },
+      { id: "b5-02", who: "vince", text: "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple — if the road behaves." },
+      { id: "b5-03", who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
+    ],
+    choices: [
+      { t: "Take the shortcut past the precinct", sub: "Faster — but eyes everywhere", fx: { heat: 14, cash: 25 },
+        lines: [
+          { id: "b5-04", who: "narr", text: "You roll past two patrol cars with your heart in your throat. Vince laughs once, sharp. \"Bonus for the time you saved us. Don't make a habit of it.\"" }
+        ] },
+      { t: "Take the long, quiet way", sub: "Slow and invisible", fx: { heat: -4, loyalty: 3 },
+        lines: [
+          { id: "b5-05", who: "vince", text: "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b6", scene: "alley", pan: "l",
+    cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }],
+    lines: [
+      { id: "b6-01", who: "narr", text: "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
+      { id: "b6-02", who: "vince", text: "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty." }
+    ],
+    choices: [
+      { t: "Tell Vince about the watcher", sub: "Loyal eyes", fx: { loyalty: 8, cash: 120 },
+        lines: [
+          { id: "b6-03", who: "vince", text: "Vince doesn't turn around. \"I know. I counted him before you did — but you TOLD me. That's the difference between a driver and a liability.\" He pays you in full." }
+        ] },
+      { t: "Say nothing. Just drive", sub: "Not your business", fx: { cash: 120, heat: 6 },
+        lines: [
+          { id: "b6-04", who: "narr", text: "The money's in your pocket before the alley is. But all the way home, the rear-view mirror feels heavier than it should." }
+        ] },
+      { t: "Walk over and confront the watcher", sub: "Bold — maybe too bold", fx: { heat: 10, loyalty: 2, cash: 120 },
+        lines: [
+          { id: "b6-05", who: "narr", text: "He's gone before you're halfway — just his breath hanging in the frozen air. Vince grabs your arm. \"Never leave the car, Marcus. NEVER.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b7", scene: "donhouse", pan: "r",
+    cast: [{ id: "marcus", pos: "l" }, { id: "rosa", pos: "r", from: "r" }],
+    lines: [
+      { id: "b7-01", who: "narr", text: "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands." },
+      { id: "b7-02", who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
+      { id: "b7-03", who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
+    ],
+    choices: [
+      { t: "Take it quietly. Her secret stays hers", sub: "+$80, off the Don's books", fx: { cash: 80, heat: 5, loyalty: -4 },
+        lines: [
+          { id: "b7-04", who: "rosa", text: "She presses the envelope into your glove. \"Good man. Whatever's said about this family — some of us pay our debts before Christmas.\"" }
+        ] },
+      { t: "\"I can't run around the Don, Mrs. Marino\"", sub: "Refuse, politely", fx: { loyalty: 5 },
+        lines: [
+          { id: "b7-05", who: "rosa", text: "A pause. Then a laugh, low and real. \"Loyal AND polite. Careful, Marcus — in this house that's a dangerous combination.\" She keeps the envelope." }
+        ] },
+      { t: "Swear on your kids you'll keep it secret", sub: "Requires LOYALTY 55 — she only trusts proven men", gate: { m: "loyalty", op: ">=", v: 55, label: "Requires LOYALTY 55+" }, fx: { cash: 80, loyalty: 6 },
+        lines: [
+          { id: "b7-06", who: "rosa", text: "She searches your red eyes a long moment. \"On your children. Then it's sealed twice.\" The envelope — and her trust — change hands together." },
+          { id: "b7-07", who: "narr", text: "Whatever's in it rides light. What it means rides heavy: Rosa Marino now owes YOU." }
+        ] }
+    ]
+  },
+  {
+    id: "b8", scene: "toystore", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "kowalski", pos: "r" }],
+    lines: [
+      { id: "b8-01", who: "kowalski", text: "Back again! Now — June's bike. The red one, bell and basket. A hundred fifty, and I throw in the wrapping. Or these two — the doll and the game — ninety for the pair." },
+      { id: "b8-02", who: "kowalski", text: "Or you walk out with your money whole and your layaway where it sits. Santa's watching either way, Mr. Delaney." }
+    ],
+    choices: [
+      { t: "Buy June's bike — $150", sub: "The big one. 1 gift", gate: { m: "cash", op: ">=", v: 150, label: "Needs $150 in the Gift Fund" }, fx: { cash: -150, gifts: 1 },
+        lines: [
+          { id: "b8-03", who: "kowalski", text: "He rings the little bell himself, grinning. \"She's going to fly on this thing. Whatever you did for that money — tonight, it looks like love.\"" }
+        ] },
+      { t: "Buy the doll and the game — $90", sub: "Two gifts, smaller dent", gate: { m: "cash", op: ">=", v: 90, label: "Needs $90 in the Gift Fund" }, fx: { cash: -90, gifts: 2 },
+        lines: [
+          { id: "b8-04", who: "narr", text: "Two boxes, ribboned and real. The fund feels the hit — but Christmas morning just got twice as loud." }
+        ] },
+      { t: "Keep every dollar. Finish the layaway later", sub: "Cash is armor", fx: {},
+        lines: [
+          { id: "b8-05", who: "kowalski", text: "\"Armor,\" he mutters, \"is heavy to carry into Christmas.\" He turns the CLOSED sign a little early tonight." }
+        ] }
+    ]
+  },
+  {
+    id: "b9", scene: "lot", pan: "l",
+    cast: [{ id: "marcus", pos: "l" }, { id: "carmine", pos: "r", from: "r" }],
+    lines: [
+      { id: "b9-01", who: "narr", text: "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold — Carmine, who runs the east side for people who are NOT the Marinos." },
+      { id: "b9-02", who: "carmine", text: "The Don's new driver. I hear you're good, and I hear you're broke — dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays." },
+      { id: "b9-03", who: "carmine", text: "He's got you running errands. I'd have you running the road." }
+    ],
+    choices: [
+      { t: "\"I drive for the Marinos. Only the Marinos.\"", sub: "Draw the line", fx: { loyalty: 10 },
+        lines: [
+          { id: "b9-04", who: "carmine", text: "He smiles like you passed a test he set. \"Loyal. Broke and loyal. Aurelio always did shop in the discount aisle.\" He melts into the dark." }
+        ] },
+      { t: "Hear him out — information is free", sub: "Listen, promise nothing", fx: { heat: 5 },
+        lines: [
+          { id: "b9-05", who: "carmine", text: "\"Christmas Eve. A warehouse on the river. One trunk, one hour, six hundred dollars.\" He watches you not say no. \"Think about June's bike, driver.\"" },
+          { id: "b9-06", who: "narr", text: "He knows about the bike. He knows about the BIKE. The shiver down your back suddenly has nothing to do with the cold." }
+        ] },
+      { t: "\"Freeze, Carmine\" — send him off loud", sub: "Requires LOYALTY 60 — the Don's men talk like this", gate: { m: "loyalty", op: ">=", v: 60, label: "Requires LOYALTY 60+" }, fx: { loyalty: 6, heat: 8 },
+        lines: [
+          { id: "b9-07", who: "narr", text: "Your voice carries across the whole lot. Carmine raises both gloves, delighted. \"Oh, he's HOUSEBROKEN. Tell Aurelio his dog barks.\" Word of this will reach the Don by morning — the good kind of word." }
+        ] }
+    ]
+  },
+  {
+    id: "b10", scene: "street", pan: "r",
+    cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }, { id: "pete", pos: "r", from: "r" }],
+    lines: [
+      { id: "b10-01", who: "narr", text: "Friday: a collection. Old Pete's deli owes the family for 'protection' — and Pete is counting the register with shaking gloves." },
+      { id: "b10-02", who: "pete", text: "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business—" },
+      { id: "b10-03", who: "vince", text: "Vince says nothing. This part, apparently, is YOUR job to finish." }
+    ],
+    choices: [
+      { t: "Take the sixty and the toys off his shelf", sub: "2 gifts — the Don gets his sixty", fx: { cash: 60, gifts: 2, loyalty: 3 },
+        lines: [
+          { id: "b10-04", who: "pete", text: "He wraps a doll and a toy truck like they're made of glass. \"For your kids,\" he whispers. \"Tell them Santa has... subcontractors.\"" },
+          { id: "b10-05", who: "narr", text: "It isn't mercy and it isn't theft. In this neighborhood, in December, it's something in between with a ribbon on it." }
+        ] },
+      { t: "Take the full hundred — empty the register", sub: "The family's money is the family's money", fx: { cash: 100, loyalty: 8, heat: 4 },
+        lines: [
+          { id: "b10-06", who: "pete", text: "He doesn't argue. He just looks at the empty drawer a long time, like it's a grave he dug himself." },
+          { id: "b10-07", who: "vince", text: "\"Cold,\" Vince says in the car, and you can't tell if it's the weather or a review." }
+        ] },
+      { t: "Cover Pete's forty from your own fund", sub: "-$40 — Pete never knows", gate: { m: "cash", op: ">=", v: 40, label: "Needs $40 in the Gift Fund" }, fx: { cash: -40, loyalty: -5 },
+        lines: [
+          { id: "b10-08", who: "narr", text: "Vince watches you slide your own bills into the envelope and seal Pete's debt whole. \"The Don gets his hundred,\" he says slowly. \"What YOU are... I'm still deciding.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b11", scene: "drive", pan: "c",
+    cast: [],
+    lines: [
+      { id: "b11-01", who: "narr", text: "Friday night, the last run of the week — and in the mirror, headlights that have matched your last four turns." },
+      { id: "b11-02", who: "vince", text: "Don't look. Looking is how they know you know. Could be a patrol, could be Carmine's people. Either way, driver — the next thirty seconds are yours." }
+    ],
+    choices: [
+      { t: "Lose them through the frozen alleys", sub: "Requires HEAT 55 or less — a cool car can vanish", gate: { m: "heat", op: "<=", v: 55, label: "Requires HEAT 55 or less" }, fx: { heat: -6, loyalty: 4 },
+        lines: [
+          { id: "b11-03", who: "narr", text: "Two alleys, one dark underpass, lights off for a single held breath — and the mirror is empty. Vince exhales. \"You drive like you were born in this city.\"" }
+        ] },
+      { t: "Pull over. Hands visible. Be nobody", sub: "Let them look all they want", fx: { heat: 8 },
+        lines: [
+          { id: "b11-04", who: "narr", text: "The car slows beside you — one long look through the glass — and rolls on into the cold dark." }
+        ],
+        alt: { when: "heat>60", lines: [
+          { id: "b11-05", who: "narr", text: "The car doesn't just look. It follows you six more blocks, close enough to read the frost on your plates, before it peels away. Vince is silent the whole way home. Your name may be in a notebook now." },
+          { id: "b11-06", who: "vince", text: "\"You're getting warm, Marcus. Warm men melt.\"" }
+        ] } },
+      { t: "Ditch the car. Walk home through the freezing streets", sub: "-$40 cab fare for Vince, zero trail", fx: { cash: -40, heat: -10 },
+        lines: [
+          { id: "b11-07", who: "narr", text: "You leave the car sleeping in the frozen dark and walk. Four miles of Christmas lights and frozen gloves — and not one headlight behind you." }
+        ] }
+    ]
+  },
+  {
+    id: "b12", scene: "home", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "lena", pos: "r", from: "r" }],
+    lines: [
+      { id: "b12-01", who: "narr", text: "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can — like a locked door she's tired of knocking on." },
+      { id: "b12-02", who: "lena", text: "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me." },
+      { id: "b12-03", who: "marcus", text: "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas." }
+    ],
+    choices: [
+      { t: "Tell her everything — the Don, the runs, all of it", sub: "The truth, whole", fx: { loyalty: -3, heat: -3 },
+        lines: [
+          { id: "b12-04", who: "lena", text: "She's quiet a long time. Then: \"One more night. Then you come home and you STAY home. The kids need a father more than a bike, Marcus.\"" },
+          { id: "b12-05", who: "narr", text: "The secret's weight moves from one pair of shoulders to two. It doesn't get lighter. It gets shared." }
+        ] },
+      { t: "\"Extra shifts. Don't ask me to lie better than that\"", sub: "Half a truth", fx: { heat: 3 },
+        lines: [
+          { id: "b12-06", who: "lena", text: "\"Extra shifts,\" she repeats, and kisses your crest like she's memorizing it. \"Then shift yourself home safe tomorrow night. That's the whole job.\"" }
+        ] }
+    ]
+  },
+  {
+    id: "b13", scene: "donhouse", pan: "c",
+    cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r" }],
+    lines: [
+      { id: "b13-01", who: "narr", text: "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso — and Don Aurelio is holding one last envelope, thick as a brick." },
+      { id: "b13-02", who: "don", text: "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road — everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway." },
+      { id: "b13-03", who: "rosa", text: "Aurelio. It's Christmas Eve. His children are waiting up for Santa — send Vince. Send ANYONE." },
+      { id: "b13-04", who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
+    ],
+    choices: [
+      { t: "Take the job. Christmas morning is worth it", sub: "+$300 — into the cold, into the fire", fx: { cash: 300, heat: 15, loyalty: 8 }, end: "taken",
+        lines: [
+          { id: "b13-05", who: "marcus", text: "I take the envelope. It's heavier than money should be." },
+          { id: "b13-06", who: "narr", text: "Outside, the cold is biting harder. The car is warm. The river road is waiting — and somewhere on it, so is Carmine." }
+        ] },
+      { t: "Walk away. Be home for your kids", sub: "Short on money. Long on everything else", fx: { loyalty: -8, heat: -5 }, end: "walked",
+        lines: [
+          { id: "b13-07", who: "don", text: "The Don studies you — then, slowly, nods. \"A man who knows what the money is FOR. Rare. Go home, Marcus. Merry Christmas.\"" },
+          { id: "b13-08", who: "narr", text: "You walk out into the freezing night with empty gloves and a light heart. Behind you, the phone in the Don's study begins to ring..." }
+        ] },
+      { t: "Ask the Don for an advance instead — no job", sub: "Requires LOYALTY 70 — only a trusted man may ask", gate: { m: "loyalty", op: ">=", v: 70, label: "Requires LOYALTY 70+" }, fx: { cash: 150, loyalty: -4 }, end: "advance",
+        lines: [
+          { id: "b13-09", who: "don", text: "Silence. Then the Don laughs — a real one, surprised out of him. \"In twenty years, no driver ever just ASKED.\" He counts out half the envelope. \"For the children. Consider it a Christmas tradition we're starting.\"" },
+          { id: "b13-10", who: "narr", text: "You drive home through the quiet frozen streets, pockets full, hands clean. But men who owe the Don favors... get collected from. Another night." }
+        ] }
+    ]
+  }
+];
+
+
+var $ = function (id) { return document.getElementById(id); };
+var state, beatIdx = 0, lineIdx = 0, curLines = [], typing = false, typeTimer = null, fullText = "", mode = "lines", bankedThisRun = false;
+
+function resetState() {
+  state = { loyalty: 50, heat: 5, cash: 40, gifts: 0, earned: 0 };
+  beatIdx = 0; bankedThisRun = false;
+}
+function clampState() {
+  state.loyalty = Math.max(0, Math.min(100, state.loyalty));
+  state.heat = Math.max(0, Math.min(100, state.heat));
+  state.cash = Math.max(0, state.cash);
+  state.gifts = Math.max(0, state.gifts);
+}
+function updateHUD(flash) {
+  $("barLoyalty").style.width = state.loyalty + "%";
+  $("valLoyalty").textContent = state.loyalty;
+  $("barHeat").style.width = state.heat + "%";
+  $("valHeat").textContent = state.heat;
+  $("barCash").style.width = Math.min(100, state.cash / GOAL * 100) + "%";
+  $("valCash").textContent = "$" + state.cash;
+  $("valGifts").textContent = state.gifts;
+  $("valBanked").textContent = bankedTotal();
+  if (flash) flash.forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.classList.remove("flash", "flash-bad"); void el.offsetWidth;
+    el.classList.add(id === "mHeat" ? "flash-bad" : "flash");
+  });
+}
+function showToast(fx) {
+  var parts = [];
+  if (fx.loyalty) parts.push("LOYALTY " + (fx.loyalty > 0 ? "+" : "") + fx.loyalty);
+  if (fx.heat) parts.push("HEAT " + (fx.heat > 0 ? "+" : "") + fx.heat);
+  if (fx.cash) parts.push((fx.cash > 0 ? "+$" : "-$") + Math.abs(fx.cash));
+  if (fx.gifts) parts.push("+" + fx.gifts + (fx.gifts === 1 ? " GIFT" : " GIFTS"));
+  if (!parts.length) return;
+  var t = $("toast");
+  t.textContent = parts.join("  ·  ");
+  t.classList.toggle("bad", (fx.heat || 0) >= 10 || (fx.loyalty || 0) <= -6);
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(function () { t.classList.remove("show"); }, 2100);
+}
+
+
+/* ---------- voice (Web Speech API, iOS-hardened) ----------
+   Dialogue is SPOKEN, never rendered as text. Each character gets a
+   distinct treatment: a different available system voice where the
+   device offers several, plus its own pitch/rate.
+   iOS Safari failure modes addressed here:
+   - the synthesizer often sits PAUSED -> resume() before every speak and
+     on a watchdog while our line is playing;
+   - an utterance spoken in the same task as cancel() is silently dropped
+     -> cancel-then-speak is deferred ~60ms (the first line of the session
+     speaks synchronously inside the tap handler, with no cancel);
+   - voices load async -> the voice is picked from a FRESH getVoices()
+     list at speak time, so an assigned voice always actually exists;
+     if the list is still empty we speak with the default voice;
+   - long utterances stall -> lines are chunked to sentence-sized pieces;
+   - failures must not be silent -> a real utterance error (or no
+     speechSynthesis at all) shows SOUND UNAVAILABLE in the hint area. */
+var voiceOn = true, charVoices = {};
+var VOICE_TREAT = {
+  marcus:   { pitch: 0.9,  rate: 0.98 },
+  lena:     { pitch: 1.25, rate: 1.0 },
+  vince:    { pitch: 0.72, rate: 0.94 },
+  don:      { pitch: 0.5,  rate: 0.8 },
+  rosa:     { pitch: 1.4,  rate: 0.96 },
+  carmine:  { pitch: 1.02, rate: 1.06 },
+  kowalski: { pitch: 1.12, rate: 0.9 },
+  pete:     { pitch: 0.8,  rate: 0.86 },
+  narr:     { pitch: 1.0,  rate: 1.0 }
+};
+var speakSeq = 0;          /* generation token: invalidates stale callbacks */
+var speechUnlocked = false;
+var unlockDone = false;
+var soundBroken = false;
+var resumeTimer = null;
+
+/* ---------- closed captions (accessibility layer) ----------
+   Captions mirror the voice system 1:1: every speakLine() call sets the
+   caption to that line's exact text, shown until the next line starts.
+   Captions are INDEPENDENT of the voice toggle — VOICE OFF must not hide
+   them (they exist for a device whose speech stays silent). CC OFF hides
+   captions only; the stored line is kept so CC ON restores it. */
+var ccOn = true, ccText = "";
+function setCaption(text) {
+  ccText = text || "";
+  var bar = $("captionBar"); if (!bar) return;
+  bar.textContent = ccText;
+  bar.classList.toggle("show", !!(ccOn && ccText));
+}
+function clearCaption() {
+  ccText = "";
+  var bar = $("captionBar"); if (!bar) return;
+  bar.textContent = "";
+  bar.classList.remove("show");
+}
+function setCC(on) {
+  ccOn = on;
+  var b = $("ccBtn"); if (b) b.textContent = on ? "CC: ON" : "CC: OFF";
+  var bar = $("captionBar"); if (!bar) return;
+  bar.classList.toggle("show", !!(on && ccText));
+}
+
+function setHint(t) {
+  var h = $("dlgHint"); if (!h) return;
+  h.textContent = soundBroken ? "SOUND UNAVAILABLE ON THIS DEVICE" : t;
+}
+function soundUnavailable() {
+  if (soundBroken) return; soundBroken = true;
+  var h = $("dlgHint");
+  if (h) { h.textContent = "SOUND UNAVAILABLE ON THIS DEVICE"; h.style.animation = "none"; h.style.color = "#ff7a6b"; }
+  var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  if (window.console && console.error) console.error("[the-debt] speech unavailable on this device");
+}
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices();
+  if (!vs.length) return;
+  var en = vs.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
+  var pool = en.length ? en : vs;
+  var order = ["don", "vince", "marcus", "pete", "carmine", "kowalski", "narr", "lena", "rosa"];
+  order.forEach(function (id, i) { charVoices[id] = pool[i % pool.length]; });
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+  if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", loadVoices);
+} else {
+  /* No synth on this device: NOT "sound unavailable" — recorded court-voice
+     MP3s are the primary path. soundUnavailable() fires only if a line's
+     MP3 fails AND the synth fallback is reached without speechSynthesis. */
+}
+/* Pick from a fresh list at speak time: a returned voice is guaranteed to
+   exist on this device right now. Returns null -> default voice. */
+function pickVoice(who) {
+  if (!("speechSynthesis" in window)) return null;
+  var vs = speechSynthesis.getVoices();
+  if (!vs.length) return null;
+  var en = vs.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
+  var pool = en.length ? en : vs;
+  var order = ["don", "vince", "marcus", "pete", "carmine", "kowalski", "narr", "lena", "rosa"];
+  var i = order.indexOf(who); if (i < 0) i = order.indexOf("narr");
+  return pool[i % pool.length];
+}
+function unlockSpeech() {
+  if (!("speechSynthesis" in window)) { return; }   /* synth absent is not "sound unavailable" while recorded audio can still play */
+  loadVoices();
+  try { speechSynthesis.resume(); } catch (e) {}
+  if (unlockDone) return; unlockDone = true;
+  try { var wu = new SpeechSynthesisUtterance(" "); wu.volume = 0; speechSynthesis.speak(wu); } catch (e) {}
+}
+function stopResumeWatch() { if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; } }
+function startResumeWatch(token) {
+  stopResumeWatch();
+  resumeTimer = setInterval(function () {
+    if (token !== speakSeq || !("speechSynthesis" in window)) { stopResumeWatch(); return; }
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      try { speechSynthesis.resume(); } catch (e) {}
+    } else stopResumeWatch();
+  }, 1000);
+}
+function stopSpeak() {
+  speakSeq++;
+  stopLineAudio();
+  stopResumeWatch();
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+}
+function chunkText(text) {
+  var parts = text.match(/[^.!?…]+[.!?…]*["']?\s*/g) || [text];
+  var chunks = [], cur = "";
+  parts.forEach(function (p) {
+    if (!cur || (cur + p).length <= 170) { cur += p; }
+    else { chunks.push(cur); cur = p; }
+  });
+  if (cur.trim()) chunks.push(cur);
+  var out = [];
+  chunks.forEach(function (c) {
+    c = c.trim();
+    while (c.length > 180) {
+      var cut = c.lastIndexOf(" ", 180);
+      if (cut < 60) cut = 180;
+      out.push(c.slice(0, cut).trim());
+      c = c.slice(cut).trim();
+    }
+    if (c) out.push(c);
+  });
+  return out.length ? out : [text];
+}
+/* ---------- recorded court-voice audio (primary speak path) ----------
+   Every script line carries its manifest id; the recording lives at
+   audio/<id>.mp3 next to this page. One reusable element plays them.
+   Speaking indicator + breath vapor key off play/ended. If a recording
+   errors, the hardened speechSynthesis block below speaks that line;
+   "SOUND UNAVAILABLE" appears only if both paths fail. */
+var lineAudio = new Audio();
+lineAudio.preload = "auto";
+var preloadAudio = new Audio();
+preloadAudio.preload = "auto";
+var audioSeq = 0;            /* generation token for the audio element */
+var audioLine = null;        /* line the element is currently playing */
+var audioPrimed = false;
+
+function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3?v=20261213b" : null; }
+
+function stopLineAudio() {
+  audioSeq++;
+  audioLine = null;
+  try { lineAudio.pause(); } catch (e) {}
+}
+function onAudioFailed(line) {
+  if (!line || audioLine !== line) return;
+  audioLine = null;
+  var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  if (!voiceOn) return;
+  speakViaSynth(line);   /* recorded file failed -> synth fallback for this line */
+}
+lineAudio.addEventListener("playing", function () {
+  if (!audioLine) return;
+  var ui = $("speakUI"); if (ui) ui.classList.add("on");
+});
+lineAudio.addEventListener("ended", function () {
+  if (!audioLine) return;
+  var who = audioLine.who;
+  audioLine = null;
+  var ui = $("speakUI"); if (ui) ui.classList.remove("on");
+  var el = castEls[who];
+  if (el) el.classList.remove("speaking");   /* gestures + fast breath vapor rest */
+});
+lineAudio.addEventListener("error", function () {
+  if (!audioLine) return;
+  if (lineAudio.src.indexOf(audioFileFor(audioLine)) < 0) return;   /* stale load */
+  onAudioFailed(audioLine);
+});
+function playLineAudio(line) {
+  var token = ++audioSeq;
+  audioLine = line;
+  var ui = $("speakUI"); if (ui) ui.classList.add("on");
+  lineAudio.muted = false;   /* in case priming left it muted */
+  try { lineAudio.src = audioFileFor(line); } catch (e) { onAudioFailed(line); return; }
+  var p = null;
+  try { p = lineAudio.play(); } catch (e) { onAudioFailed(line); return; }
+  if (p && p.catch) p.catch(function () { if (token === audioSeq) onAudioFailed(line); });
+}
+/* iOS only lets an element play programmatically after it has played
+   inside a user gesture — prime it (muted) on the first pointerdown so
+   lines reached via timers (chapter cards) still sound. */
+function primeLineAudio() {
+  if (audioPrimed) return; audioPrimed = true;
+  var first = STORY[0] && STORY[0].lines && STORY[0].lines[0];
+  if (!audioFileFor(first)) return;
+  var token = audioSeq;
+  lineAudio.muted = true;
+  try { lineAudio.src = audioFileFor(first); } catch (e) { lineAudio.muted = false; return; }
+  var p = null;
+  try { p = lineAudio.play(); } catch (e) {}
+  function done() {
+    lineAudio.muted = false;
+    if (token === audioSeq && !audioLine) { try { lineAudio.pause(); lineAudio.currentTime = 0; } catch (e) {} }
+  }
+  if (p && p.then) p.then(done, done); else done();
+}
+function speakLine(line) {
+  setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
+  if (!voiceOn) { var ui = $("speakUI"); if (ui) ui.classList.remove("on"); return; }
+  if (audioFileFor(line)) { playLineAudio(line); return; }
+  speakViaSynth(line);
+}
+function speakViaSynth(line) {
+  var ui = $("speakUI");
+  if (ui) ui.classList.add("on");
+  setCaption(line.text);   /* caption every spoken line — even with VOICE OFF */
+  if (!voiceOn) return;
+  if (!("speechSynthesis" in window)) { soundUnavailable(); return; }
+  var token = ++speakSeq;
+  stopResumeWatch();
+  var chunks = chunkText(line.text);
+  var voice = pickVoice(line.who);
+  var t = VOICE_TREAT[line.who] || VOICE_TREAT.narr;
+  function speakAll() {
+    if (token !== speakSeq || !voiceOn) return;
+    try { speechSynthesis.resume(); } catch (e) {}
+    chunks.forEach(function (txt, ci) {
+      var u = new SpeechSynthesisUtterance(txt);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      u.pitch = t.pitch; u.rate = t.rate; u.volume = 1;
+      u.onerror = function (ev) {
+        if (token !== speakSeq) return;
+        var err = ev && ev.error;
+        if (err === "interrupted" || err === "canceled" || err === "cancelled") return;
+        soundUnavailable();
+      };
+      if (ci === chunks.length - 1) {
+        u.onend = function () {
+          if (token !== speakSeq) return;
+          stopResumeWatch();
+          if (ui) ui.classList.remove("on");
+        };
+      }
+      try { speechSynthesis.speak(u); } catch (e) { soundUnavailable(); }
+    });
+    startResumeWatch(token);
+  }
+  if (!speechUnlocked) {
+    /* First line of the session: fire synchronously inside the tap
+       handler, no cancel() first — this speak IS the iOS unlock. */
+    speechUnlocked = true;
+    speakAll();
+  } else if (speechSynthesis.speaking || speechSynthesis.pending) {
+    /* iOS drops utterances spoken in the same task as a cancel(), so
+       cancel now and speak a beat later (synthesis is already unlocked). */
+    try { speechSynthesis.cancel(); } catch (e) {}
+    setTimeout(speakAll, 60);
+  } else {
+    speakAll();
+  }
+}
+function setVoice(on) {
+  voiceOn = on;
+  $("voiceBtn").textContent = on ? "VOICE: ON" : "VOICE: OFF";
+  if (!on) { stopSpeak(); var ui = $("speakUI"); if (ui) ui.classList.remove("on"); }
+  else unlockSpeech();
+}
+
+/* ---------- dialogue (voice; line text shown only as CC captions) ---------- */
+function showLine(line) {
+  var plate = $("nameplate");
+  plate.textContent = line.who === "narr" ? "SUN CITY · DECEMBER" : CHARACTERS[line.who].name;
+  plate.classList.toggle("narr", line.who === "narr");
+  setSpeaking(line.who);
+  speakLine(line);
+  /* preload the next line's recording so it starts instantly on advance */
+  if (mode === "lines" && curLines && curLines[lineIdx + 1] && audioFileFor(curLines[lineIdx + 1])) {
+    try { preloadAudio.src = audioFileFor(curLines[lineIdx + 1]); preloadAudio.load(); } catch (e) {}
+  }
+}
+function playLines(lines, after) {
+  mode = "lines";
+  curLines = lines; lineIdx = 0;
+  $("choices").classList.remove("show");
+  showLine(curLines[0]);
+  playLines.after = after;
+}
+function advance() {
+  /* Runs directly in the dialogue tap handler: unlock/resume the speech
+     engine synchronously here so the line below speaks inside the same
+     user gesture. */
+  unlockSpeech();
+  if (mode !== "lines") return;
+  stopSpeak();
+  lineIdx++;
+  if (lineIdx < curLines.length) { showLine(curLines[lineIdx]); return; }
+  var ui = $("speakUI");
+  if (ui) ui.classList.remove("on");
+  var after = playLines.after;
+  playLines.after = null;
+  if (after) after();
+}
+$("dialogue").addEventListener("click", advance);
+document.addEventListener("keydown", function (e) {
+  if (e.key !== " " && e.key !== "Enter" && e.key !== "ArrowRight") return;
+  var tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (tag === "INPUT" || tag === "BUTTON") return;
+  if ($("scoreModal").classList.contains("show")) return;
+  e.preventDefault();
+  advance();
+});
+
+/* ---------- choices ---------- */
+
+function condOK(cond) {
+  var m = cond.match(/^(loyalty|heat|cash|gifts)(>=|<=|>|<)(-?\d+)$/);
+  if (!m) return false;
+  var val = state[m[1]], num = parseInt(m[3], 10);
+  if (m[2] === ">=") return val >= num;
+  if (m[2] === "<=") return val <= num;
+  if (m[2] === ">") return val > num;
+  return val < num;
+}
+function gateOK(g) {
+  if (!g) return true;
+  var val = state[g.m];
+  if (g.op === ">=") return val >= g.v;
+  if (g.op === "<=") return val <= g.v;
+  if (g.op === ">") return val > g.v;
+  return val < g.v;
+}
+function showChoices(beat) {
+  stopSpeak();
+  clearCaption();   /* choices are not spoken — no line is current */
+  mode = "choices";
+  setSpeaking("narr");
+  var box = $("choices");
+  box.innerHTML = "";
+  beat.choices.forEach(function (ch) {
+    var b = document.createElement("button");
+    b.className = "choice-btn";
+    var ok = gateOK(ch.gate);
+    var sub = ch.sub || "";
+    if (!ok) { b.classList.add("locked"); b.disabled = true; sub = "LOCKED — " + (ch.gate ? ch.gate.label : "Unavailable"); }
+    b.innerHTML = "";
+    b.appendChild(document.createTextNode(ch.t));
+    if (sub) { var s = document.createElement("span"); s.className = "csub"; s.textContent = sub; b.appendChild(s); }
+    if (ok) b.addEventListener("click", function () { pickChoice(beat, ch); });
+    box.appendChild(b);
+  });
+  box.classList.add("show");
+}
+function applyFx(fx) {
+  if (!fx) return;
+  var flash = [];
+  if (fx.loyalty) { state.loyalty += fx.loyalty; flash.push("mLoyalty"); }
+  if (fx.heat) { state.heat += fx.heat; flash.push("mHeat"); }
+  if (fx.cash) { state.cash += fx.cash; if (fx.cash > 0) state.earned += fx.cash; flash.push("mCash"); }
+  if (fx.gifts) { state.gifts += fx.gifts; }
+  clampState();
+  updateHUD(flash);
+  showToast(fx);
+}
+function pickChoice(beat, ch) {
+  $("choices").classList.remove("show");
+  applyFx(ch.fx);
+  var lines = ch.lines || [];
+  if (ch.alt && condOK(ch.alt.when)) lines = ch.alt.lines;
+  if (!lines.length) { nextBeat(ch); return; }
+  playLines(lines, function () { nextBeat(ch); });
+}
+function nextBeat(ch) {
+  if (ch && ch.end) { finishRun(ch.end); return; }
+  beatIdx++;
+  if (beatIdx >= STORY.length) { finishRun("taken"); return; }
+  runBeat();
+}
+function runBeat() {
+  var beat = STORY[beatIdx];
+  setScene(beat);
+  stageCast(beat);
+  playLines(beat.lines, function () { showChoices(beat); });
+}
+function showChapter(cb) {
+  var beat = STORY[beatIdx];
+  if (!beat.chapter) { cb(); return; }
+  $("ccTitle").textContent = beat.chapter[0];
+  var card = $("chapterCard");
+  card.classList.add("show");
+  setTimeout(function () { card.classList.remove("show"); cb(); }, 1900);
+}
+
+/* ================= SCOREBOOK (localStorage) ================= */
+var SB_KEY = "thedebt_scorebook_v1";
+var NAME_KEY = "thedebt_player_name";
+function loadBoard() {
+  try { return JSON.parse(localStorage.getItem(SB_KEY)) || []; } catch (e) { return []; }
+}
+function saveBoard(b) {
+  try { localStorage.setItem(SB_KEY, JSON.stringify(b)); } catch (e) {}
+}
+function playerName() {
+  try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; }
+}
+function bankedTotal() {
+  var n = playerName(); if (!n) return 0;
+  var b = loadBoard();
+  for (var i = 0; i < b.length; i++) if (b[i].name.toLowerCase() === n.toLowerCase()) return b[i].total;
+  return 0;
+}
+function bankRun() {
+  if (bankedThisRun) return;
+  var name = ($("nameInput").value || "").trim();
+  if (!name) { $("bankedMsg").textContent = "Type your name first — that's whose gifts these are."; $("bankedMsg").style.color = "#ff9d94"; return; }
+  try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+  var board = loadBoard();
+  var found = null;
+  board.forEach(function (e) { if (e.name.toLowerCase() === name.toLowerCase()) found = e; });
+  if (found) { found.total += state.gifts; found.lastHeat = state.heat; }
+  else board.push({ name: name, total: state.gifts, lastHeat: state.heat, firstAt: Date.now() });
+  saveBoard(board);
+  bankedThisRun = true;
+  $("bankedMsg").style.color = "#8fe3a0";
+  $("bankedMsg").textContent = "Banked! " + state.gifts + " gifts added to " + name + "'s total.";
+  $("endBanked").textContent = bankedTotal();
+  $("bankBtn").disabled = true;
+  $("bankBtn").style.opacity = ".5";
+  updateHUD();
+}
+function sortedBoard() {
+  return loadBoard().slice().sort(function (a, b) {
+    if (b.total !== a.total) return b.total - a.total;
+    if (a.lastHeat !== b.lastHeat) return a.lastHeat - b.lastHeat;
+    return a.firstAt - b.firstAt;
+  });
+}
+function renderBoard() {
+  var list = $("scoreList");
+  var rows = sortedBoard();
+  if (!rows.length) {
+    list.innerHTML = '<div class="score-empty">No runs banked yet.<br/>Finish Chapter 1 and bank your gifts to open the board.</div>';
+    return;
+  }
+  list.innerHTML = "";
+  rows.forEach(function (e, i) {
+    var d = document.createElement("div");
+    d.className = "score-row" + (i === 0 ? " top" : "");
+    d.innerHTML = '<span class="rank">' + (i + 1) + '</span><span class="nm"></span><span class="gf"></span><span class="ht"></span>';
+    d.querySelector(".nm").textContent = e.name;
+    d.querySelector(".gf").textContent = e.total + " gifts";
+    d.querySelector(".ht").textContent = "heat " + e.lastHeat;
+    list.appendChild(d);
+  });
+}
+function openBoard() { renderBoard(); $("scoreModal").classList.add("show"); }
+function closeBoard() { $("scoreModal").classList.remove("show"); }
+
+/* ================= RUN FLOW ================= */
+var END_NOTES = {
+  taken: "You took the envelope and drove out into the coldest night of the year, toward a river warehouse, a trunk full of questions, and Carmine's headlights waiting somewhere in the dark. What happens on that road is Chapter 2.",
+  walked: "You went home. The tree was lit, the kids were asleep on the couch waiting for Santa, and whatever Christmas morning looks like this year — you'll be standing in it, not driving away from it. But the Marino phone book keeps its numbers...",
+  advance: "You came home with the Don's money and the Don's goodwill — the two most dangerous currencies in Sun City. The gifts are covered. The favor is not. Chapter 2 always collects."
+};
+function finishRun(endKind) {
+  stopSpeak();
+  clearCaption();
+  mode = "end";
+  setSpeaking("narr");
+  $("choices").classList.remove("show");
+  $("endGifts").textContent = state.gifts;
+  $("endBanked").textContent = bankedTotal() + state.gifts + " after banking";
+  $("endLoyalty").textContent = state.loyalty;
+  $("endHeat").textContent = state.heat;
+  $("endCash").textContent = "$" + state.cash;
+  var raised = state.earned + 40;
+  var goalMsg;
+  if (state.gifts >= 4) goalMsg = "CHRISTMAS SAVED — " + state.gifts + " gifts secured for June and Theo. You raised $" + raised + " toward the $500 goal along the way.";
+  else if (state.gifts >= 2) goalMsg = "A real Christmas, if a lean one — " + state.gifts + " gifts secured, $" + raised + " raised toward the $500 goal. Run it again and stack more.";
+  else goalMsg = "The fund raised $" + raised + " of the $500 goal, but only " + state.gifts + " gift(s) made it home. The kids deserved a better Santa — play again and stack those gifts.";
+  $("goalLine").textContent = goalMsg;
+  $("nameInput").value = playerName();
+  $("bankedMsg").textContent = "";
+  $("bankBtn").disabled = false;
+  $("bankBtn").style.opacity = "1";
+  $("endScreen").classList.add("show");
+}
+function startGame() {
+  resetState();
+  /* speech engines only unlock after a user gesture — the START tap is it */
+  unlockSpeech();
+  updateHUD();
+  $("titleScreen").classList.remove("show");
+  $("endScreen").classList.remove("show");
+  Object.keys(castEls).forEach(function (id) { castEls[id].remove(); });
+  castEls = {};
+  showChapter(function () { runBeat(); });
+}
+
+
+
+/* ================= PIXI PRESENTATION LAYER =================
+   Photographic plates + realistic promo-style sprites replace the old
+   SVG staging. The functions below keep the exact names/signatures the
+   story engine calls: setScene(beat), stageCast(beat), setSpeaking(who).
+   Movement: walk-in glide+bob+sway, speaker lean/nod/half-step, listener
+   dim/tilt, idle breathing, eye-glow pulse, camera pan + slow push-in.
+   Breath vapor is emitted OUTDOORS ONLY (street, alley, lot, drive). */
+var VW = 420, VH = 560, FLOOR = 478;
+var POSX = { l: 82, c: 210, r: 338 };
+var POSX3 = { l: 72, c: 210, r: 348 };
+var HEIGHTS = { marcus: 302, don: 318, rosa: 292, lena: 288, vince: 300, carmine: 302, kowalski: 292, pete: 294 };
+var SPRITES = {
+  marcus: "assets/marcus-standing.png", don: "assets/don-standing.png",
+  rosa: "assets/rosa-standing.png", lena: "assets/lena-standing.png",
+  vince: "assets/vince-standing.png", carmine: "assets/carmine-standing.png",
+  kowalski: "assets/kowalski-standing.png", pete: "assets/pete-standing.png"
+};
+var SCENES = {
+  home:     { plate: "assets/plate-home.jpg",     outdoor: false },
+  street:   { plate: "assets/plate-street.jpg",   outdoor: true },
+  toystore: { plate: "assets/plate-toystore.jpg", outdoor: false },
+  donhouse: { plate: "assets/room-plate.jpg",     outdoor: false },
+  alley:    { plate: "assets/plate-alley.jpg",    outdoor: true },
+  lot:      { plate: "assets/plate-lot.jpg",      outdoor: true },
+  drive:    { plate: "assets/plate-drive.jpg",    outdoor: true, drive: true }
+};
+var castEls = {};            /* id -> holder (startGame calls .remove()) */
+var currentSceneKey = null, sceneOutdoor = false, currentSpeaker = null;
+var donSeatedNow = false, pixiReady = false;
+
+function noopScene() {}
+var setScene = noopScene, stageCast = noopScene, setSpeaking = noopScene;
+
+if (!window.PIXI || !window.gsap) {
+  $("fallback").style.display = "flex";
+} else (function initPixi() {
+  var app;
+  try {
+    app = new PIXI.Application({ width: VW, height: VH, backgroundColor: 0x14100b, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
+  } catch (e) { $("fallback").style.display = "flex"; return; }
+  $("stageBox").appendChild(app.view);
+
+  var root = new PIXI.Container(); root.pivot.set(VW / 2, VH / 2); root.position.set(VW / 2, VH / 2);
+  app.stage.addChild(root);
+  var cam = new PIXI.Container(); cam.pivot.set(VW / 2, VH / 2); cam.position.set(VW / 2, VH / 2); cam.scale.set(1.04);
+  root.addChild(cam);
+  var plateLayer = new PIXI.Container(), fxLayer = new PIXI.Container(),
+      castLayer = new PIXI.Container(), vaporLayer = new PIXI.Container();
+  cam.addChild(plateLayer); cam.addChild(fxLayer); cam.addChild(castLayer); cam.addChild(vaporLayer);
+
+  function glowTexture(inner, outer) {
+    var c = document.createElement("canvas"); c.width = c.height = 128;
+    var g = c.getContext("2d");
+    var gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+    gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return PIXI.Texture.from(c);
+  }
+  var warmGlowTex = glowTexture("rgba(255,190,90,0.85)", "rgba(255,190,90,0)");
+  var fireGlowTex = glowTexture("rgba(255,130,40,0.9)", "rgba(255,130,40,0)");
+  var eyeGlowTex = glowTexture("rgba(236,28,36,0.55)", "rgba(236,28,36,0)");
+  var vaporTex = glowTexture("rgba(225,238,250,0.9)", "rgba(225,238,250,0)");
+  var shadowTex = (function () {
+    var c = document.createElement("canvas"); c.width = 128; c.height = 64;
+    var g = c.getContext("2d");
+    var gr = g.createRadialGradient(64, 32, 2, 64, 32, 62);
+    gr.addColorStop(0, "rgba(0,0,0,0.85)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr;
+    g.save(); g.translate(64, 32); g.scale(1, 0.5); g.translate(-64, -32);
+    g.fillRect(0, -32, 128, 128); g.restore();
+    return PIXI.Texture.from(c);
+  })();
+
+  function grade(r, g, b, bright) {
+    var f = new PIXI.ColorMatrixFilter();
+    f.matrix = [r, 0, 0, 0, bright, 0, g, 0, 0, bright, 0, 0, b, 0, bright, 0, 0, 0, 1, 0];
+    return f;
+  }
+  var GRADES = {
+    day: grade(1.02, 1.01, 1.00, 0.012), eve: grade(1.05, 0.97, 0.86, -0.055),
+    warm: grade(1.04, 1.00, 0.94, 0.006), cool: grade(0.97, 1.00, 1.06, -0.01),
+    dark: grade(0.96, 0.97, 1.03, -0.045)
+  };
+
+  var plateSprite = new PIXI.Sprite(); plateSprite.width = VW; plateSprite.height = VH;
+  plateLayer.addChild(plateSprite);
+  var vig = new PIXI.Sprite(glowTexture("rgba(0,0,0,0)", "rgba(0,0,0,0.5)"));
+  vig.width = VW; vig.height = VH; plateLayer.addChild(vig);
+
+  /* ---- drive scene group ---- */
+  var driveGroup = new PIXI.Container(); driveGroup.visible = false; plateLayer.addChild(driveGroup);
+  var drivePlates = [], driveStreaks = [];
+  function buildDrive(tex) {
+    for (var i = 0; i < 2; i++) {
+      var s = new PIXI.Sprite(tex); s.height = VH; s.width = VH * (tex.width / tex.height);
+      s.position.set(i * s.width, 0); driveGroup.addChild(s); drivePlates.push(s);
+    }
+    for (var j = 0; j < 12; j++) {
+      var st = new PIXI.Sprite(warmGlowTex);
+      st.width = 60 + Math.random() * 110; st.height = 3;
+      st.alpha = 0.10 + Math.random() * 0.18;
+      st.position.set(Math.random() * VW, 300 + Math.random() * 210);
+      st.userData = { sp: 5 + Math.random() * 6 };
+      driveGroup.addChild(st); driveStreaks.push(st);
+    }
+    var dash = new PIXI.Graphics();
+    dash.beginFill(0x070708, 1);
+    dash.moveTo(0, VH); dash.lineTo(0, 492); dash.lineTo(118, 466); dash.lineTo(302, 466); dash.lineTo(VW, 492); dash.lineTo(VW, VH); dash.closePath(); dash.endFill();
+    dash.lineStyle(7, 0x232329, 1); dash.drawCircle(112, 528, 33);
+    dash.lineStyle(0); dash.beginFill(0x11131a, 1); dash.drawRect(168, 20, 84, 27); dash.endFill();
+    dash.beginFill(0x3a0d10, 0.85); dash.drawRect(196, 27, 13, 12); dash.drawRect(232, 27, 13, 12); dash.endFill();
+    driveGroup.addChild(dash);
+  }
+  var driveActive = false;
+  app.ticker.add(function () {
+    if (!driveActive) return;
+    var w = drivePlates.length ? drivePlates[0].width : 840;
+    drivePlates.forEach(function (s) { s.position.x -= 2.1; if (s.position.x <= -w) s.position.x += w * 2; });
+    driveStreaks.forEach(function (s) { s.position.x -= s.userData.sp; if (s.position.x < -170) { s.position.x = VW + 20; s.position.y = 300 + Math.random() * 210; } });
+  });
+
+  /* ---- scene fx (glows) ---- */
+  function addGlow(x, y, sx, sy, tex, a0, a1, dur) {
+    var s = new PIXI.Sprite(tex || warmGlowTex);
+    s.anchor.set(0.5); s.position.set(x, y); s.scale.set(sx, sy);
+    s.alpha = a0; s.blendMode = PIXI.BLEND_MODES.ADD; fxLayer.addChild(s);
+    gsap.to(s, { alpha: a1, duration: dur || 2.1, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    return s;
+  }
+  var donChair = null;
+  function buildFx(key, eve) {
+    fxLayer.removeChildren().forEach(function (c) { gsap.killTweensOf(c); });
+    donChair = null;
+    if (key === "donhouse") {
+      addGlow(295, 308, 2.4, 2.4, warmGlowTex, eve ? 0.13 : 0.08, eve ? 0.19 : 0.13, 2.3);
+      addGlow(398, 300, 2.8, 2.8, warmGlowTex, eve ? 0.12 : 0.07, eve ? 0.17 : 0.12, 1.7);
+      var fire = addGlow(191, 388, 1.15, 1.45, fireGlowTex, 0.13, 0.18, 0.4);
+      (function flicker() {
+        if (!fire.parent) return;
+        gsap.to(fire, { alpha: 0.10 + Math.random() * 0.09, scaleX: 1.10 + Math.random() * 0.12, scaleY: 1.38 + Math.random() * 0.16, duration: 0.18 + Math.random() * 0.35, ease: "sine.inOut", onComplete: flicker });
+      })();
+      if (TEX.donChair) {
+        donChair = new PIXI.Sprite(TEX.donChair);
+        donChair.anchor.set(0.5, 1); donChair.height = 316;
+        donChair.width = donChair.height * (donChair.texture.width / donChair.texture.height);
+        donChair.position.set(210, FLOOR + 2); donChair.visible = false;
+        fxLayer.addChild(donChair);
+      }
+    } else if (key === "home") { addGlow(212, 235, 3.2, 2.6, warmGlowTex, 0.05, 0.09, 2.6); }
+    else if (key === "toystore") { addGlow(210, 195, 3.4, 2.4, warmGlowTex, 0.06, 0.10, 2.2); }
+    else if (key === "street") { addGlow(88, 178, 1.7, 1.7, warmGlowTex, 0.05, 0.09, 2.8); addGlow(332, 168, 1.7, 1.7, warmGlowTex, 0.05, 0.09, 3.1); }
+    else if (key === "alley") { addGlow(202, 208, 2.0, 2.0, warmGlowTex, 0.09, 0.14, 3.0); }
+    else if (key === "lot") { addGlow(210, 168, 2.6, 2.0, warmGlowTex, 0.05, 0.09, 2.7); }
+  }
+
+  /* ---- cast holders ---- */
+  var TEX = {};
+  function eyeGlowFor(char, h) {
+    var holder = new PIXI.Container();
+    [-1, 1].forEach(function (s) {
+      var g = new PIXI.Sprite(eyeGlowTex);
+      g.anchor.set(0.5); g.scale.set(0.42); g.alpha = 0.10;
+      g.position.set(s * char.width * 0.14, -h * 0.835);
+      holder.addChild(g);
+      gsap.to(g, { alpha: 0.20, duration: 1.9 + Math.random(), yoyo: true, repeat: -1, ease: "sine.inOut" });
+    });
+    char.addChild(holder);
+  }
+  function makeHolder(id, scaleMul) {
+    var cont = new PIXI.Container(); cont.position.set(VW / 2, FLOOR);
+    var shadow = new PIXI.Sprite(shadowTex); shadow.anchor.set(0.5, 0.5); shadow.alpha = 0.55;
+    var holder = { id: id, sp: cont, shadow: shadow, char: null, seat: null, baseX: VW / 2, baseScaleY: 1, tweens: [] };
+    cont.addChild(shadow);
+    if (id === "don") {
+      var seat = new PIXI.Sprite(TEX.donSeat); seat.anchor.set(0.5, 1);
+      seat.height = 336 * (scaleMul || 1); seat.width = seat.height * (seat.texture.width / seat.texture.height);
+      var stand = new PIXI.Sprite(TEX.don); stand.anchor.set(0.5, 1);
+      stand.height = 318 * (scaleMul || 1); stand.width = stand.height * (stand.texture.width / stand.texture.height);
+      stand.visible = false;
+      cont.addChild(seat); cont.addChild(stand);
+      holder.seat = seat; holder.char = stand; holder.donSprites = true;
+      shadow.width = 250 * (scaleMul || 1); shadow.height = shadow.width * 0.30; shadow.position.set(0, 4);
+      eyeGlowFor(seat, seat.height); eyeGlowFor(stand, stand.height);
+      donSeatedNow = true;
+    } else {
+      var ch = new PIXI.Sprite(TEX[id]); ch.anchor.set(0.5, 1);
+      var h = (HEIGHTS[id] || 296) * (scaleMul || 1);
+      ch.height = h; ch.width = h * (ch.texture.width / ch.texture.height);
+      cont.addChild(ch); holder.char = ch;
+      shadow.width = ch.width * 1.15; shadow.height = shadow.width * 0.30; shadow.position.set(0, 4);
+      eyeGlowFor(ch, h);
+    }
+    holder.baseScaleY = holder.char.scale.y;
+    var breathe = gsap.to(holder.char.scale, { y: holder.baseScaleY * 1.006, duration: 2.4 + Math.random() * 0.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    holder.tweens.push(breathe);
+    if (holder.seat) { var b2 = gsap.to(holder.seat.scale, { y: holder.seat.scale.y * 1.006, duration: 2.7, yoyo: true, repeat: -1, ease: "sine.inOut" }); holder.tweens.push(b2); }
+    holder.remove = function () {
+      holder.tweens.forEach(function (t) { t.kill(); });
+      gsap.killTweensOf([cont, cont.position, holder.char, holder.char.scale, holder.char.position]);
+      if (holder.seat) gsap.killTweensOf([holder.seat, holder.seat.scale]);
+      if (cont.parent) cont.parent.removeChild(cont);
+      cont.destroy({ children: true });
+    };
+    return holder;
+  }
+  function walkHolder(holder, targetX, dur) {
+    if (holder._bob) { holder._bob.kill(); holder._bob = null; }
+    if (holder._sway) { holder._sway.kill(); holder._sway = null; }
+    var ch = holder.donSprites && !donSeatedNow ? holder.char : (holder.donSprites ? holder.seat : holder.char);
+    var baseY = 0;
+    holder._bob = gsap.to(ch.position, { y: baseY - 5, duration: 0.16, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    holder._sway = gsap.to(holder.sp, { rotation: 0.012, duration: 0.32, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    holder.tweens.push(holder._bob, holder._sway);
+    gsap.to(holder.sp.position, { x: targetX, duration: dur, ease: "power1.inOut", onComplete: function () {
+      if (holder._bob) { holder._bob.kill(); holder._bob = null; }
+      if (holder._sway) { holder._sway.kill(); holder._sway = null; }
+      gsap.to(ch.position, { y: baseY, duration: 0.15 });
+      gsap.to(holder.sp, { rotation: 0, duration: 0.2 });
+    } });
+  }
+  function exitHolder(holder) {
+    delete castEls[holder.id];
+    if (holder.donSprites && donSeatedNow) {
+      gsap.to(holder.sp, { alpha: 0, duration: 0.5, onComplete: function () { holder.remove(); } });
+      return;
+    }
+    var dir = holder.sp.position.x < VW / 2 ? -110 : VW + 110;
+    walkHolder(holder, dir, 1.1);
+    gsap.to(holder.sp, { alpha: 0, duration: 1.05, onComplete: function () { holder.remove(); } });
+  }
+  function donRise() {
+    var holder = castEls.don;
+    if (!holder || !donSeatedNow) return;
+    donSeatedNow = false;
+    if (donChair) { donChair.visible = true; donChair.alpha = 0; gsap.to(donChair, { alpha: 1, duration: 0.45 }); }
+    var seat = holder.seat, stand = holder.char;
+    stand.visible = true; stand.alpha = 0; stand.position.y = 16;
+    gsap.to(seat, { alpha: 0, duration: 0.45, ease: "sine.out", onComplete: function () { seat.visible = false; } });
+    gsap.to(stand, { alpha: 1, duration: 0.45, ease: "sine.out" });
+    gsap.to(stand.position, { y: 0, duration: 0.85, ease: "power2.out" });
+  }
+
+  setScene = function (beat) {
+    if (!pixiReady) return;
+    var key = beat.scene, eve = beat.id === "b13";
+    var cfg = SCENES[key]; if (!cfg) return;
+    currentSceneKey = key; sceneOutdoor = !!cfg.outdoor;
+    driveActive = !!cfg.drive;
+    driveGroup.visible = driveActive;
+    plateSprite.visible = !driveActive;
+    if (!driveActive && TEX[key]) {
+      var swap = function () {
+        plateSprite.texture = TEX[key];
+        plateSprite.width = VW; plateSprite.height = VH;
+        plateSprite.filters = [key === "donhouse" ? (eve ? GRADES.eve : GRADES.day) : key === "home" || key === "toystore" ? GRADES.warm : key === "alley" ? GRADES.dark : GRADES.cool];
+        buildFx(key, eve);
+        gsap.to(plateSprite, { alpha: 1, duration: 0.45, ease: "sine.out" });
+      };
+      if (plateSprite.texture && plateSprite.texture.valid) gsap.to(plateSprite, { alpha: 0, duration: 0.28, ease: "sine.in", onComplete: swap });
+      else swap();
+    } else if (driveActive) { buildFx("__none", false); }
+    var panX = beat.pan === "l" ? 9 : beat.pan === "r" ? -9 : 0;
+    gsap.to(cam.position, { x: VW / 2 + panX, duration: 1.4, ease: "sine.inOut" });
+    gsap.to(cam.scale, { x: 1.07, y: 1.07, duration: 1.4, ease: "sine.inOut" });
+  };
+
+  stageCast = function (beat) {
+    if (!pixiReady) return;
+    var wanted = {};
+    beat.cast.forEach(function (c) { wanted[c.id] = c; });
+    Object.keys(castEls).forEach(function (id) { if (!wanted[id]) exitHolder(castEls[id]); });
+    var table = beat.cast.length >= 3 ? POSX3 : POSX;
+    var mul = beat.cast.length >= 3 ? 0.92 : 1;
+    beat.cast.forEach(function (c, i) {
+      var tx = table[c.pos] || VW / 2;
+      var holder = castEls[c.id];
+      if (!holder) {
+        holder = makeHolder(c.id, mul);
+        castEls[c.id] = holder;
+        holder.baseX = tx;
+        if (c.id === "don") castLayer.addChildAt(holder.sp, 0); else castLayer.addChild(holder.sp);
+        if (c.from === "l" || c.from === "r") {
+          holder.sp.position.set(c.from === "l" ? -100 : VW + 100, FLOOR);
+          holder.sp.alpha = 1;
+          walkHolder(holder, tx, 2.0);
+        } else {
+          holder.sp.position.set(tx, FLOOR);
+          holder.sp.alpha = 0;
+          gsap.to(holder.sp, { alpha: 1, duration: 0.7, ease: "sine.out" });
+        }
+      } else if (Math.abs(holder.baseX - tx) > 4) {
+        holder.baseX = tx;
+        walkHolder(holder, tx, 1.1);
+      }
+    });
+  };
+
+  setSpeaking = function (who) {
+    currentSpeaker = who;
+    Object.keys(castEls).forEach(function (id) {
+      var h = castEls[id];
+      if (h._nod) { h._nod.kill(); h._nod = null; }
+      gsap.to(h.char, { alpha: 1, rotation: 0, duration: 0.3 });
+      if (h.seat) gsap.to(h.seat, { alpha: h.id === "don" && donSeatedNow ? 1 : h.seat.alpha, duration: 0.3 });
+      gsap.to(h.sp, { rotation: 0, duration: 0.3 });
+      if (!h._bob && Math.abs(h.sp.position.x - h.baseX) > 1) gsap.to(h.sp.position, { x: h.baseX, duration: 0.35, ease: "sine.out" });
+    });
+    if (!who || who === "narr" || !castEls[who]) return;
+    var sp = castEls[who];
+    if (who === "don" && donSeatedNow) donRise();
+    var visChar = sp.donSprites ? (donSeatedNow ? sp.seat : sp.char) : sp.char;
+    var listener = null;
+    Object.keys(castEls).forEach(function (id) { if (id !== who && !listener) listener = castEls[id]; });
+    var sign = listener ? (listener.sp.position.x > sp.sp.position.x ? 1 : -1) : (sp.sp.position.x < VW / 2 ? 1 : -1);
+    gsap.to(sp.sp, { rotation: 0.026 * sign, duration: 0.45, ease: "sine.out" });
+    gsap.to(sp.sp.position, { x: sp.baseX + 7 * sign, duration: 0.45, ease: "sine.out" });
+    sp._nod = gsap.to(visChar, { rotation: 0.02 * sign, duration: 0.85, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    sp.tweens.push(sp._nod);
+    if (listener) {
+      var lc = listener.donSprites ? (donSeatedNow ? listener.seat : listener.char) : listener.char;
+      gsap.to(lc, { alpha: 0.88, rotation: -0.008 * sign, duration: 0.3 });
+    }
+  };
+
+  /* ---- breath vapor: OUTDOORS ONLY ---- */
+  function spawnVapor(x, y) {
+    var s = new PIXI.Sprite(vaporTex);
+    s.anchor.set(0.5); s.position.set(x, y);
+    s.scale.set(0.22); s.alpha = 0.34; s.tint = 0xdfe9f5;
+    vaporLayer.addChild(s);
+    gsap.to(s.scale, { x: 0.75 + Math.random() * 0.3, y: 0.75 + Math.random() * 0.3, duration: 1.5, ease: "sine.out" });
+    gsap.to(s.position, { x: x + (Math.random() * 18 - 9), y: y - 30, duration: 1.5, ease: "sine.out" });
+    gsap.to(s, { alpha: 0, duration: 1.5, ease: "sine.in", onComplete: function () { s.destroy(); } });
+  }
+  setInterval(function () {
+    if (!pixiReady || !sceneOutdoor || driveActive) return;
+    var ids = Object.keys(castEls);
+    if (!ids.length) return;
+    var target = (currentSpeaker && castEls[currentSpeaker]) ? castEls[currentSpeaker] : null;
+    if (!target && Math.random() < 0.45) target = castEls[ids[Math.floor(Math.random() * ids.length)]];
+    if (!target) return;
+    var ch = target.donSprites ? (donSeatedNow ? target.seat : target.char) : target.char;
+    spawnVapor(target.sp.position.x + 14, FLOOR - ch.height * 0.88);
+  }, 680);
+
+  /* ambient camera push (demo recipe) */
+  gsap.to(root.scale, { x: 1.05, y: 1.05, duration: 26, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  gsap.to(root.position, { x: VW / 2 - 5, duration: 13, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+  /* ---- load ---- */
+  var urls = [];
+  Object.keys(SCENES).forEach(function (k) { urls.push(SCENES[k].plate); });
+  Object.keys(SPRITES).forEach(function (k) { urls.push(SPRITES[k]); });
+  urls.push("assets/don-seated.png", "assets/chair-empty.png");
+  PIXI.Assets.load(urls).then(function (tex) {
+    TEX = tex;
+    Object.keys(SCENES).forEach(function (k) { TEX[k] = tex[SCENES[k].plate]; });
+    Object.keys(SPRITES).forEach(function (k) { TEX[k] = tex[SPRITES[k]]; });
+    TEX.donSeat = tex["assets/don-seated.png"];
+    TEX.donChair = tex["assets/chair-empty.png"];
+    buildDrive(tex["assets/plate-drive.jpg"]);
+    pixiReady = true;
+    /* title backdrop: the Don's room, Marcus waiting, the Don seated */
+    setScene({ scene: "donhouse", pan: "c", id: "title" });
+    stageCast({ cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }] });
+  }).catch(function (err) {
+    if (window.console && console.error) console.error("[the-debt-real] asset load failed:", err);
+    $("fallback").style.display = "flex";
+  });
+})();
+
+/* ================= WIRING ================= */
+(function wire() {
+  var mini = $("miniCast");
+  ["marcus", "don", "rosa", "carmine"].forEach(function (id) {
+    var img = document.createElement("img");
+    img.src = SPRITES[id]; img.alt = "";
+    mini.appendChild(img);
+  });
+  $("voiceBtn").addEventListener("click", function () { setVoice(!voiceOn); });
+  $("ccBtn").addEventListener("click", function () { setCC(!ccOn); });
+  document.addEventListener("pointerdown", function unlock() {
+    unlockSpeech();
+    primeLineAudio();
+    document.removeEventListener("pointerdown", unlock);
+  });
+  $("startBtn").addEventListener("click", startGame);
+  $("replayBtn").addEventListener("click", startGame);
+  $("bankBtn").addEventListener("click", bankRun);
+  $("scoreBtnTitle").addEventListener("click", openBoard);
+  $("scoreBtnEnd").addEventListener("click", openBoard);
+  $("scoreClose").addEventListener("click", closeBoard);
+  $("scoreModal").addEventListener("click", function (e) { if (e.target === this) closeBoard(); });
+  resetState();
+  updateHUD();
+})();
+</script>
+</body>
+</html>
