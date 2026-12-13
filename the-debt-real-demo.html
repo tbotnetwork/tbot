@@ -94,7 +94,7 @@
     return PIXI.Texture.from(c);
   }
   var warmGlowTex = glowTexture("rgba(255,190,90,0.85)", "rgba(255,190,90,0)");
-  var vaporTex = glowTexture("rgba(235,242,250,0.55)", "rgba(235,242,250,0)");
+  var fireGlowTex = glowTexture("rgba(255,130,40,0.9)", "rgba(255,130,40,0)");
   var eyeGlowTex = glowTexture("rgba(236,28,36,0.55)", "rgba(236,28,36,0)");
   var shadowTex = (function () {
     var c = document.createElement("canvas"); c.width = 128; c.height = 64;
@@ -139,7 +139,7 @@
     world.addChild(plate);
 
     var lampGlow = new PIXI.Sprite(warmGlowTex);
-    lampGlow.anchor.set(0.5); lampGlow.position.set(197, 238);
+    lampGlow.anchor.set(0.5); lampGlow.position.set(295, 308);
     lampGlow.scale.set(2.4); lampGlow.alpha = 0.08; lampGlow.blendMode = PIXI.BLEND_MODES.ADD;
     world.addChild(lampGlow);
     gsap.to(lampGlow, { alpha: 0.13, duration: 2.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
@@ -148,6 +148,20 @@
     treeGlow.scale.set(2.8); treeGlow.alpha = 0.07; treeGlow.blendMode = PIXI.BLEND_MODES.ADD;
     world.addChild(treeGlow);
     gsap.to(treeGlow, { alpha: 0.12, duration: 1.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
+
+    /* Fireplace flicker — centred on the plate's firebox (plate px 382,773 → stage 191,387) */
+    var fireGlow = new PIXI.Sprite(fireGlowTex);
+    fireGlow.anchor.set(0.5); fireGlow.position.set(191, 388);
+    fireGlow.scale.set(1.15, 1.45); fireGlow.alpha = 0.13; fireGlow.blendMode = PIXI.BLEND_MODES.ADD;
+    world.addChild(fireGlow);
+    (function flickerFire() {
+      gsap.to(fireGlow, {
+        alpha: 0.10 + Math.random() * 0.08,
+        scaleX: 1.10 + Math.random() * 0.12,
+        scaleY: 1.38 + Math.random() * 0.16,
+        duration: 0.18 + Math.random() * 0.35, ease: "sine.inOut", onComplete: flickerFire
+      });
+    })();
 
     chair = new PIXI.Sprite(tex.chairEmpty);
     chair.anchor.set(0.5, 1);
@@ -248,18 +262,6 @@
     donStand.position.set(302, FLOOR + 2);
     chair.visible = false; chair.alpha = 1;
     donShadow.position.set(302, FLOOR + 3);
-  }
-
-  function puff(sp, yFrac) {
-    if (!sp || !sp.visible) return;
-    var p = new PIXI.Sprite(vaporTex);
-    p.anchor.set(0.5); p.scale.set(0.20); p.alpha = 0;
-    p.position.set(sp.position.x + (Math.random() * 10 - 5), sp.position.y - sp.height * yFrac);
-    world.addChild(p);
-    gsap.to(p, { alpha: 0.5, duration: 0.35, ease: "sine.out" });
-    gsap.to(p.position, { x: p.position.x + 13 + Math.random() * 8, y: p.position.y - 15, duration: 1.5, ease: "sine.out" });
-    gsap.to(p.scale, { x: 0.5, y: 0.5, duration: 1.5, ease: "sine.out" });
-    gsap.to(p, { alpha: 0, duration: 0.8, delay: 0.7, onComplete: function () { world.removeChild(p); p.destroy(); } });
   }
 
   var walkBob = null, walkSway = null;
@@ -516,11 +518,10 @@
     setCC(!ccOn);
   });
 
-  var nodTween = null, vaporTimer = null;
+  var nodTween = null;
   function donSprite() { return donSeated ? donSeat : donStand; }
   function setSpeaking(who) {
     if (nodTween) { nodTween.kill(); nodTween = null; }
-    if (vaporTimer) { clearInterval(vaporTimer); vaporTimer = null; }
     [marcus, donStand, donSeat].forEach(function (sp) { if (sp) gsap.to(sp, { alpha: 1, duration: 0.3 }); });
     if (who === "narr" || !who || !sceneReady) return;
     var sp = who === "don" ? donSprite() : marcus;
@@ -529,13 +530,9 @@
     gsap.to(sp.position, { x: sp.position.x + (who === "don" ? -4 : 4), duration: 0.45, ease: "sine.out" });
     gsap.to(li, { alpha: 0.86, duration: 0.3 });
     gsap.to(li, { rotation: who === "don" ? 0.010 : -0.010, duration: 0.45, ease: "sine.out" });
-    var yFrac = sp === donSeat ? 0.64 : 0.70;
-    puff(sp, yFrac);
-    vaporTimer = setInterval(function () { puff(sp, yFrac); }, 900);
   }
   function clearSpeaking() {
     if (nodTween) { nodTween.kill(); nodTween = null; }
-    if (vaporTimer) { clearInterval(vaporTimer); vaporTimer = null; }
     [marcus, donStand, donSeat].forEach(function (sp) {
       if (sp) { gsap.to(sp, { alpha: 1, rotation: 0, duration: 0.3 }); }
     });
