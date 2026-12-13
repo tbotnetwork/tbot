@@ -116,11 +116,11 @@
   ];
 
   var ASSETS = {
-    plate: "assets/room-plate.jpg",
-    donSeated: "assets/don-seated.png",
-    donStanding: "assets/don-standing.png",
-    chairEmpty: "assets/chair-empty.png",
-    marcus: "assets/marcus-standing.png"
+    plate: "assets/room-plate.jpg?v=20261213b",
+    donSeated: "assets/don-seated.png?v=20261213b",
+    donStanding: "assets/don-standing.png?v=20261213b",
+    chairEmpty: "assets/chair-empty.png?v=20261213b",
+    marcus: "assets/marcus-standing.png?v=20261213b"
   };
 
   var marcus = null, donStand = null, donSeat = null, chair = null;
@@ -219,10 +219,14 @@
     [marcus, donStand, donSeat].forEach(function (sp, i) {
       if (!sp) return;
       gsap.to(sp.scale, { y: sp.scale.y * 1.006, duration: 2.4 + i * 0.4, yoyo: true, repeat: -1, ease: "sine.inOut" });
+      /* gentle idle sway — nobody on stage ever sits frozen */
+      sp._idleSway = gsap.to(sp.skew, { x: 0.014, duration: 2.6 + i * 0.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
     });
+    marcus._homeX = -80; donSeat._homeX = 302; donStand._homeX = 302;
 
-    gsap.to(stage.scale, { x: 1.06, y: 1.06, duration: 26, ease: "sine.inOut", yoyo: true, repeat: -1 });
-    gsap.to(stage.position, { x: VW / 2 - 6, duration: 13, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    /* slow camera push-in drifting across the scene, back and forth */
+    gsap.to(stage.scale, { x: 1.12, y: 1.12, duration: 22, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    gsap.to(stage.position, { x: VW / 2 - 10, duration: 11, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
     sceneReady = true;
     setHint("TAP TO BEGIN");
@@ -252,6 +256,7 @@
     gsap.to(donStand, { alpha: 1, duration: 0.45, ease: "sine.out" });
     gsap.to(donStand.position, { y: FLOOR + 2, duration: 0.85, ease: "power2.out" });
     gsap.to(donStand.position, { x: 292, duration: 0.85, ease: "power2.out" });
+    donStand._homeX = 292;
     gsap.to(donShadow.position, { x: 292, duration: 0.85, ease: "power2.out" });
   }
   function donSitReset() {
@@ -260,23 +265,33 @@
     donSeat.visible = true; donSeat.alpha = 1;
     donStand.visible = false; donStand.alpha = 1;
     donStand.position.set(302, FLOOR + 2);
+    donStand._homeX = 302;
     chair.visible = false; chair.alpha = 1;
     donShadow.position.set(302, FLOOR + 3);
   }
 
-  var walkBob = null, walkSway = null;
+  var walkBob = null, walkSway = null, walkingSprite = null;
   function walkTo(sp, shadow, targetX, dur) {
     if (walkBob) { walkBob.kill(); walkBob = null; }
     if (walkSway) { walkSway.kill(); walkSway = null; }
+    if (sp._idleSway) { sp._idleSway.kill(); sp._idleSway = null; }
+    gsap.killTweensOf(sp.skew);
+    walkingSprite = sp;
     var baseY = sp.position.y;
-    walkBob = gsap.to(sp.position, { y: baseY - 5, duration: 0.16, yoyo: true, repeat: -1, ease: "sine.inOut" });
-    walkSway = gsap.to(sp, { rotation: 0.012, duration: 0.32, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    var dir = targetX >= sp.position.x ? 1 : -1;
+    gsap.to(sp, { rotation: dir * 0.05, duration: 0.35, ease: "sine.out" });   /* forward lean into the stride */
+    walkBob = gsap.to(sp.position, { y: baseY - 10, duration: 0.15, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    walkSway = gsap.to(sp.skew, { x: 0.03, duration: 0.3, yoyo: true, repeat: -1, ease: "sine.inOut" });
     gsap.to(shadow.position, { x: targetX, duration: dur, ease: "power1.inOut" });
     gsap.to(sp.position, { x: targetX, duration: dur, ease: "power1.inOut", onComplete: function () {
       if (walkBob) { walkBob.kill(); walkBob = null; }
       if (walkSway) { walkSway.kill(); walkSway = null; }
+      walkingSprite = null;
+      sp._homeX = targetX;
+      gsap.to(sp.skew, { x: 0, duration: 0.2 });
       gsap.to(sp.position, { y: baseY, duration: 0.15 });
-      gsap.to(sp, { rotation: 0, duration: 0.2 });
+      gsap.to(sp, { rotation: 0, duration: 0.25 });
+      sp._idleSway = gsap.to(sp.skew, { x: 0.014, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 0.3 });
     } });
   }
 
@@ -448,11 +463,11 @@
      hardened speechSynthesis block. One reusable element plays the MP3s;
      "SOUND UNAVAILABLE" appears only if both paths fail. */
   var AUDIO_BY_TEXT = {
-    "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice.": "audio/b4-01.mp3",
-    "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?": "audio/b4-02.mp3",
-    "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"": "audio/b4-05.mp3",
-    "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy...": "audio/b4-04.mp3",
-    "You have my word, Don Aurelio.": "audio/demo-b4-03.mp3"
+    "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice.": "audio/b4-01.mp3?v=20261213b",
+    "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?": "audio/b4-02.mp3?v=20261213b",
+    "Something like respect warms his red eyes. \"Good. Words are cheap, driver — so I treasure a man who spends his carefully.\"": "audio/b4-05.mp3?v=20261213b",
+    "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy...": "audio/b4-04.mp3?v=20261213b",
+    "You have my word, Don Aurelio.": "audio/demo-b4-03.mp3?v=20261213b"
   };
   var lineAudio = new Audio();
   lineAudio.preload = "auto";
@@ -518,23 +533,34 @@
     setCC(!ccOn);
   });
 
-  var nodTween = null;
+  var nodTween = null, liRock = null;
   function donSprite() { return donSeated ? donSeat : donStand; }
   function setSpeaking(who) {
     if (nodTween) { nodTween.kill(); nodTween = null; }
+    if (liRock) { liRock.kill(); liRock = null; }
     [marcus, donStand, donSeat].forEach(function (sp) { if (sp) gsap.to(sp, { alpha: 1, duration: 0.3 }); });
     if (who === "narr" || !who || !sceneReady) return;
     var sp = who === "don" ? donSprite() : marcus;
     var li = who === "don" ? marcus : donSprite();
-    nodTween = gsap.to(sp, { rotation: who === "don" ? -0.014 : 0.014, duration: 0.9, yoyo: true, repeat: -1, ease: "sine.inOut" });
-    gsap.to(sp.position, { x: sp.position.x + (who === "don" ? -4 : 4), duration: 0.45, ease: "sine.out" });
+    var dir = li.position.x >= sp.position.x ? 1 : -1;   /* toward the listener */
+    /* speaker leans in with a bigger nod and takes a half-step closer */
+    nodTween = gsap.to(sp, { rotation: dir * 0.032, duration: 0.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    if (sp !== walkingSprite && typeof sp._homeX === "number") {
+      gsap.to(sp.position, { x: sp._homeX + dir * 14, duration: 0.6, ease: "sine.out" });
+    }
+    /* listener dims and rocks subtly in reaction */
     gsap.to(li, { alpha: 0.86, duration: 0.3 });
-    gsap.to(li, { rotation: who === "don" ? 0.010 : -0.010, duration: 0.45, ease: "sine.out" });
+    liRock = gsap.to(li, { rotation: -dir * 0.016, duration: 1.1, yoyo: true, repeat: -1, ease: "sine.inOut" });
   }
   function clearSpeaking() {
     if (nodTween) { nodTween.kill(); nodTween = null; }
+    if (liRock) { liRock.kill(); liRock = null; }
     [marcus, donStand, donSeat].forEach(function (sp) {
-      if (sp) { gsap.to(sp, { alpha: 1, rotation: 0, duration: 0.3 }); }
+      if (!sp) return;
+      gsap.to(sp, { alpha: 1, rotation: 0, duration: 0.3 });
+      if (sp !== walkingSprite && typeof sp._homeX === "number") {
+        gsap.to(sp.position, { x: sp._homeX, duration: 0.35, ease: "sine.out" });
+      }
     });
     var ui = $("speakUI"); if (ui) ui.classList.remove("on");
   }
@@ -567,7 +593,7 @@
     if (!sceneReady) return;
     if (!started) {
       started = true;
-      walkTo(marcus, marcusShadow, 126, 2.4);
+      walkTo(marcus, marcusShadow, 126, 3.4);
       idx = 0; showLine(LINES[0]);
       return;
     }
@@ -576,8 +602,9 @@
       stopSpeak(); clearSpeaking(); clearCaption();
       if (walkBob) { walkBob.kill(); walkBob = null; }
       if (walkSway) { walkSway.kill(); walkSway = null; }
+      walkingSprite = null;
       gsap.killTweensOf([marcus.position, marcusShadow.position]);
-      marcus.position.set(-80, FLOOR + 4); marcus.rotation = 0;
+      marcus.position.set(-80, FLOOR + 4); marcus.rotation = 0; marcus._homeX = -80;
       marcusShadow.position.set(-80, FLOOR + 4);
       donSitReset();
       $("nameplate").textContent = "THE DEBT — CHAPTER 1";
