@@ -86,6 +86,13 @@
   h1.title { font-size:clamp(52px, 15vw, 76px); letter-spacing:6px; color:#fff; font-weight:normal; text-shadow:0 4px 22px rgba(0,0,0,.8); }
   .title-sub { font-family:Arial, sans-serif; letter-spacing:3.5px; color:#f2c230; font-size:14.5px; font-weight:bold; margin-top:2px; }
   .mini-cast { display:flex; gap:6px; justify-content:center; margin-top:16px; }
+  .mini-cast img { animation:castBob 3.4s ease-in-out infinite alternate; }
+  .mini-cast img:nth-child(2) { animation-delay:.5s; } .mini-cast img:nth-child(3) { animation-delay:1s; } .mini-cast img:nth-child(4) { animation-delay:1.5s; } .mini-cast img:nth-child(5) { animation-delay:2s; } .mini-cast img:nth-child(6) { animation-delay:2.5s; }
+  @keyframes castBob { from { transform:translateY(0); } to { transform:translateY(-5px); } }
+  h1.title { animation:titleGlow 3.6s ease-in-out infinite alternate; }
+  @keyframes titleGlow { from { text-shadow:0 4px 22px rgba(0,0,0,.8); } to { text-shadow:0 4px 30px rgba(242,194,48,.38), 0 4px 22px rgba(0,0,0,.8); } }
+  #chapterCard .cc-in h2 { animation:ccZoom 3s ease-in-out infinite alternate; }
+  @keyframes ccZoom { from { transform:scale(1); } to { transform:scale(1.04); } }
   .mini-cast img { height:104px; width:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
   .prize-note { margin:18px 0 6px; background:rgba(242,194,48,.12); border:1.5px dashed #f2c230; color:#ffe9a8; border-radius:12px; padding:11px 15px; font-size:15.5px; font-weight:600; line-height:1.45; max-width:420px; font-family:Arial, sans-serif; }
   .big-btn { width:100%; max-width:400px; min-height:58px; margin-top:12px; border-radius:12px; font-family:Arial, sans-serif; font-size:19px; font-weight:bold; letter-spacing:1.5px; cursor:pointer; padding:10px 16px; }
@@ -1389,8 +1396,12 @@ if (!window.PIXI || !window.gsap) {
     dark: grade(0.96, 0.97, 1.03, -0.045)
   };
 
-  var plateSprite = new PIXI.Sprite(); plateSprite.width = VW; plateSprite.height = VH;
+  var plateSprite = new PIXI.Sprite(); plateSprite.width = VW + 14; plateSprite.height = VH + 14;
+  plateSprite.position.set(-7, -7);
   plateLayer.addChild(plateSprite);
+  /* ALL MOTION (John): the backdrop itself is alive — a slow drift that never rests */
+  gsap.to(plateSprite.position, { x: -2, duration: 11, yoyo: true, repeat: -1, ease: "sine.inOut" });
+  gsap.to(plateSprite.position, { y: -3, duration: 13.5, yoyo: true, repeat: -1, ease: "sine.inOut" });
   var vig = new PIXI.Sprite(glowTexture("rgba(0,0,0,0)", "rgba(0,0,0,0.5)"));
   vig.width = VW; vig.height = VH; plateLayer.addChild(vig);
 
@@ -1500,6 +1511,9 @@ if (!window.PIXI || !window.gsap) {
     holder.baseScaleY = holder.char.scale.y;
     var breathe = gsap.to(holder.char.scale, { y: holder.baseScaleY * 1.006, duration: 2.4 + Math.random() * 0.7, yoyo: true, repeat: -1, ease: "sine.inOut" });
     holder.tweens.push(breathe);
+    /* ALL MOTION (John): a standing figure is never a statue — gentle sway, always on */
+    var sway = gsap.to(cont.position, { y: FLOOR - 2, duration: 2.9 + Math.random() * 0.8, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    holder.tweens.push(sway);
     if (holder.seat) { var b2 = gsap.to(holder.seat.scale, { y: holder.seat.scale.y * 1.006, duration: 2.7, yoyo: true, repeat: -1, ease: "sine.inOut" }); holder.tweens.push(b2); }
     holder.remove = function () {
       holder.tweens.forEach(function (t) { t.kill(); });
@@ -1559,7 +1573,7 @@ if (!window.PIXI || !window.gsap) {
     if (!driveActive && TEX[key]) {
       var swap = function () {
         plateSprite.texture = TEX[key];
-        plateSprite.width = VW; plateSprite.height = VH;
+        plateSprite.width = VW + 14; plateSprite.height = VH + 14;
         plateSprite.filters = [key === "donhouse" ? (eve ? GRADES.eve : GRADES.day) : key === "home" || key === "toystore" ? GRADES.warm : key === "alley" ? GRADES.dark : GRADES.cool];
         buildFx(key, eve);
         gsap.to(plateSprite, { alpha: 1, duration: cut ? 0.9 : 0.45, ease: "sine.out" });
@@ -1711,7 +1725,7 @@ if (!window.PIXI || !window.gsap) {
 /* ================= WIRING ================= */
 (function wire() {
   var mini = $("miniCast");
-  ["marcus", "don", "rosa", "carmine"].forEach(function (id) {
+  ["marcus", "don", "rosa", "vince", "carmine", "lena"].forEach(function (id) {
     var img = document.createElement("img");
     var tries = 0;
     img.alt = "";
