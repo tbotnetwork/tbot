@@ -34,6 +34,8 @@
   #stageWrap { position:relative; flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:0; }
   #stageBox { position:relative; width:min(100vw, calc((100dvh - 210px) * 0.75)); height:min(calc(100dvh - 210px), calc(100vw / 0.75)); }
   #stageBox canvas { display:block; width:100%; height:100%; touch-action:manipulation; }
+  .lbar { position:absolute; left:0; right:0; height:30px; background:#000; z-index:20; pointer-events:none; }
+  .lbar.top { top:0; } .lbar.bot { bottom:0; }
   #toast { position:absolute; top:12px; left:50%; transform:translate(-50%,-8px); background:rgba(12,10,4,.92); border:1.5px solid #f2c230; color:#ffe9a8; font-family:Arial, sans-serif; font-weight:bold; font-size:15px; letter-spacing:1px; padding:9px 16px; border-radius:20px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:25; white-space:nowrap; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
   #toast.bad { border-color:#ec1c24; color:#ffb3ab; }
@@ -146,6 +148,7 @@
 
   <div id="stageWrap">
     <div id="stageBox"></div>
+    <div class="lbar top"></div><div class="lbar bot"></div>
     <div id="toast"></div>
     <div id="chapterCard"><div class="cc-in"><h2 id="ccTitle">CHAPTER 1</h2></div></div>
     <div id="choices"></div>
@@ -230,7 +233,7 @@ var STORY = [
     id: "b1", scene: "home", pan: "c", chapter: ["CHAPTER 1", "Sun City · Monday, December 18"],
     cast: [{ id: "marcus", pos: "c", from: "l" }],
     lines: [
-      { id: "b1-01", who: "narr", text: "Six days before Christmas. Cold over Sun City — a biting wind whipping down the frozen streets — and Marcus Delaney is counting the same forty dollars for the third time tonight." },
+      { id: "b1-01", who: "narr", text: "Sun City, six days before Christmas. Marcus Delaney counts the same forty dollars — again." },
       { id: "b1-02", who: "marcus", text: "Forty bucks. The layaway at Kowalski's is five hundred, due Christmas Eve — or June's bike and Theo's train go back on the shelf." },
       { id: "b1-03", who: "marcus", text: "Lena thinks I picked up extra shifts at the plant. The plant cut my hours in November." }
     ],
@@ -250,7 +253,7 @@ var STORY = [
     id: "b2", scene: "street", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "r", from: "r" }],
     lines: [
-      { id: "b2-01", who: "narr", text: "Outside Kowalski's Toys, a man in a navy suit is waiting like he knew your route home. Vince. He fixes things for the Marino family." },
+      { id: "b2-01", who: "narr", text: "Outside Kowalski's Toys, Vince is waiting. He fixes things for the Marino family." },
       { id: "b2-02", who: "vince", text: "Marcus. Word is you're short and Christmas is long. The Don needs a driver this week. Clean car, closed mouth, cash every night." },
       { id: "b2-03", who: "vince", text: "You'd be doing the family a favor. The family remembers favors." }
     ],
@@ -292,7 +295,7 @@ var STORY = [
     id: "b4", scene: "donhouse", pan: "r",
     cast: [{ id: "marcus", pos: "l", from: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r", from: "r" }],
     lines: [
-      { id: "b4-01", who: "narr", text: "The Marino house glows like a church. A tree the size of a Buick. And at the head of it all — Don Aurelio, who has never once raised his voice." },
+      { id: "b4-01", who: "narr", text: "The Marino house. A tree the size of a Buick — and Don Aurelio at the head of it all." },
       { id: "b4-02", who: "don", text: "So you're Vince's driver. Sit. A man who drives for me carries my name in his pocket. You understand what that means at Christmas?" },
       { id: "b4-03", who: "rosa", text: "Aurelio, let the man breathe. Marcus — I'm Rosa. Anyone who works this close to my husband, I like to know his face." },
       { id: "b4-04", who: "don", text: "Tonight you drive. Packages, no questions. Do it clean and there's work all week. Do it sloppy..." }
@@ -316,7 +319,7 @@ var STORY = [
     id: "b5", scene: "drive", pan: "c",
     cast: [],
     lines: [
-      { id: "b5-01", who: "narr", text: "The city slides past the windows — Sun City Avenue dressed in lights, frost shining on the frozen road under a hard, clear sky." },
+      { id: "b5-01", who: "narr", text: "Sun City Avenue at night. Lights, frost, a hard clear sky." },
       { id: "b5-02", who: "vince", text: "Trunk's loaded, route's in your head. We cross town, we hand it off, we're ghosts. Simple — if the road behaves." },
       { id: "b5-03", who: "vince", text: "There's the crosstown shortcut past the precinct, saves twenty minutes. Or the long way through the quiet streets. Your call, driver." }
     ],
@@ -335,7 +338,7 @@ var STORY = [
     id: "b6", scene: "alley", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }],
     lines: [
-      { id: "b6-01", who: "narr", text: "A warehouse alley off Meridian Avenue. The handoff takes ninety seconds — but across the street, under a dead streetlamp, a figure stands very still, watching." },
+      { id: "b6-01", who: "narr", text: "A warehouse alley off Meridian. The handoff takes ninety seconds — but across the street, a figure stands watching." },
       { id: "b6-02", who: "vince", text: "That's the last of it. Clean run. The Don pays clean runs at a hundred and twenty." }
     ],
     choices: [
@@ -357,7 +360,7 @@ var STORY = [
     id: "b7", scene: "donhouse", pan: "r",
     cast: [{ id: "marcus", pos: "l" }, { id: "rosa", pos: "r", from: "r" }],
     lines: [
-      { id: "b7-01", who: "narr", text: "Wednesday. You're waiting on the Don when Rosa finds you by the tree, a sealed envelope turning in her gloved hands." },
+      { id: "b7-01", who: "narr", text: "Wednesday, the Don's house. Rosa finds you by the tree — a sealed envelope in her gloved hands." },
       { id: "b7-02", who: "rosa", text: "Marcus. A favor — woman to driver, not wife to employee. This goes to my sister in Northgate tonight. Aurelio doesn't need to know. Eighty dollars, and my gratitude." },
       { id: "b7-03", who: "rosa", text: "My gratitude is worth more than the eighty. Ask anyone." }
     ],
@@ -403,7 +406,7 @@ var STORY = [
     id: "b9", scene: "lot", pan: "l",
     cast: [{ id: "marcus", pos: "l" }, { id: "carmine", pos: "r", from: "r" }],
     lines: [
-      { id: "b9-01", who: "narr", text: "Thursday night, a grocery lot off Harbor Avenue. A cream suit in the bitter cold — Carmine, who runs the east side for people who are NOT the Marinos." },
+      { id: "b9-01", who: "narr", text: "Thursday night, a grocery lot off Harbor Avenue. Carmine is waiting — cream suit, bitter cold." },
       { id: "b9-02", who: "carmine", text: "The Don's new driver. I hear you're good, and I hear you're broke — dangerous combination, friend. Christmas Eve, one drive for me. Double whatever Aurelio pays." },
       { id: "b9-03", who: "carmine", text: "He's got you running errands. I'd have you running the road." }
     ],
@@ -427,7 +430,7 @@ var STORY = [
     id: "b10", scene: "street", pan: "r",
     cast: [{ id: "marcus", pos: "l" }, { id: "vince", pos: "c" }, { id: "pete", pos: "r", from: "r" }],
     lines: [
-      { id: "b10-01", who: "narr", text: "Friday: a collection. Old Pete's deli owes the family for 'protection' — and Pete is counting the register with shaking gloves." },
+      { id: "b10-01", who: "narr", text: "Friday. Old Pete's deli. He owes the family — and he's counting the register with shaking gloves." },
       { id: "b10-02", who: "pete", text: "I got sixty of the hundred. Sixty! The rest is my grandkids' Christmas, I swear on my mother's grave. Take the sixty, tell the Don the cold slowed business—" },
       { id: "b10-03", who: "vince", text: "Vince says nothing. This part, apparently, is YOUR job to finish." }
     ],
@@ -478,7 +481,7 @@ var STORY = [
     id: "b12", scene: "home", pan: "c",
     cast: [{ id: "marcus", pos: "l" }, { id: "lena", pos: "r", from: "r" }],
     lines: [
-      { id: "b12-01", who: "narr", text: "Saturday morning. Christmas Eve is tomorrow. Lena sets coffee down and looks at you the way only a wife can — like a locked door she's tired of knocking on." },
+      { id: "b12-01", who: "narr", text: "Saturday morning, home. Lena sets coffee down — and looks at you like a door she's tired of knocking on." },
       { id: "b12-02", who: "lena", text: "Marcus. Kowalski called the house about the layaway. And there's a wrapped train in the hall closet with our name on it. Talk to me." },
       { id: "b12-03", who: "marcus", text: "One more night of work, Lena. One. Then it's done, and Christmas is... Christmas." }
     ],
@@ -498,7 +501,7 @@ var STORY = [
     id: "b13", scene: "donhouse", pan: "c",
     cast: [{ id: "marcus", pos: "l" }, { id: "don", pos: "c" }, { id: "rosa", pos: "r" }],
     lines: [
-      { id: "b13-01", who: "narr", text: "Christmas Eve. The Don's tree is lit, the house smells of cedar and espresso — and Don Aurelio is holding one last envelope, thick as a brick." },
+      { id: "b13-01", who: "narr", text: "Christmas Eve. The Don's house smells of cedar and espresso — and he's holding one last envelope, thick as a brick." },
       { id: "b13-02", who: "don", text: "One more drive tonight, Marcus. The river warehouse. Carmine's people will be watching that road — everyone knows it but you. Three hundred dollars, in advance, for the man who goes anyway." },
       { id: "b13-03", who: "rosa", text: "Aurelio. It's Christmas Eve. His children are waiting up for Santa — send Vince. Send ANYONE." },
       { id: "b13-04", who: "don", text: "I'm not sending him, Rosa. I'm ASKING him. That's what makes it worth three hundred. Well, driver? Santa's sleigh... or your own front door?" }
@@ -757,7 +760,7 @@ var audioSeq = 0;            /* generation token for the audio element */
 var audioLine = null;        /* line the element is currently playing */
 var audioPrimed = false;
 
-function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3?v=20261213c" : null; }
+function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3?v=20261213d" : null; }
 
 function stopLineAudio() {
   audioSeq++;
@@ -1548,6 +1551,7 @@ if (!window.PIXI || !window.gsap) {
     if (!pixiReady) return;
     var key = beat.scene, eve = beat.id === "b13";
     var cfg = SCENES[key]; if (!cfg) return;
+    var cut = key !== currentSceneKey;   /* new place = a film cut, not a drift */
     currentSceneKey = key; sceneOutdoor = !!cfg.outdoor;
     driveActive = !!cfg.drive;
     driveGroup.visible = driveActive;
@@ -1558,14 +1562,17 @@ if (!window.PIXI || !window.gsap) {
         plateSprite.width = VW; plateSprite.height = VH;
         plateSprite.filters = [key === "donhouse" ? (eve ? GRADES.eve : GRADES.day) : key === "home" || key === "toystore" ? GRADES.warm : key === "alley" ? GRADES.dark : GRADES.cool];
         buildFx(key, eve);
-        gsap.to(plateSprite, { alpha: 1, duration: 0.45, ease: "sine.out" });
+        gsap.to(plateSprite, { alpha: 1, duration: cut ? 0.9 : 0.45, ease: "sine.out" });
       };
-      if (plateSprite.texture && plateSprite.texture.valid) gsap.to(plateSprite, { alpha: 0, duration: 0.28, ease: "sine.in", onComplete: swap });
+      if (plateSprite.texture && plateSprite.texture.valid) gsap.to(plateSprite, { alpha: 0, duration: cut ? 0.5 : 0.28, ease: "sine.in", onComplete: swap });
       else swap();
     } else if (driveActive) { buildFx("__none", false); }
     var panX = beat.pan === "l" ? 9 : beat.pan === "r" ? -9 : 0;
-    gsap.to(cam.position, { x: VW / 2 + panX, duration: 1.4, ease: "sine.inOut" });
-    gsap.to(cam.scale, { x: 1.07, y: 1.07, duration: 1.4, ease: "sine.inOut" });
+    gsap.killTweensOf(cam.position); gsap.killTweensOf(cam.scale);
+    if (cut) { cam.scale.set(1.04); cam.position.set(VW / 2, VH / 2); }
+    /* slow cinematic push-in that keeps travelling for the whole shot */
+    gsap.to(cam.position, { x: VW / 2 + panX, duration: cut ? 9 : 4.5, ease: "sine.inOut" });
+    gsap.to(cam.scale, { x: 1.13, y: 1.13, duration: cut ? 9 : 4.5, ease: "sine.inOut" });
   };
 
   stageCast = function (beat) {
