@@ -128,7 +128,7 @@
   .score-row .gf { font-weight:700; color:#ff5b4d; white-space:nowrap; }
   .score-row .ht { color:#9d97a8; font-size:13px; font-weight:600; white-space:nowrap; }
   .score-empty { text-align:center; color:#9d97a8; font-size:15.5px; padding:16px 0; line-height:1.5; font-family:Arial, sans-serif; }
-  #fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:#f5e6bd; text-align:center; padding:30px; font-size:16px; line-height:1.5; z-index:60; font-family:Arial, sans-serif; }
+  #fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:#f5e6bd; text-align:center; padding:30px; font-size:16px; line-height:1.5; z-index:60; font-family:Arial, sans-serif; background:rgba(5,4,2,.97); pointer-events:none; }
 </style>
 </head>
 <body>
@@ -1336,12 +1336,12 @@ function noopScene() {}
 var setScene = noopScene, stageCast = noopScene, setSpeaking = noopScene;
 
 if (!window.PIXI || !window.gsap) {
-  $("fallback").style.display = "flex";
+  $("fallback").style.display = "none"; if (window.console && console.warn) console.warn("[the-debt] stage unavailable, DOM game continues");
 } else (function initPixi() {
   var app;
   try {
     app = new PIXI.Application({ width: VW, height: VH, backgroundColor: 0x14100b, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true });
-  } catch (e) { $("fallback").style.display = "flex"; return; }
+  } catch (e) { $("fallback").style.display = "none"; if (window.console && console.warn) console.warn("[the-debt] stage unavailable, DOM game continues"); return; }
   $("stageBox").appendChild(app.view);
 
   var root = new PIXI.Container(); root.pivot.set(VW / 2, VH / 2); root.position.set(VW / 2, VH / 2);
@@ -1656,7 +1656,27 @@ if (!window.PIXI || !window.gsap) {
   Object.keys(SCENES).forEach(function (k) { urls.push(SCENES[k].plate); });
   Object.keys(SPRITES).forEach(function (k) { urls.push(SPRITES[k]); });
   urls.push("assets/don-seated.png", "assets/chair-empty.png");
-  PIXI.Assets.load(urls).then(function (tex) {
+  /* GitHub Pages intermittently serves a 0-byte body for a random asset
+     (repo files are intact). Load each picture on its own and retry a
+     failed one with a cache-busting query, so one bad response cannot
+     reject the whole stage and trip the fallback box. */
+  function loadOne(url, attempt) {
+    /* Pages first; after three bad responses fall back to the repo's raw
+       file, which serves the same bytes without the 0-byte flake. */
+    var base = attempt >= 3 ? "https://raw.githubusercontent.com/tbotnetwork/tbot/main/" + url : url;
+    var src = attempt ? base + "?retry=" + attempt + "-" + Date.now() : base;
+    return PIXI.Assets.load({ alias: src, src: src, loadParser: "loadTextures" }).then(function (texture) {
+      return { url: url, texture: texture };
+    }).catch(function (err) {
+      if (attempt >= 8) throw err;
+      return new Promise(function (resolve) { setTimeout(resolve, 400); })
+        .then(function () { return loadOne(url, attempt + 1); });
+    });
+  }
+  Promise.all(urls.map(function (url) { return loadOne(url, 0); }))
+  .then(function (loaded) {
+    var tex = {};
+    loaded.forEach(function (item) { tex[item.url] = item.texture; });
     TEX = tex;
     Object.keys(SCENES).forEach(function (k) { TEX[k] = tex[SCENES[k].plate]; });
     Object.keys(SPRITES).forEach(function (k) { TEX[k] = tex[SPRITES[k]]; });
@@ -1677,7 +1697,7 @@ if (!window.PIXI || !window.gsap) {
     }
   }).catch(function (err) {
     if (window.console && console.error) console.error("[the-debt-real] asset load failed:", err);
-    $("fallback").style.display = "flex";
+    $("fallback").style.display = "none"; if (window.console && console.warn) console.warn("[the-debt] stage unavailable, DOM game continues");
   });
 })();
 
@@ -1686,7 +1706,15 @@ if (!window.PIXI || !window.gsap) {
   var mini = $("miniCast");
   ["marcus", "don", "rosa", "carmine"].forEach(function (id) {
     var img = document.createElement("img");
-    img.src = SPRITES[id]; img.alt = "";
+    var tries = 0;
+    img.alt = "";
+    img.onerror = function () {
+      if (tries >= 8) { img.style.display = "none"; return; }
+      tries++;
+      var base = tries >= 3 ? "https://raw.githubusercontent.com/tbotnetwork/tbot/main/" + SPRITES[id] : SPRITES[id];
+      setTimeout(function () { img.src = base + "?retry=" + tries + "-" + Date.now(); }, 400);
+    };
+    img.src = SPRITES[id];
     mini.appendChild(img);
   });
   $("voiceBtn").addEventListener("click", function () { setVoice(!voiceOn); });
