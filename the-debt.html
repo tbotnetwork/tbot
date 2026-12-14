@@ -327,7 +327,7 @@ var STORY = [
         ] },
       { t: "Take the long, quiet way", sub: "Slow and invisible", fx: { heat: -4, loyalty: 3 },
         lines: [
-          { id: "b5-05", who: "vince", text: "Cold streets, streetlights, nobody. \"Boring,\" Vince says, approving. \"Boring is the whole job, Marcus. Remember that.\"" }
+          { id: "b5-05", who: "vince", text: "Cold streets, streetlights, nobody. \"Quiet,\" Vince says, approving. \"Quiet is the whole job, Marcus. Remember that.\"" }
         ] }
     ]
   },
@@ -757,7 +757,7 @@ var audioSeq = 0;            /* generation token for the audio element */
 var audioLine = null;        /* line the element is currently playing */
 var audioPrimed = false;
 
-function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3?v=20261213b" : null; }
+function audioFileFor(line) { return line && line.id ? "audio/" + line.id + ".mp3?v=20261213c" : null; }
 
 function stopLineAudio() {
   audioSeq++;
