@@ -1244,8 +1244,13 @@
           var idx = r < 0.3 ? 0 : (r < 0.75 ? 1 : 2);
           return (type === "coal" ? COAL_SIZES : (type === "jewel" ? JEWEL_SIZES : GIFT_SIZES))[idx];
         }
-        function itemLife() {
-          return Math.max(4.6, 6.8 - state.elapsed * 0.03);
+        function itemLife(type) {
+          var life = Math.max(4.6, 6.8 - state.elapsed * 0.03);
+          /* the money wad and the jewels are the quick ones: their
+             lifetime bar drains noticeably faster, so they vanish
+             back sooner — the player has to move fast to bag them */
+          if (type === "money" || type === "jewel") life *= 0.6;
+          return life;
         }
         function spawnInterval() {
           var t = Math.min(1, state.elapsed / ROUND_SECONDS);
@@ -1286,7 +1291,7 @@
             el: el, hole: hole, type: type, brand: brand, gem: gem, size: size,
             x: hp.x, y: hp.y + size * 0.55 + 12,
             fx: HOLES[hole][0] / 100, fy: (hp.y + size * 0.55 + 12) / fieldH(),
-            age: 0, life: itemLife(), dead: false,
+            age: 0, life: itemLife(type), dead: false,
             barEl: el.querySelector(".lifebar > div")
           };
           el.addEventListener("pointerdown", function (e) {
