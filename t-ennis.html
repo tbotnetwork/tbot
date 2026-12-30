@@ -194,8 +194,9 @@
       #setupPanel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
       .panel h2 { margin: 0 0 2px; font-size: 0.9rem; font-weight: 900; flex: none; line-height: 1.15; }
       .panel p.how { margin: 0 0 4px; color: var(--muted); font-size: 0.68rem; line-height: 1.22; flex: none; }
-      /* all seven, one page: 3 across, 3 rows, everything sized so the
-         full figure AND the player's name fit inside every card */
+      /* all seven, one page: 3 across, 3 rows — each figure FILLS its
+         box full height, edge to edge, the way a photo fills a frame,
+         with the player's name overlaid at the bottom of the box */
       .roster {
         display: grid; grid-template-columns: repeat(3, 1fr);
         grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px;
@@ -203,16 +204,21 @@
       }
       .fighter {
         border: 2px solid var(--panel-line); border-radius: 12px; background: var(--card-bg, transparent);
-        padding: 2px 3px 3px; cursor: pointer; text-align: center; color: var(--card-text, var(--text));
-        display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-        gap: 0; width: 100%; min-height: 0; overflow: hidden;
+        padding: 0; cursor: pointer; text-align: center; color: var(--card-text, var(--text));
+        position: relative; display: block;
+        width: 100%; min-height: 0; overflow: hidden;
       }
-      /* promo-person figures: shrunk well under the row height so the
-         figure and the player's name always fit inside the card on a
-         phone screen */
-      .fighter canvas { width: clamp(36px, 6.2dvh, 50px); height: clamp(46px, 8dvh, 64px); flex: none; }
-      .fighter .finfo { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-height: 0; }
-      .fighter .fname { font-weight: 900; font-size: 0.8rem; line-height: 1.08; display: block; }
+      /* the figure canvas covers the whole box; the figure is drawn
+         at the box's full height in its natural proportions (see
+         renderRoster), so any overflow crops at the box edges */
+      .fighter canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .fighter .finfo {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 16px 4px 5px; pointer-events: none;
+        background: linear-gradient(to bottom, rgba(6,10,18,0), rgba(6,10,18,0.68));
+      }
+      .fighter .fname { font-weight: 900; font-size: 0.85rem; line-height: 1.08; display: block; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
       .fighter.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242,183,5,0.6); }
       .end-card .ec-figs canvas { border-radius: 12px; }
     </style>
@@ -1250,7 +1256,6 @@
               b.style.setProperty("--card-accent", "#ffd94d");
             }
             var cv = document.createElement("canvas");
-            cv.width = 176; cv.height = 224;
             b.appendChild(cv);
             var info = document.createElement("span");
             info.className = "finfo";
@@ -1262,10 +1267,30 @@
               startMatch();
             });
             rosterEl.appendChild(b);
+            /* Fill the box: the canvas bitmap matches the box's own
+               size, and the figure is drawn at the box's FULL height
+               in its natural proportions — feet on the bottom edge,
+               head at the top edge, centred, with any sideways
+               overflow (halo, racket) cropping at the box edges the
+               way a photo fills a frame. No stretching, no squashing. */
+            var bw = b.clientWidth || 176, bh = b.clientHeight || 224;
+            var bdpr = Math.min(2, window.devicePixelRatio || 1);
+            cv.width = Math.round(bw * bdpr); cv.height = Math.round(bh * bdpr);
             var ctx = cv.getContext("2d");
-            drawFigure(ctx, ch, 88, 216, 128, false, poseAnim(idx * 1.37 + 0.5, 0.55), 0);
+            var fillUnit = cv.height / (1.52 * (ch.pscale || 1));
+            drawFigure(ctx, ch, cv.width / 2, cv.height, fillUnit, false, poseAnim(idx * 1.37 + 0.5, 0.55), 0);
           });
         }
+
+        /* keep the fill true when the viewport changes size: redraw
+           the picker at the boxes' new size (not mid-match — the
+           panel is hidden then and its boxes measure zero) */
+        var rosterResizeT = null;
+        window.addEventListener("resize", function () {
+          if (document.getElementById("setupPanel").style.display === "none") return;
+          if (rosterResizeT) clearTimeout(rosterResizeT);
+          rosterResizeT = setTimeout(renderRoster, 150);
+        });
 
         /* ================= game ================= */
         var stage = document.getElementById("stage");
