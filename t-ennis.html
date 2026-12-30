@@ -1312,6 +1312,17 @@
         var FEET_FAR = 0.568, FEET_NEAR = 0.955;
         var YOU_T_MIN = 0.52, OPP_T_MAX = 0.48;
         var HIT_DEPTH = 0.13; /* how close in depth the ball must be to the racket */
+        /* ---- the net is a visit, not a home ----
+           Depth from the net: the player's net zone is t in
+           [YOU_T_MIN, NET_YOU_T], the opponent's is t in
+           [NET_OPP_T, OPP_T_MAX]. Ready depth sits well behind
+           each zone, and neither figure may hold the net line
+           between shots — after playing a ball in the zone, or
+           whenever the ball is on the other side / the point
+           resets, each figure falls back to ready depth. */
+        var NET_YOU_T = 0.70, NET_OPP_T = 0.30;
+        var READY_YOU_T = 0.87, READY_OPP_T = 0.18;
+        var ROAM_OPP_T_MAX = 0.28; /* opponent roaming/repositioning never passes this toward the net */
         function yFracAt(t) { return FAR_Y + (NEAR_Y - FAR_Y) * t; }
         function feetAt(t) { return FEET_FAR + (FEET_NEAR - FEET_FAR) * t; }
         function unitAt(t) { return W * (0.125 + 0.175 * t); }
@@ -1330,6 +1341,7 @@
             ball: null, serveTimer: 0, serveDir: 1,
             rallyHits: 0, quipAt: 3, chatterT: 5,
             youA: makeAnim(0.7), oppA: makeAnim(2.9), crowdExcite: 0.12,
+            youRecoverT: 0, oppRecoverT: 0,
             pointFlash: null, flashT: 0,
             scorePosted: false,
             lastTs: 0
@@ -1409,6 +1421,10 @@
           if (line._promo != null) say(line, true);
           else sayCall(nameLead(scorer), line, true);
           G.pointFlash = who; G.flashT = 0.9;
+          /* point reset: anyone left standing in the net zone
+             starts the fall-back to ready depth now */
+          if (G.youT <= NET_YOU_T) G.youRecoverT = Math.max(G.youRecoverT, 0.9);
+          if (G.oppT >= NET_OPP_T) G.oppRecoverT = Math.max(G.oppRecoverT, 0.9);
           G.ball = null;
           G.serveTimer = 1.15;
           G.serveDir = who === "you" ? 1 : -1; /* loser receives the next serve */
@@ -1435,11 +1451,23 @@
              moves at over half the sideways rate (it used to crawl
              at under a third), so crossing the half to chase a ball
              corner to corner is a real run, not a shuffle. */
+          if (G.youRecoverT > 0) G.youRecoverT -= dt;
+          /* Net recovery for the player's figure: the ball is on
+             the other side (or the point has reset) and no drag is
+             active. Inside the net zone — or just after a net
+             shot — the pull back to ready depth is strong and
+             starts at once, so the fall-back reads clearly; the
+             pull never fights an active drag, and it stops the
+             moment the ball comes back toward the player, whose
+             own drag can still bring the figure in for a short
+             ball at any time. */
+          var ballAwayYou = !G.ball || G.ball.dir < 0;
+          var youRecovering = ballAwayYou && !dragging && (G.youRecoverT > 0 || G.youT <= NET_YOU_T);
           var maxStep = picked.speed * 1.5 * dt;
           var dx = G.youTarget - G.youX;
           G.youX += Math.max(-maxStep, Math.min(maxStep, dx));
           G.youX = Math.max(-1.3, Math.min(1.3, G.youX));
-          var maxStepT = picked.speed * 0.55 * dt;
+          var maxStepT = picked.speed * 0.55 * dt * (youRecovering ? 1.7 : 1);
           var dyt = G.youTargetT - G.youT;
           G.youT += Math.max(-maxStepT, Math.min(maxStepT, dyt));
           G.youT = Math.max(YOU_T_MIN, Math.min(1, G.youT));
@@ -1447,11 +1475,13 @@
              between points, the target eases back to a ready spot —
              centred, just off the baseline — so the figure resets
              on its feet instead of standing wherever the last chase
-             ended. While the ball is coming at you, your word rules. */
-          if (!dragging && (!G.ball || G.ball.dir < 0)) {
+             ended. While the ball is coming at you, your word rules.
+             From the net zone the drift becomes the recovery pull
+             above: a firmer draw straight back to ready depth. */
+          if (!dragging && ballAwayYou) {
             var readyRate = Math.min(1, dt * 2.0);
             G.youTarget += (0 - G.youTarget) * readyRate;
-            G.youTargetT += (0.87 - G.youTargetT) * Math.min(1, dt * 1.4);
+            G.youTargetT += (READY_YOU_T - G.youTargetT) * Math.min(1, dt * (youRecovering ? 4.2 : 1.4));
           }
 
           /* opponent movement — the same whole-half freedom on the
@@ -1459,13 +1489,28 @@
              intercept depth (deep, mid or up at the net) and moves
              to meet the ball there; otherwise they drift back
              toward their baseline home. */
+          if (G.oppRecoverT > 0) G.oppRecoverT -= dt;
+          /* Net recovery for the opponent, mirroring the player's:
+             while the ball is away or the point has reset, a figure
+             in the net zone — or just after a net shot — is drawn
+             firmly back to ready depth instead of holding the net
+             line. Roaming and repositioning targets are clamped
+             off the net at all times in this state. */
+          var oppRecovering = (!G.ball || G.ball.dir > 0) && (G.oppRecoverT > 0 || G.oppT >= NET_OPP_T);
           var oppTarget = 0, oppTargetT = 0.12;
           if (G.ball && G.ball.dir < 0) {
             if (G.oppPlanFor !== G.ball) {
               G.oppPlanFor = G.ball;
-              /* the intercept plan roams the whole far half now —
-                 deep, mid-court or right up at the net */
-              G.oppPlanT = 0.04 + Math.random() * 0.42;
+              /* The intercept plan may only come up to the net when
+                 the ball is actually coming short: it was played
+                 from the player's net zone (hitFromT up there) or
+                 it is already travelling close to the net. Any
+                 other incoming ball is met off the net — deep or
+                 mid-court — so the opponent never goes up early
+                 and waits on the net line for a deep ball. */
+              var ballShort = (G.ball.hitFromT != null && G.ball.hitFromT <= NET_YOU_T) || G.ball.t <= 0.62;
+              var planMax = ballShort ? OPP_T_MAX : ROAM_OPP_T_MAX;
+              G.oppPlanT = 0.04 + Math.random() * Math.max(0.05, planMax - 0.04);
               G.oppErrVal = (Math.random() * 2 - 1) * oppError();
             }
             var eta = Math.max(0, (G.ball.t - G.oppPlanT) / G.ball.speed);
@@ -1475,20 +1520,23 @@
           } else if (G.ball) {
             /* ball travelling away: the opponent repositions while
                it waits — shading toward the ball's side, drifting
-               in and back on a slow cycle instead of holding home */
+               in and back on a slow cycle instead of holding home,
+               always off the net; just after a net shot the target
+               is ready depth itself, so the fall-back is direct */
             oppTarget = G.ball.x * 0.35 + Math.sin(G.elapsed * 1.1) * 0.20;
-            oppTargetT = 0.22 + Math.sin(G.elapsed * 0.7) * 0.11;
+            oppTargetT = oppRecovering ? READY_OPP_T : Math.min(ROAM_OPP_T_MAX, 0.22 + Math.sin(G.elapsed * 0.7) * 0.11);
           } else {
             /* between points the opponent stays on the move too —
-               a slow roam side to side and in and out, never parked */
+               a slow roam side to side and in and out, never parked
+               and never up on the net line */
             oppTarget = Math.sin(G.elapsed * 0.9) * 0.38;
-            oppTargetT = 0.19 + Math.sin(G.elapsed * 0.55) * 0.09;
+            oppTargetT = oppRecovering ? READY_OPP_T : Math.min(ROAM_OPP_T_MAX, 0.19 + Math.sin(G.elapsed * 0.55) * 0.09);
           }
           var cdx = oppTarget - G.oppX;
           var cmax = oppSpeed() * 1.3 * dt;
           G.oppX += Math.max(-cmax, Math.min(cmax, cdx));
           G.oppX = Math.max(-1.22, Math.min(1.22, G.oppX));
-          var cmaxT = oppSpeed() * 0.55 * dt;
+          var cmaxT = oppSpeed() * 0.55 * dt * (oppRecovering ? 1.7 : 1);
           var cdt = oppTargetT - G.oppT;
           G.oppT += Math.max(-cmaxT, Math.min(cmaxT, cdt));
           G.oppT = Math.max(0, Math.min(OPP_T_MAX, G.oppT));
@@ -1526,6 +1574,8 @@
                 b.vx = ((b.x - G.youX) / youReach) * 1.15 + (Math.random() * 0.2 - 0.1);
                 b.speed = ballSpeed() * (1 + Math.random() * 0.08);
                 G.youA.swingT = 0; G.youA.swingBack = b.x < G.youX;
+                /* played at the net: the recovery starts with this shot */
+                if (G.youT <= NET_YOU_T) G.youRecoverT = 0.9;
                 G.youA.lunge = Math.max(-1, Math.min(1, (b.x - G.youX) / youReach)) * 0.95;
                 G.rallyHits++;
                 pop(660);
@@ -1539,6 +1589,8 @@
                 b.vx = ((b.x - G.oppX) / oppReach) * 1.0 + (Math.random() * 0.24 - 0.12);
                 b.speed = ballSpeed() * (1 + Math.random() * 0.08);
                 G.oppA.swingT = 0; G.oppA.swingBack = b.x > G.oppX;
+                /* played at the net: the recovery starts with this shot */
+                if (G.oppT >= NET_OPP_T) G.oppRecoverT = 0.9;
                 G.oppA.lunge = Math.max(-1, Math.min(1, (b.x - G.oppX) / oppReach)) * 0.95;
                 G.rallyHits++;
                 pop(520);
