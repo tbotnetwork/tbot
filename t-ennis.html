@@ -22,8 +22,6 @@
         --court: #1256a0;
         --chip: rgba(10, 16, 28, 0.82);
         --chip-text: #ffffff;
-        --caption-bg: #101623;
-        --caption-text: #f5f7fb;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -33,7 +31,6 @@
           --text: #eef2f9;
           --muted: #9db0c8;
           --accent: #4da3e8;
-          --caption-bg: #05080f;
         }
       }
       * { box-sizing: border-box; }
@@ -71,17 +68,21 @@
 
       /* ---------- stage ---------- */
       /* The court is the match page only: hidden on the select page,
-         shown whole (4/5, sized off the viewport height so the top
-         bar, Jay's caption and the live score all fit with it). */
+         shown whole (4/5, sized off the viewport height so only the
+         top bar sits above it — the court takes the rest of the
+         screen). */
       .stage {
         position: relative; aspect-ratio: 4 / 5; display: none;
         border-radius: 14px; overflow: hidden; background: #7fb2dd;
         box-shadow: 0 10px 30px rgba(0,0,0,0.45);
         touch-action: none; user-select: none; -webkit-user-select: none;
       }
+      /* during play the page column widens too, so the court can
+         grow past the select page's width on larger screens */
+      body.playing .wrap { max-width: 720px; }
       body.playing .stage {
         display: block; flex: none; align-self: center;
-        width: min(100%, calc((100dvh - 230px) * 0.8));
+        width: min(100%, calc((100dvh - 104px) * 0.8));
         margin: auto 0;
       }
       .stage img.scene {
@@ -129,7 +130,7 @@
         padding: 7px 13px; font-weight: 800; font-size: 0.92rem; line-height: 1;
         display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
       }
-      .pill .lbl { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.12em; opacity: 0.75; text-transform: uppercase; }
+      .pill .sep { opacity: 0.6; font-weight: 700; }
       .pill.timer { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
       .pill.timer.low { background: rgba(178, 24, 24, 0.9); }
       .vs-banner {
@@ -156,7 +157,6 @@
       .end-card .ec-kicker { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
       .end-card .ec-result { font-size: 1.32rem; font-weight: 900; line-height: 1.12; margin: 4px 0 2px; }
       .end-card .ec-score { font-size: 0.95rem; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
-      .end-card .ec-line { font-size: 0.8rem; line-height: 1.32; margin: 6px 0 0; }
       .end-card .ec-rank { font-size: 0.85rem; font-weight: 800; color: var(--accent); margin: 5px 0 0; }
       .end-card .ec-figs { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
       .end-card .ec-figs canvas { width: 42px; height: 76px; }
@@ -187,24 +187,12 @@
       }
       .ec-note { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
 
-      /* ---------- caption ---------- */
-      .caption {
-        background: var(--caption-bg); color: var(--caption-text); flex: none;
-        border-radius: 12px; padding: 6px 9px; display: flex; gap: 8px; align-items: flex-start;
-        min-height: 52px; max-height: 64px; overflow: hidden;
-      }
-      .caption .who {
-        flex: none; background: var(--gold); color: #231a00; font-weight: 900;
-        font-size: 0.64rem; letter-spacing: 0.1em; border-radius: 6px; padding: 3px 6px; margin-top: 1px;
-      }
-      .caption .line { font-size: 0.78rem; line-height: 1.25; font-weight: 600; }
-
       /* ---------- panel ---------- */
       .panel {
         background: var(--panel); border: 1px solid var(--panel-line);
         border-radius: 14px; padding: 8px; overflow: hidden;
       }
-      /* the select page fills the rest of the screen under the caption */
+      /* the select page fills the rest of the screen under the top bar */
       #setupPanel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
       .panel h2 { margin: 0 0 2px; font-size: 0.9rem; font-weight: 900; flex: none; line-height: 1.15; }
       .panel p.how { margin: 0 0 4px; color: var(--muted); font-size: 0.68rem; line-height: 1.22; flex: none; }
@@ -232,9 +220,6 @@
       .fighter .foutfit b { color: var(--card-accent, var(--accent)); font-weight: 800; display: block; white-space: normal; overflow-wrap: break-word; }
       .fighter.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242,183,5,0.6); }
       .end-card .ec-figs canvas { border-radius: 12px; }
-      .live-stats { display: none; text-align: center; flex: none; padding: 8px 10px; }
-      .live-stats .big { font-size: 1.18rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-      .live-stats .hint { color: var(--muted); font-size: 0.76rem; margin-top: 2px; line-height: 1.35; }
     </style>
   </head>
   <body>
@@ -250,7 +235,7 @@
         <div class="billboard" id="billboard" aria-hidden="true"></div>
         <canvas id="gameCanvas"></canvas>
         <div class="hud">
-          <span class="pill"><span class="lbl" id="hudYouName">You</span><span id="hudYou">0</span><span class="lbl" id="hudOppName">Opponent</span><span id="hudOpp">0</span></span>
+          <span class="pill"><span id="hudYou">0</span><span class="sep" aria-hidden="true">—</span><span id="hudOpp">0</span></span>
           <span class="pill timer" id="hudTimer">1:00</span>
         </div>
         <div class="vs-banner" id="vsBanner">
@@ -266,7 +251,6 @@
             <div class="ec-rank" id="ecRank" style="display:none"></div>
             <div class="ec-prize" id="ecPrize">Most wins by Tuesday gets $10.</div>
             <div class="ec-figs"><canvas id="ecFigYou" width="140" height="252"></canvas><canvas id="ecFigOpp" width="140" height="252"></canvas></div>
-            <p class="ec-line" id="ecLine"></p>
             <button type="button" class="btn primary" id="againBtn">Play again</button>
             <a class="btn channel tap" href="https://www.youtube.com/@TBOTNetwork" target="_blank" rel="noopener">
               <span class="yt-play" aria-hidden="true"></span>
@@ -277,11 +261,6 @@
         </div>
       </div>
 
-      <div class="caption" aria-live="polite">
-        <span class="who">JAY</span>
-        <span class="line" id="captionLine">Welcome to T-ENNIS, live from the court in front of the TBOT offices. Pick your player.</span>
-      </div>
-
       <section class="panel" id="setupPanel">
         <div class="prize-banner">
           <span class="pb-big">$10 Tuesday</span>
@@ -289,11 +268,6 @@
         </div>
         <h2>Pick your player</h2>
         <div class="roster" id="roster"></div>
-      </section>
-
-      <section class="panel live-stats" id="livePanel">
-        <div class="big"><span id="liveYouName">You</span> <span id="liveYou">0</span> — <span id="liveOpp">0</span> <span id="liveOppName">Opponent</span></div>
-        <div class="hint">Drag anywhere on the court (or use the arrow keys) to move over your whole half — side to side, and up to the net or back to the baseline. Get your racket on the ball to send it back. Match wins banked: <span id="liveWins">0</span></div>
       </section>
     </div>
 
@@ -363,8 +337,9 @@
            generic label. Every point call opens with a recorded name
            call for whoever scored ("Queenie!", "Grace!"), in Jay's
            locked voice, and the full-time call names the result
-           ("You beat Grace!" / "Grace takes it!"). The scoreboard,
-           the versus banner and the win card carry the names too.
+           ("You beat Grace!" / "Grace takes it!"). The versus
+           banner and the win card carry the names too; during play
+           the court itself shows no name labels.
            ONE HUNDRED FIFTY play jokes in Jay's locked voice, recorded
            at 44.1 kHz: 50 for points you win, 50 for points your
            opponent wins, 50 for rallies. Every joke is about the PLAY — the
@@ -658,12 +633,12 @@
           if (!on) { try { jayAudio.pause(); } catch (e) {} }
         }
         soundBtn.addEventListener("click", function () { setSound(!soundOn); });
-        var captionEl = document.getElementById("captionLine");
         /* Point calls open with the scorer's NAME — a short recorded
            name call ("Grace!") played through the same one voice
            channel, then the joke clip follows it. sayCall queues the
-           second clip so the name and the line play as one call, and
-           the caption shows the full named call. */
+           second clip so the name and the line play as one call.
+           Jay's calls are voice only — nothing he says is written
+           out on screen. */
         var jayQueue = [];
         jayAudio.addEventListener("ended", function () {
           if (!soundOn || !jayQueue.length) return;
@@ -675,13 +650,12 @@
         function nameLead(player) {
           return { f: "jay-name-" + player.name.toLowerCase(), t: player.name + "!" };
         }
-        /* Returns true when the line actually went out (voice or,
-           with sound off, caption). A non-forced line never talks
-           over a call already playing — it waits for the next gap. */
+        /* Returns true when the line actually went out in Jay's
+           voice. A non-forced line never talks over a call already
+           playing — it waits for the next gap. */
         function say(clip, force) {
           if (soundOn && jayBusy() && !force) return false;
           markJokeSaid(clip); /* a joke or promo is only spent once Jay actually says it */
-          captionEl.textContent = clip.t;
           jayTalkT = 2.4; /* the man in the ref chair is talking */
           if (G) G.chatterT = Math.max(G.chatterT || 0, 4.5);
           jayQueue.length = 0;
@@ -693,12 +667,11 @@
           return true;
         }
         /* A named call: the lead clip names the player, the body clip
-           carries the joke or the full-time line. One caption, two
-           clips back to back on the one voice channel. */
+           carries the joke or the full-time line. Two clips back to
+           back on the one voice channel, voice only. */
         function sayCall(lead, body, force) {
           if (soundOn && jayBusy() && !force) return false;
           markJokeSaid(body);
-          captionEl.textContent = lead.t + " " + body.t;
           jayTalkT = 3.4;
           if (G) G.chatterT = Math.max(G.chatterT || 0, 5.5);
           jayQueue.length = 0;
@@ -1371,18 +1344,12 @@
         function startMatch() {
           if (!picked) return;
           ensureCtx();
-          /* page to page: leave the select page, the match page
-             (court + caption + live score) fits the screen whole */
+          /* page to page: leave the select page, the match page is
+             the court alone and fits the screen whole */
           document.body.classList.add("playing");
           document.getElementById("setupPanel").style.display = "none";
-          var lp = document.getElementById("livePanel");
-          lp.style.display = "block";
           fitCanvas();
           newGame();
-          document.getElementById("liveYouName").textContent = picked.name;
-          document.getElementById("liveOppName").textContent = G.opp.name;
-          document.getElementById("hudYouName").textContent = picked.name;
-          document.getElementById("hudOppName").textContent = G.opp.name;
           var vs = document.getElementById("vsBanner");
           /* promo colours: the two players' signature colours split
              the versus banner, darkened just enough to keep the
@@ -1408,8 +1375,6 @@
         function updateHud() {
           document.getElementById("hudYou").textContent = G ? G.youScore : 0;
           document.getElementById("hudOpp").textContent = G ? G.oppScore : 0;
-          document.getElementById("liveYou").textContent = G ? G.youScore : 0;
-          document.getElementById("liveOpp").textContent = G ? G.oppScore : 0;
           var t = G ? Math.max(0, Math.ceil(G.timeLeft)) : 60;
           var el = document.getElementById("hudTimer");
           el.textContent = Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
@@ -1419,8 +1384,8 @@
         function pointTo(who) {
           G.crowdExcite = Math.min(1, 0.55 + G.rallyHits * 0.05);
           /* Jay calls the point BY NAME: the scorer's name leads the
-             call, in the caption and in his voice, then the joke. A
-             show promotion still plays on its own, without a lead. */
+             call in his voice, then the joke. A show promotion still
+             plays on its own, without a lead. */
           var scorer = who === "you" ? G.you : G.opp;
           var line = pickLine(who === "you" ? "won" : "lost");
           if (who === "you") { G.youScore++; } else { G.oppScore++; }
@@ -1653,15 +1618,14 @@
           var cat = tied ? "endtie" : (youWon ? "endwin" : "endlose");
           var clip = deckNext(cat);
           if (tied) {
-            document.getElementById("ecLine").textContent = "Jay: “" + clip.t + "”";
             say(clip, true);
           } else {
             /* the full-time call names the result out loud too:
-               "You beat Grace!" / "Grace takes it!", then the line */
+               "You beat Grace!" / "Grace takes it!", then the line —
+               voice only, nothing written out on the card */
             var endLead = youWon
               ? { f: "jay-beat-" + G.opp.name.toLowerCase(), t: "You beat " + G.opp.name + "!" }
               : { f: "jay-takes-" + G.opp.name.toLowerCase(), t: G.opp.name + " takes it!" };
-            document.getElementById("ecLine").textContent = "Jay: “" + endLead.t + " " + clip.t + "”";
             sayCall(endLead, clip, true);
           }
           /* win-card promo: each figure stands on its own signature colour */
@@ -1816,7 +1780,6 @@
         function saveWins() { try { window.localStorage.setItem("tennisMatchWins", String(matchWins)); } catch (e) {} }
         function updateWinsUI() {
           var wa = document.getElementById("winsCount"); if (wa) wa.textContent = matchWins;
-          var wb = document.getElementById("liveWins"); if (wb) wb.textContent = matchWins;
         }
         updateWinsUI();
 
