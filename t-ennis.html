@@ -195,7 +195,7 @@
       .panel h2 { margin: 0 0 2px; font-size: 0.9rem; font-weight: 900; flex: none; line-height: 1.15; }
       .panel p.how { margin: 0 0 4px; color: var(--muted); font-size: 0.68rem; line-height: 1.22; flex: none; }
       /* all seven, one page: 3 across, 3 rows, everything sized so the
-         full figure AND the full outfit name fit inside every card */
+         full figure AND the player's name fit inside every card */
       .roster {
         display: grid; grid-template-columns: repeat(3, 1fr);
         grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px;
@@ -208,14 +208,11 @@
         gap: 0; width: 100%; min-height: 0; overflow: hidden;
       }
       /* promo-person figures: shrunk well under the row height so the
-         name, build and the FULL outfit name (wrapped, never truncated)
-         always fit inside the card on a phone screen */
+         figure and the player's name always fit inside the card on a
+         phone screen */
       .fighter canvas { width: clamp(36px, 6.2dvh, 50px); height: clamp(46px, 8dvh, 64px); flex: none; }
       .fighter .finfo { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-height: 0; }
       .fighter .fname { font-weight: 900; font-size: 0.8rem; line-height: 1.08; display: block; }
-      .fighter .fbuild { font-size: 0.6rem; font-weight: 700; color: var(--card-muted, var(--muted)); line-height: 1.12; display: block; }
-      .fighter .foutfit { font-size: 0.6rem; line-height: 1.14; color: var(--card-muted, var(--muted)); display: block; white-space: normal; overflow-wrap: break-word; width: 100%; }
-      .fighter .foutfit b { color: var(--card-accent, var(--accent)); font-weight: 800; display: block; white-space: normal; overflow-wrap: break-word; }
       .fighter.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242,183,5,0.6); }
       .end-card .ec-figs canvas { border-radius: 12px; }
     </style>
@@ -1257,10 +1254,8 @@
             b.appendChild(cv);
             var info = document.createElement("span");
             info.className = "finfo";
-            info.innerHTML = '<span class="fname"></span><span class="fbuild"></span><span class="foutfit">From the Closet:<b></b></span>';
+            info.innerHTML = '<span class="fname"></span>';
             info.querySelector(".fname").textContent = ch.name;
-            info.querySelector(".fbuild").textContent = ch.build;
-            info.querySelector(".foutfit b").textContent = ch.outfit;
             b.appendChild(info);
             b.addEventListener("click", function () {
               picked = ch; ensureCtx();
