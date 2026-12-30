@@ -839,12 +839,18 @@
           if (img && img.complete && img.naturalWidth) figW = figH * (img.naturalWidth / img.naturalHeight);
           var runAmt = A.runAmt || 0, phase = A.phase || 0;
           var crouch = Math.max(0, Math.min(1, A.crouch != null ? A.crouch : 0.3));
-          var hop = (A.hop || 0) * u * 0.12;
-          var runBob = Math.abs(Math.sin(phase)) * u * 0.030 * runAmt;
-          var idleBob = Math.abs(Math.sin(tNow * 6.2 + A.seed * 3.1)) * u * 0.010 * (1 - runAmt);
-          var lungeX = (A.lunge || 0) * u * 0.34;
-          var baseX = cx + lungeX;
-          var baseY = groundY - runBob - hop * 0.55 + idleBob;
+          var winR = A.winReact || 0, loseR = A.loseReact || 0;
+          crouch = Math.min(1, crouch + loseR * 0.38);
+          var hop = (A.hop || 0) * u * 0.12 + winR * u * 0.075;
+          /* the run reads on the whole body: a bigger step bounce,
+             a rocking stride, and a stretch out toward the motion */
+          var runBob = Math.abs(Math.sin(phase)) * u * 0.046 * runAmt;
+          var idleBob = Math.abs(Math.sin(tNow * 6.2 + A.seed * 3.1)) * u * 0.020 * (1 - runAmt);
+          var swayX = Math.sin(tNow * 3.1 + A.seed * 2.3) * u * 0.020 * (1 - runAmt);
+          var stretchX = Math.max(-1, Math.min(1, (A.vel || 0) * 0.4)) * u * 0.035;
+          var lungeX = (A.lunge || 0) * u * 0.40;
+          var baseX = cx + lungeX + swayX + stretchX;
+          var baseY = groundY - runBob - hop * 0.55 + idleBob + loseR * u * 0.030;
           /* halo + ground shadow, same treatment as the drawn figures */
           var hg = ctx.createRadialGradient(baseX, groundY - figH * 0.52, u * 0.1, baseX, groundY - figH * 0.52, u * 1.05);
           hg.addColorStop(0, "rgba(255,255,255,0.34)");
@@ -858,8 +864,10 @@
 
           ctx.save();
           ctx.translate(baseX, baseY);
-          ctx.rotate((A.lean || 0) * 0.14 + (A.track || 0) * 0.04);
-          ctx.scale(dir * (1 + Math.abs(A.lunge || 0) * 0.05), 1 - crouch * 0.035);
+          /* stride rock while running, a celebratory tilt on a won
+             point, a shoulders-down slump tilt on a lost one */
+          ctx.rotate((A.lean || 0) * 0.14 + (A.track || 0) * 0.04 + Math.sin(phase) * 0.030 * runAmt - winR * 0.05 + loseR * 0.09);
+          ctx.scale(dir * (1 + Math.abs(A.lunge || 0) * 0.07), 1 - crouch * 0.035 - loseR * 0.03);
           ctx.translate(-baseX, -baseY);
           var ix = baseX - figW / 2, iy = baseY - figH;
           if (img && img.complete && img.naturalWidth) {
@@ -912,6 +920,10 @@
               }
             } else {
               var phiR2 = -0.55 + Math.sin(phase - 0.6) * 0.16 * runAmt - crouch * 0.12;
+              /* won point: the racket goes up in a fist-pump arc;
+                 lost point: it drops low and heavy */
+              if (winR > 0.05) phiR2 += (-2.05 - phiR2) * Math.min(1, winR * 1.6);
+              else if (loseR > 0.05) phiR2 += (0.55 - phiR2) * Math.min(1, loseR * 1.4);
               phiD = dir > 0 ? phiR2 : Math.PI - phiR2;
             }
             drawRacket(ctx, handX, handY, phiD - dir * 1.15, u, false);
@@ -1383,6 +1395,11 @@
 
         function pointTo(who) {
           G.crowdExcite = Math.min(1, 0.55 + G.rallyHits * 0.05);
+          /* point reactions: the winner hops with the racket up,
+             the loser slumps — both play out over the pause before
+             the next serve (see updAnim / drawPromoFigure) */
+          if (who === "you") { G.youA.winReact = 1; G.oppA.loseReact = 1; }
+          else { G.oppA.winReact = 1; G.youA.loseReact = 1; }
           /* Jay calls the point BY NAME: the scorer's name leads the
              call in his voice, then the joke. A show promotion still
              plays on its own, without a lead. */
@@ -1413,15 +1430,29 @@
           }
 
           /* player movement — the WHOLE half: side to side and up
-             and back, from the net down to the baseline. Depth moves
-             at its own rate so crossing the half takes a beat. */
-          var maxStep = picked.speed * dt;
+             and back, from the net down to the baseline. The figure
+             answers fast now: quicker steps side to side, and depth
+             moves at over half the sideways rate (it used to crawl
+             at under a third), so crossing the half to chase a ball
+             corner to corner is a real run, not a shuffle. */
+          var maxStep = picked.speed * 1.5 * dt;
           var dx = G.youTarget - G.youX;
           G.youX += Math.max(-maxStep, Math.min(maxStep, dx));
-          var maxStepT = picked.speed * 0.30 * dt;
+          G.youX = Math.max(-1.3, Math.min(1.3, G.youX));
+          var maxStepT = picked.speed * 0.55 * dt;
           var dyt = G.youTargetT - G.youT;
           G.youT += Math.max(-maxStepT, Math.min(maxStepT, dyt));
           G.youT = Math.max(YOU_T_MIN, Math.min(1, G.youT));
+          /* ready drift: after your shot (ball travelling away) and
+             between points, the target eases back to a ready spot —
+             centred, just off the baseline — so the figure resets
+             on its feet instead of standing wherever the last chase
+             ended. While the ball is coming at you, your word rules. */
+          if (!dragging && (!G.ball || G.ball.dir < 0)) {
+            var readyRate = Math.min(1, dt * 2.0);
+            G.youTarget += (0 - G.youTarget) * readyRate;
+            G.youTargetT += (0.87 - G.youTargetT) * Math.min(1, dt * 1.4);
+          }
 
           /* opponent movement — the same whole-half freedom on the
              far side. For each incoming ball the opponent picks an
@@ -1432,7 +1463,9 @@
           if (G.ball && G.ball.dir < 0) {
             if (G.oppPlanFor !== G.ball) {
               G.oppPlanFor = G.ball;
-              G.oppPlanT = 0.06 + Math.random() * 0.36;
+              /* the intercept plan roams the whole far half now —
+                 deep, mid-court or right up at the net */
+              G.oppPlanT = 0.04 + Math.random() * 0.42;
               G.oppErrVal = (Math.random() * 2 - 1) * oppError();
             }
             var eta = Math.max(0, (G.ball.t - G.oppPlanT) / G.ball.speed);
@@ -1440,13 +1473,22 @@
             oppTarget = predicted + G.oppErrVal;
             oppTargetT = G.oppPlanT;
           } else if (G.ball) {
-            oppTarget = G.ball.x * 0.25;
+            /* ball travelling away: the opponent repositions while
+               it waits — shading toward the ball's side, drifting
+               in and back on a slow cycle instead of holding home */
+            oppTarget = G.ball.x * 0.35 + Math.sin(G.elapsed * 1.1) * 0.20;
+            oppTargetT = 0.22 + Math.sin(G.elapsed * 0.7) * 0.11;
+          } else {
+            /* between points the opponent stays on the move too —
+               a slow roam side to side and in and out, never parked */
+            oppTarget = Math.sin(G.elapsed * 0.9) * 0.38;
+            oppTargetT = 0.19 + Math.sin(G.elapsed * 0.55) * 0.09;
           }
           var cdx = oppTarget - G.oppX;
-          var cmax = oppSpeed() * dt;
+          var cmax = oppSpeed() * 1.3 * dt;
           G.oppX += Math.max(-cmax, Math.min(cmax, cdx));
-          G.oppX = Math.max(-1.05, Math.min(1.05, G.oppX));
-          var cmaxT = oppSpeed() * 0.30 * dt;
+          G.oppX = Math.max(-1.22, Math.min(1.22, G.oppX));
+          var cmaxT = oppSpeed() * 0.55 * dt;
           var cdt = oppTargetT - G.oppT;
           G.oppT += Math.max(-cmaxT, Math.min(cmaxT, cdt));
           G.oppT = Math.max(0, Math.min(OPP_T_MAX, G.oppT));
@@ -1473,13 +1515,18 @@
                hitFromT keeps a fresh hit from being instantly
                re-hit by the other racket at the net. */
             var clearOfLastHit = b.hitFromT == null || Math.abs(b.t - b.hitFromT) > 0.07;
+            /* longer reach on the chase: a moving, stretched-out
+               figure covers more court than the standing reach on
+               the roster card, so wide balls get run down */
+            var youReach = picked.reach * 1.28;
+            var oppReach = G.opp.reach * 1.15;
             if (b.dir > 0) {
-              if (clearOfLastHit && Math.abs(b.t - G.youT) <= HIT_DEPTH && Math.abs(b.x - G.youX) <= picked.reach) {
+              if (clearOfLastHit && Math.abs(b.t - G.youT) <= HIT_DEPTH && Math.abs(b.x - G.youX) <= youReach) {
                 b.dir = -1; b.hitFromT = b.t;
-                b.vx = ((b.x - G.youX) / picked.reach) * 1.15 + (Math.random() * 0.2 - 0.1);
+                b.vx = ((b.x - G.youX) / youReach) * 1.15 + (Math.random() * 0.2 - 0.1);
                 b.speed = ballSpeed() * (1 + Math.random() * 0.08);
                 G.youA.swingT = 0; G.youA.swingBack = b.x < G.youX;
-                G.youA.lunge = Math.max(-1, Math.min(1, (b.x - G.youX) / picked.reach)) * 0.85;
+                G.youA.lunge = Math.max(-1, Math.min(1, (b.x - G.youX) / youReach)) * 0.95;
                 G.rallyHits++;
                 pop(660);
                 if (G.rallyHits >= G.quipAt) { G.quipAt = G.rallyHits + 4 + Math.floor(Math.random() * 3); G.crowdExcite = Math.max(G.crowdExcite, 0.5); say(pickLine("rally"), false); }
@@ -1487,12 +1534,12 @@
                 pointTo("opp");
               }
             } else if (b.dir < 0) {
-              if (clearOfLastHit && Math.abs(b.t - G.oppT) <= HIT_DEPTH && Math.abs(b.x - G.oppX) <= G.opp.reach) {
+              if (clearOfLastHit && Math.abs(b.t - G.oppT) <= HIT_DEPTH && Math.abs(b.x - G.oppX) <= oppReach) {
                 b.dir = 1; b.hitFromT = b.t;
-                b.vx = ((b.x - G.oppX) / G.opp.reach) * 1.0 + (Math.random() * 0.24 - 0.12);
+                b.vx = ((b.x - G.oppX) / oppReach) * 1.0 + (Math.random() * 0.24 - 0.12);
                 b.speed = ballSpeed() * (1 + Math.random() * 0.08);
                 G.oppA.swingT = 0; G.oppA.swingBack = b.x > G.oppX;
-                G.oppA.lunge = Math.max(-1, Math.min(1, (b.x - G.oppX) / G.opp.reach)) * 0.85;
+                G.oppA.lunge = Math.max(-1, Math.min(1, (b.x - G.oppX) / oppReach)) * 0.95;
                 G.rallyHits++;
                 pop(520);
                 if (G.rallyHits >= G.quipAt) { G.quipAt = G.rallyHits + 4 + Math.floor(Math.random() * 3); G.crowdExcite = Math.max(G.crowdExcite, 0.5); say(pickLine("rally"), false); }
@@ -1518,12 +1565,23 @@
           A.velY += (vT - (A.velY || 0)) * Math.min(1, dt * 9);
           var velMag = Math.sqrt(A.vel * A.vel + Math.pow(A.velY * 4, 2));
           var runT = Math.min(1, velMag / 2.4);
+          /* ready steps: while a match is live the feet never go
+             still — even standing in place the figure keeps a light
+             split-step bounce and a weight shift side to side */
+          var alive = G && G.phase !== "over";
+          if (alive) runT = Math.max(runT, 0.30);
           A.runAmt += (runT - A.runAmt) * Math.min(1, dt * 8);
-          A.phase += (velMag * 4.4 + A.runAmt * 1.6) * dt;
+          A.phase += (velMag * 4.6 + A.runAmt * 2.2 + (alive ? 1.8 : 0)) * dt;
           var leanT = Math.max(-0.55, Math.min(0.55, A.vel * 0.20));
+          if (alive && velMag < 0.5) leanT += Math.sin(A.phase * 0.55) * 0.07;
           A.lean += (leanT - A.lean) * Math.min(1, dt * 7);
-          if (A.swingT >= 0) { A.swingT += dt / 0.38; if (A.swingT > 1) A.swingT = -1; }
+          /* the swing runs a touch longer so the follow-through
+             reads all the way across the body */
+          if (A.swingT >= 0) { A.swingT += dt / 0.46; if (A.swingT > 1) A.swingT = -1; }
           A.lunge *= Math.exp(-dt * 4.2);
+          /* point reactions decay over about a second */
+          if (A.winReact) A.winReact = Math.max(0, A.winReact - dt * 0.9);
+          if (A.loseReact) A.loseReact = Math.max(0, A.loseReact - dt * 0.8);
           var incoming = G.ball && ((isYou && G.ball.dir > 0) || (!isYou && G.ball.dir < 0));
           var crouchT = 0.30 + (incoming ? 0.20 : 0) + Math.abs(A.lunge) * 0.30;
           A.crouch += (crouchT - A.crouch) * Math.min(1, dt * 6);
@@ -1572,7 +1630,8 @@
           var oppUnit = unitAt(G.oppT);
           /* opponent (far half, faces us, racket mirrored) */
           drawFigure(gtx, G.opp, courtX(G.oppX, yFracAt(G.oppT)), H * feetAt(G.oppT), oppUnit, true, G.oppA, tNow);
-          /* ball */
+          /* ball — with a short clean motion trail behind it and
+             the seam turning as it flies, so the spin reads */
           if (G.ball) {
             var b = G.ball;
             var yF = FAR_Y + (NEAR_Y - FAR_Y) * b.t;
@@ -1580,14 +1639,26 @@
             var arc = Math.sin(Math.PI * Math.max(0, Math.min(1, b.t)));
             var by = yF * H - arc * H * 0.10;
             var br = (0.011 + 0.013 * b.t) * W;
+            for (var tr2 = 3; tr2 >= 1; tr2--) {
+              var pt = b.t - b.dir * tr2 * 0.028;
+              if (pt < 0 || pt > 1) continue;
+              var px2 = b.x - b.vx * tr2 * 0.028;
+              var pyF = FAR_Y + (NEAR_Y - FAR_Y) * pt;
+              var parc = Math.sin(Math.PI * Math.max(0, Math.min(1, pt)));
+              var tx2 = courtX(px2, pyF), ty2 = pyF * H - parc * H * 0.10;
+              var trR = (0.011 + 0.013 * pt) * W * (1 - tr2 * 0.18);
+              gtx.fillStyle = "rgba(216,232,76," + (0.20 - tr2 * 0.05).toFixed(3) + ")";
+              gtx.beginPath(); gtx.arc(tx2, ty2, trR, 0, Math.PI * 2); gtx.fill();
+            }
             gtx.fillStyle = "rgba(5,20,40,0.30)";
             gtx.beginPath(); gtx.ellipse(bx, yF * H + br * 0.5, br * 0.9, br * 0.32, 0, 0, Math.PI * 2); gtx.fill();
             var grad = gtx.createRadialGradient(bx - br * 0.35, by - br * 0.35, br * 0.15, bx, by, br);
             grad.addColorStop(0, "#f4ffb0"); grad.addColorStop(0.55, "#d8e84c"); grad.addColorStop(1, "#a8bf1e");
             gtx.fillStyle = grad;
             gtx.beginPath(); gtx.arc(bx, by, br, 0, Math.PI * 2); gtx.fill();
+            var spinA = tNow * 9 * b.dir + b.t * 4;
             gtx.strokeStyle = "rgba(255,255,255,0.85)"; gtx.lineWidth = Math.max(1, br * 0.14);
-            gtx.beginPath(); gtx.arc(bx - br * 0.15, by, br * 0.62, -0.6, 1.1); gtx.stroke();
+            gtx.beginPath(); gtx.arc(bx - br * 0.15, by, br * 0.62, spinA - 0.6, spinA + 1.1); gtx.stroke();
           }
           /* player (near half) */
           drawFigure(gtx, G.you, courtX(G.youX, yFracAt(G.youT)), H * feetAt(G.youT), youUnit, false, G.youA, tNow);
@@ -1652,7 +1723,7 @@
           var px = (clientX - r.left) / r.width;
           var hw = halfWAt(yFracAt(t));
           return {
-            x: Math.max(-1.15, Math.min(1.15, (px - 0.5) / hw)),
+            x: Math.max(-1.3, Math.min(1.3, (px - 0.5) / hw)),
             t: t
           };
         }
@@ -1673,10 +1744,10 @@
         stage.addEventListener("pointercancel", function () { dragging = false; });
         window.addEventListener("keydown", function (e) {
           if (!G || G.phase !== "play") return;
-          if (e.key === "ArrowLeft") { G.youTarget = Math.max(-1.15, G.youTarget - 0.28); e.preventDefault(); }
-          if (e.key === "ArrowRight") { G.youTarget = Math.min(1.15, G.youTarget + 0.28); e.preventDefault(); }
-          if (e.key === "ArrowUp") { G.youTargetT = Math.max(YOU_T_MIN, G.youTargetT - 0.12); e.preventDefault(); }
-          if (e.key === "ArrowDown") { G.youTargetT = Math.min(1, G.youTargetT + 0.12); e.preventDefault(); }
+          if (e.key === "ArrowLeft") { G.youTarget = Math.max(-1.3, G.youTarget - 0.38); e.preventDefault(); }
+          if (e.key === "ArrowRight") { G.youTarget = Math.min(1.3, G.youTarget + 0.38); e.preventDefault(); }
+          if (e.key === "ArrowUp") { G.youTargetT = Math.max(YOU_T_MIN, G.youTargetT - 0.18); e.preventDefault(); }
+          if (e.key === "ArrowDown") { G.youTargetT = Math.min(1, G.youTargetT + 0.18); e.preventDefault(); }
         });
 
         /* ================= fleet scorebook ================= */
