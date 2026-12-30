@@ -2083,11 +2083,11 @@
            picked and the opponent's name. The on-device win tally
            below runs alongside it, unchanged. */
         var SCOREBOOK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeL4ephYCAyTxI8wOC7bbwZwaelldPTDd6iTTzsDY6gZfkFaQ/formResponse";
-        /* The linked score sheet is not wired up yet: while this is
-           empty (or its feed fails), the rank line on the end card
-           stays quietly hidden. Setting this one constant to the
-           sheet's ID turns the line on. */
-        var SCORE_SHEET_ID = "";
+        /* The linked score sheet ("Form Responses 1" tab of the
+           scorebook spreadsheet). While this is empty (or its feed
+           fails), the rank line on the end card stays quietly
+           hidden; with the ID set, the line reads the sheet. */
+        var SCORE_SHEET_ID = "166Jhg0R3ShpH82WyaGB7ETtEgSHloic1PjwtPl307aM";
         var sessionDeviceTag = null;
         function makeDeviceTag() {
           var hex = "";
@@ -2136,38 +2136,69 @@
         }
         /* Ranked by TOTAL match wins per device tag — the cumulative
            count is the competition. Read from the score sheet's
-           public feed; any failure leaves the line hidden. */
+           public feed (the fleet pattern: fetch first, the
+           script-tag JSONP read as fallback); any failure leaves
+           the line quietly hidden — never an error, never a fake
+           rank. The sheet's columns are the form's: Timestamp,
+           Name (the device tag), Won, Player, Opponent. */
+        var rankJsonpSeq = 0;
+        function rankFromGvizData(data) {
+          var el = document.getElementById("ecRank");
+          if (!el || !data || !data.table || !data.table.rows) return;
+          var myTag = getDeviceTag();
+          var winsByTag = {};
+          data.table.rows.forEach(function (row) {
+            var cells = row && row.c;
+            if (!cells || !cells[1] || cells[1].v == null) return;
+            var tag = String(cells[1].v);
+            if (tag === "Name") return; /* the header row */
+            var wonVal = cells[2] && cells[2].v != null ? String(cells[2].v) : "0";
+            if (!(tag in winsByTag)) winsByTag[tag] = 0;
+            if (wonVal === "1") winsByTag[tag]++;
+          });
+          var tags = Object.keys(winsByTag);
+          if (!tags.length || !(myTag in winsByTag)) return;
+          var myWins = winsByTag[myTag];
+          var rank = 1;
+          tags.forEach(function (t) { if (winsByTag[t] > myWins) rank++; });
+          el.textContent = "You rank #" + rank + " of " + tags.length + " players";
+          el.style.display = "block";
+        }
         function updateRankLine() {
           var el = document.getElementById("ecRank");
           if (!el) return;
           el.style.display = "none";
           el.textContent = "";
           if (!SCORE_SHEET_ID) return;
-          var myTag = getDeviceTag();
-          var feedUrl = "https://docs.google.com/spreadsheets/d/" + SCORE_SHEET_ID + "/gviz/tq?tqx=out:json";
-          window.fetch(feedUrl).then(function (res) { return res.text(); }).then(function (text) {
+          var feedUrl = "https://docs.google.com/spreadsheets/d/" + SCORE_SHEET_ID + "/gviz/tq?tqx=out:json&sheet=Form%20Responses%201";
+          var cacheBust = "&_cb=" + Date.now() + Math.floor(Math.random() * 1000000);
+          window.fetch(feedUrl + cacheBust).then(function (res) { return res.text(); }).then(function (text) {
             var start = text.indexOf("{");
             var end = text.lastIndexOf("}");
-            if (start === -1 || end <= start) return;
+            if (start === -1 || end <= start) throw new Error("bad feed");
             var data = JSON.parse(text.slice(start, end + 1));
-            var rows = (data.table && data.table.rows) || [];
-            var winsByTag = {};
-            rows.forEach(function (row) {
-              var cells = row && row.c;
-              if (!cells || !cells[0] || cells[0].v == null) return;
-              var tag = String(cells[0].v);
-              var wonVal = cells[1] && cells[1].v != null ? String(cells[1].v) : "0";
-              if (!(tag in winsByTag)) winsByTag[tag] = 0;
-              if (wonVal === "1") winsByTag[tag]++;
-            });
-            var tags = Object.keys(winsByTag);
-            if (!tags.length || !(myTag in winsByTag)) return;
-            var myWins = winsByTag[myTag];
-            var rank = 1;
-            tags.forEach(function (t) { if (winsByTag[t] > myWins) rank++; });
-            el.textContent = "You rank #" + rank + " of " + tags.length + " players";
-            el.style.display = "block";
-          }).catch(function () { /* feed failed — the line stays hidden */ });
+            if (!data || !data.table || !data.table.rows) throw new Error("no table");
+            rankFromGvizData(data);
+          }).catch(function () {
+            /* Fetch road failed — fall back to the script-tag read,
+               which CORS cannot gate. Same fail-quiet contract: a
+               failure here just leaves the line hidden. */
+            var name = "__tennisRankCb" + (++rankJsonpSeq);
+            var script = document.createElement("script");
+            var done = false;
+            var timer = setTimeout(function () { finish(); }, 9000);
+            function finish() {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              try { delete window[name]; } catch (e) { window[name] = undefined; }
+              if (script.parentNode) script.parentNode.removeChild(script);
+            }
+            window[name] = function (data) { rankFromGvizData(data); finish(); };
+            script.onerror = function () { finish(); };
+            script.src = feedUrl.replace("tqx=out:json", "tqx=out:json%3BresponseHandler:" + name) + cacheBust;
+            document.head.appendChild(script);
+          });
         }
 
         /* ================= $10 Tuesday win tally ================= */
