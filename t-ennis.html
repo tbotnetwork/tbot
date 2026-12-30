@@ -138,9 +138,7 @@
         width: 86%; background: rgba(8, 12, 22, 0.88); color: #fff; border-radius: 14px;
         padding: 16px 14px; text-align: center; display: none; z-index: 5;
       }
-      .vs-banner .vs-kicker { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
       .vs-banner .vs-names { font-size: 1.22rem; font-weight: 900; line-height: 1.25; margin-top: 5px; }
-      .vs-banner .vs-sub { font-size: 0.85rem; color: #c9d6ea; margin-top: 5px; }
 
       /* end / winner card */
       .end-card {
@@ -239,9 +237,7 @@
           <span class="pill timer" id="hudTimer">1:00</span>
         </div>
         <div class="vs-banner" id="vsBanner">
-          <div class="vs-kicker">Across the net</div>
           <div class="vs-names" id="vsNames"></div>
-          <div class="vs-sub" id="vsSub"></div>
         </div>
         <div class="end-card" id="endCard">
           <div class="card">
@@ -582,9 +578,6 @@
           ],
           endlose: [
             { f: "jay-endlose", t: "But the comeback is the best part of any match, and your racket is still warm. Run it back!" }
-          ],
-          endtie: [
-            { f: "jay-endtie", t: "A tie! Dead even, point for point, like you were sharing one brain out there. Somebody has to break it. Run it back!" }
           ]
         };
         var decks = {};
@@ -1323,6 +1316,19 @@
         var NET_YOU_T = 0.70, NET_OPP_T = 0.30;
         var READY_YOU_T = 0.87, READY_OPP_T = 0.18;
         var ROAM_OPP_T_MAX = 0.28; /* opponent roaming/repositioning never passes this toward the net */
+        /* ---- the corners are visits too ----
+           A deep corner is wide AND deep in a figure's own half:
+           |x| at or past CORNER_X with depth in the deep band
+           (the player's t >= CORNER_YOU_T, the opponent's
+           t <= CORNER_OPP_T). The net rule extends to them
+           unchanged: a ball played from a corner starts the
+           boosted recovery with the shot, lingering in a corner
+           while the ball is away pulls the same way, the
+           opponent's roaming targets never sit in one, and the
+           pull never fights a drag or an incoming ball. */
+        var CORNER_X = 0.85;
+        var CORNER_YOU_T = 0.80, CORNER_OPP_T = 0.22;
+        var ROAM_OPP_X_MAX = 0.72; /* opponent roaming targets stay inside this width — out of the corners */
         function yFracAt(t) { return FAR_Y + (NEAR_Y - FAR_Y) * t; }
         function feetAt(t) { return FEET_FAR + (FEET_NEAR - FEET_FAR) * t; }
         function unitAt(t) { return W * (0.125 + 0.175 * t); }
@@ -1342,6 +1348,7 @@
             rallyHits: 0, quipAt: 3, chatterT: 5,
             youA: makeAnim(0.7), oppA: makeAnim(2.9), crowdExcite: 0.12,
             youRecoverT: 0, oppRecoverT: 0,
+            youCornerRecoverT: 0, oppCornerRecoverT: 0,
             pointFlash: null, flashT: 0,
             scorePosted: false,
             lastTs: 0
@@ -1359,11 +1366,15 @@
           G.rallyHits = 0;
           G.quipAt = 3 + Math.floor(Math.random() * 3);
         }
+        /* the difficulty ramp tops out at the 60-second mark and
+           holds there — sudden death plays at full-time pace, it
+           does not keep speeding up past the built ramp */
+        function rampFrac() { return Math.min(1, G.elapsed / 60); }
         function ballSpeed() {
-          return 0.62 + 0.38 * (G.elapsed / 60);
+          return 0.62 + 0.38 * rampFrac();
         }
-        function oppSpeed() { return 1.05 + 1.65 * (G.elapsed / 60); }
-        function oppError() { return 0.55 - 0.50 * (G.elapsed / 60); }
+        function oppSpeed() { return 1.05 + 1.65 * rampFrac(); }
+        function oppError() { return 0.55 - 0.50 * rampFrac(); }
 
         function startMatch() {
           if (!picked) return;
@@ -1379,8 +1390,14 @@
              the versus banner, darkened just enough to keep the
              white promo text readable on the light colours */
           vs.style.background = "linear-gradient(rgba(8,12,22,0.55), rgba(8,12,22,0.55)), linear-gradient(120deg, " + picked.card + " 0%, " + picked.card + " 50%, " + G.opp.card + " 50%, " + G.opp.card + " 100%)";
-          document.getElementById("vsNames").textContent = "You vs " + G.opp.name;
-          document.getElementById("vsSub").textContent = G.opp.name + " steps across the net — " + G.opp.build.toLowerCase() + ", in the " + G.opp.outfit + ". You play " + picked.name + ". First serve in a breath…";
+          /* the intro card carries the two names and nothing else —
+             your player's name over the opponent's, on the split of
+             their signature colours */
+          var vn = document.getElementById("vsNames");
+          vn.innerHTML = "";
+          var vnYou = document.createElement("div"); vnYou.textContent = picked.name;
+          var vnOpp = document.createElement("div"); vnOpp.textContent = G.opp.name;
+          vn.appendChild(vnYou); vn.appendChild(vnOpp);
           vs.style.display = "block";
           document.getElementById("endCard").style.display = "none";
           say(deckNext("intro"), true);
@@ -1425,6 +1442,9 @@
              starts the fall-back to ready depth now */
           if (G.youT <= NET_YOU_T) G.youRecoverT = Math.max(G.youRecoverT, 0.9);
           if (G.oppT >= NET_OPP_T) G.oppRecoverT = Math.max(G.oppRecoverT, 0.9);
+          /* same at the reset for anyone left in a deep corner */
+          if (Math.abs(G.youX) >= CORNER_X && G.youT >= CORNER_YOU_T) G.youCornerRecoverT = Math.max(G.youCornerRecoverT, 0.9);
+          if (Math.abs(G.oppX) >= CORNER_X && G.oppT <= CORNER_OPP_T) G.oppCornerRecoverT = Math.max(G.oppCornerRecoverT, 0.9);
           G.ball = null;
           G.serveTimer = 1.15;
           G.serveDir = who === "you" ? 1 : -1; /* loser receives the next serve */
@@ -1452,6 +1472,7 @@
              at under a third), so crossing the half to chase a ball
              corner to corner is a real run, not a shuffle. */
           if (G.youRecoverT > 0) G.youRecoverT -= dt;
+          if (G.youCornerRecoverT > 0) G.youCornerRecoverT -= dt;
           /* Net recovery for the player's figure: the ball is on
              the other side (or the point has reset) and no drag is
              active. Inside the net zone — or just after a net
@@ -1463,11 +1484,22 @@
              ball at any time. */
           var ballAwayYou = !G.ball || G.ball.dir < 0;
           var youRecovering = ballAwayYou && !dragging && (G.youRecoverT > 0 || G.youT <= NET_YOU_T);
-          var maxStep = picked.speed * 1.5 * dt;
+          /* Corner recovery, the same rule widened: a figure deep
+             in a corner (wide and deep) while the ball is away —
+             or just after playing a ball from there — gets the
+             same boosted fall-back, drawn sideways toward the
+             ready spot as well as in depth. The guards are the
+             net's guards: no pull against an active drag, and no
+             pull while the ball is coming to the player, so
+             chasing a ball INTO a corner stays full strength —
+             only staying there afterwards is not free. */
+          var youInCorner = Math.abs(G.youX) >= CORNER_X && G.youT >= CORNER_YOU_T;
+          var youCornering = ballAwayYou && !dragging && (G.youCornerRecoverT > 0 || youInCorner);
+          var maxStep = picked.speed * 1.5 * dt * (youCornering ? 1.7 : 1);
           var dx = G.youTarget - G.youX;
           G.youX += Math.max(-maxStep, Math.min(maxStep, dx));
           G.youX = Math.max(-1.3, Math.min(1.3, G.youX));
-          var maxStepT = picked.speed * 0.55 * dt * (youRecovering ? 1.7 : 1);
+          var maxStepT = picked.speed * 0.55 * dt * ((youRecovering || youCornering) ? 1.7 : 1);
           var dyt = G.youTargetT - G.youT;
           G.youT += Math.max(-maxStepT, Math.min(maxStepT, dyt));
           G.youT = Math.max(YOU_T_MIN, Math.min(1, G.youT));
@@ -1477,11 +1509,15 @@
              on its feet instead of standing wherever the last chase
              ended. While the ball is coming at you, your word rules.
              From the net zone the drift becomes the recovery pull
-             above: a firmer draw straight back to ready depth. */
+             above: a firmer draw straight back to ready depth.
+             From a corner the same pull runs sideways too: the
+             target's draw to centre firms up to the recovery rate,
+             so the figure comes out of the corner to the ready
+             spot instead of walking back at drift pace. */
           if (!dragging && ballAwayYou) {
-            var readyRate = Math.min(1, dt * 2.0);
+            var readyRate = Math.min(1, dt * (youCornering ? 4.2 : 2.0));
             G.youTarget += (0 - G.youTarget) * readyRate;
-            G.youTargetT += (READY_YOU_T - G.youTargetT) * Math.min(1, dt * (youRecovering ? 4.2 : 1.4));
+            G.youTargetT += (READY_YOU_T - G.youTargetT) * Math.min(1, dt * ((youRecovering || youCornering) ? 4.2 : 1.4));
           }
 
           /* opponent movement — the same whole-half freedom on the
@@ -1490,6 +1526,7 @@
              to meet the ball there; otherwise they drift back
              toward their baseline home. */
           if (G.oppRecoverT > 0) G.oppRecoverT -= dt;
+          if (G.oppCornerRecoverT > 0) G.oppCornerRecoverT -= dt;
           /* Net recovery for the opponent, mirroring the player's:
              while the ball is away or the point has reset, a figure
              in the net zone — or just after a net shot — is drawn
@@ -1497,6 +1534,13 @@
              line. Roaming and repositioning targets are clamped
              off the net at all times in this state. */
           var oppRecovering = (!G.ball || G.ball.dir > 0) && (G.oppRecoverT > 0 || G.oppT >= NET_OPP_T);
+          /* Corner recovery for the opponent, the same rule: a
+             figure deep in a corner while the ball is away — or
+             just after playing a ball from there — is drawn back
+             to the ready spot with the same boost. */
+          var oppInCorner = Math.abs(G.oppX) >= CORNER_X && G.oppT <= CORNER_OPP_T;
+          var oppCornering = (!G.ball || G.ball.dir > 0) && (G.oppCornerRecoverT > 0 || oppInCorner);
+          if (oppCornering) oppRecovering = true;
           var oppTarget = 0, oppTargetT = 0.12;
           if (G.ball && G.ball.dir < 0) {
             if (G.oppPlanFor !== G.ball) {
@@ -1532,8 +1576,18 @@
             oppTarget = Math.sin(G.elapsed * 0.9) * 0.38;
             oppTargetT = oppRecovering ? READY_OPP_T : Math.min(ROAM_OPP_T_MAX, 0.19 + Math.sin(G.elapsed * 0.55) * 0.09);
           }
+          /* Between shots the brain may not hold a corner either:
+             outside an active chase (ball actually coming to the
+             opponent), roaming and repositioning targets stay out
+             of the deep corners, and while a corner recovery runs
+             the target is the ready spot itself, so the fall-back
+             out of the corner is direct. */
+          if (!(G.ball && G.ball.dir < 0)) {
+            if (oppCornering) { oppTarget = 0; oppTargetT = READY_OPP_T; }
+            else oppTarget = Math.max(-ROAM_OPP_X_MAX, Math.min(ROAM_OPP_X_MAX, oppTarget));
+          }
           var cdx = oppTarget - G.oppX;
-          var cmax = oppSpeed() * 1.3 * dt;
+          var cmax = oppSpeed() * 1.3 * dt * (oppCornering ? 1.7 : 1);
           G.oppX += Math.max(-cmax, Math.min(cmax, cdx));
           G.oppX = Math.max(-1.22, Math.min(1.22, G.oppX));
           var cmaxT = oppSpeed() * 0.55 * dt * (oppRecovering ? 1.7 : 1);
@@ -1576,6 +1630,8 @@
                 G.youA.swingT = 0; G.youA.swingBack = b.x < G.youX;
                 /* played at the net: the recovery starts with this shot */
                 if (G.youT <= NET_YOU_T) G.youRecoverT = 0.9;
+                /* played from a corner: the recovery starts with this shot */
+                if (Math.abs(G.youX) >= CORNER_X && G.youT >= CORNER_YOU_T) G.youCornerRecoverT = 0.9;
                 G.youA.lunge = Math.max(-1, Math.min(1, (b.x - G.youX) / youReach)) * 0.95;
                 G.rallyHits++;
                 pop(660);
@@ -1591,6 +1647,8 @@
                 G.oppA.swingT = 0; G.oppA.swingBack = b.x > G.oppX;
                 /* played at the net: the recovery starts with this shot */
                 if (G.oppT >= NET_OPP_T) G.oppRecoverT = 0.9;
+                /* played from a corner: the recovery starts with this shot */
+                if (Math.abs(G.oppX) >= CORNER_X && G.oppT <= CORNER_OPP_T) G.oppCornerRecoverT = 0.9;
                 G.oppA.lunge = Math.max(-1, Math.min(1, (b.x - G.oppX) / oppReach)) * 0.95;
                 G.rallyHits++;
                 pop(520);
@@ -1602,7 +1660,14 @@
           }
 
           updateHud();
-          if (G.timeLeft <= 0) { finishMatch(); }
+          /* Full time — with one rule over it: there is no level
+             finish in this game. A decided score at zero ends the
+             match here; a LEVEL score at zero ends nothing — play
+             runs on in sudden death, serves and rallies keep
+             coming, and the next point scored makes the scores
+             uneven, so this same check ends the match on that
+             point with a winner. */
+          if (G.timeLeft <= 0 && G.youScore !== G.oppScore) { finishMatch(); }
         }
 
         /* Per-player animation state: velocity — side to side AND
@@ -1723,8 +1788,10 @@
 
         function finishMatch() {
           G.phase = "over";
+          /* every finished match has a winner — a level score at
+             zero never reaches this function (see the sudden-death
+             rule in stepPlay), so the result is always decided */
           var youWon = G.youScore > G.oppScore;
-          var tied = G.youScore === G.oppScore;
           if (youWon) { matchWins++; saveWins(); updateWinsUI(); }
           if (!G.scorePosted) {
             G.scorePosted = true;
@@ -1732,25 +1799,21 @@
           }
           updateRankLine();
           G.crowdExcite = 1;
-          document.getElementById("ecResult").textContent = tied ? "It's a tie!" : (youWon ? "You beat " + G.opp.name : G.opp.name + " takes it");
-          document.getElementById("ecKicker").textContent = tied ? "Dead even at TBOT HQ" : (youWon ? "Winner — " + picked.name + " over " + G.opp.name : "Full time at TBOT HQ");
+          document.getElementById("ecResult").textContent = youWon ? "You beat " + G.opp.name : G.opp.name + " takes it";
+          document.getElementById("ecKicker").textContent = youWon ? "Winner — " + picked.name + " over " + G.opp.name : "Full time at TBOT HQ";
           document.getElementById("ecScore").textContent = picked.name + " " + G.youScore + " — " + G.oppScore + " " + G.opp.name;
           document.getElementById("ecPrize").textContent = youWon
             ? "Match win #" + matchWins + " banked on this device — most wins by Tuesday gets $10."
             : "Most wins by Tuesday gets $10 — every match win counts toward it.";
-          var cat = tied ? "endtie" : (youWon ? "endwin" : "endlose");
+          var cat = youWon ? "endwin" : "endlose";
           var clip = deckNext(cat);
-          if (tied) {
-            say(clip, true);
-          } else {
-            /* the full-time call names the result out loud too:
-               "You beat Grace!" / "Grace takes it!", then the line —
-               voice only, nothing written out on the card */
-            var endLead = youWon
-              ? { f: "jay-beat-" + G.opp.name.toLowerCase(), t: "You beat " + G.opp.name + "!" }
-              : { f: "jay-takes-" + G.opp.name.toLowerCase(), t: G.opp.name + " takes it!" };
-            sayCall(endLead, clip, true);
-          }
+          /* the full-time call names the result out loud too:
+             "You beat Grace!" / "Grace takes it!", then the line —
+             voice only, nothing written out on the card */
+          var endLead = youWon
+            ? { f: "jay-beat-" + G.opp.name.toLowerCase(), t: "You beat " + G.opp.name + "!" }
+            : { f: "jay-takes-" + G.opp.name.toLowerCase(), t: G.opp.name + " takes it!" };
+          sayCall(endLead, clip, true);
           /* win-card promo: each figure stands on its own signature colour */
           document.getElementById("ecFigYou").style.background = picked.card;
           document.getElementById("ecFigOpp").style.background = G.opp.card;
