@@ -1092,10 +1092,12 @@
           ctx.fillStyle = hg;
           ctx.beginPath(); ctx.ellipse(baseX, groundY - figH * 0.5, figW * 1.15, figH * 0.56, 0, 0, Math.PI * 2); ctx.fill();
           /* soft contact shadow: tracks the figure's x, widens with
-             its scale, and lightens/shrinks as it leaves the ground */
+             its scale, and lightens/shrinks as it leaves the ground.
+             The bubble is kept TIGHT to the feet — a snug disc under
+             the figure, not a wide spread around it. */
           var shScale = 1 - Math.min(0.38, (hop + runBob) / u * 0.9);
           var shStrength = (0.55 + 0.45 * shScale) * (1 + Math.abs(A.lunge || 0) * 0.15);
-          drawContactShadow(ctx, baseX, groundY + u * 0.035, (figW * 0.62 + u * 0.14) * shScale + u * 0.08, u * 0.11 * shScale + u * 0.02, shStrength);
+          drawContactShadow(ctx, baseX, groundY + u * 0.035, (figW * 0.42 + u * 0.09) * shScale + u * 0.05, u * 0.085 * shScale + u * 0.015, shStrength);
 
           ctx.save();
           ctx.translate(baseX, baseY);
@@ -1245,9 +1247,10 @@
           ctx.beginPath();
           ctx.ellipse(cx, groundY - (legLen + torsoH) * 0.52, u * 1.0, (legLen + torsoH + headH) * 0.60, 0, 0, Math.PI * 2);
           ctx.fill();
-          /* soft contact shadow tracking position, scale and height */
+          /* soft contact shadow tracking position, scale and height —
+             same tight bubble as the promo figure: hugs the feet */
           var shScale = 1 - Math.min(0.38, (hop + runBob) / u * 0.9);
-          drawContactShadow(ctx, hipX, groundY + u * 0.035, (u * 0.58 * shScale + u * 0.10), u * 0.11 * shScale + u * 0.02, 0.55 + 0.45 * shScale);
+          drawContactShadow(ctx, hipX, groundY + u * 0.035, (u * 0.40 * shScale + u * 0.07), u * 0.085 * shScale + u * 0.015, 0.55 + 0.45 * shScale);
 
           /* legs: two-bone stride — feet plant, lift and swing with the run */
           [-1, 1].forEach(function (s) {
