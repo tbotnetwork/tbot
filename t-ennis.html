@@ -1548,7 +1548,7 @@
                its scale, and lightens/shrinks as it leaves the ground.
                The bubble is kept TIGHT to the feet — a snug disc under
                the figure, not a wide spread around it. */
-            var shScale = 1 - Math.min(0.38, (hop + runBob) / u * 0.9);
+            var shScale = u > 0 ? 1 - Math.min(0.38, (hop + runBob) / u * 0.9) : 1;
             var shStrength = (0.55 + 0.45 * shScale) * (1 + Math.abs(A.lunge || 0) * 0.15);
             drawContactShadow(ctx, baseX, groundY + u * 0.035, (figW * 0.42 + u * 0.09) * shScale + u * 0.05, u * 0.085 * shScale + u * 0.015, shStrength);
           }
@@ -1734,7 +1734,7 @@
             ctx.fill();
             /* soft contact shadow tracking position, scale and height —
                same tight bubble as the promo figure: hugs the feet */
-            var shScale = 1 - Math.min(0.38, (hop + runBob) / u * 0.9);
+            var shScale = u > 0 ? 1 - Math.min(0.38, (hop + runBob) / u * 0.9) : 1;
             drawContactShadow(ctx, hipX, groundY + u * 0.035, (u * 0.40 * shScale + u * 0.07), u * 0.085 * shScale + u * 0.015, 0.55 + 0.45 * shScale);
           }
 
@@ -2660,6 +2660,12 @@
         }
 
         function draw(tNow) {
+          /* the stage is display:none on the pick screen, so its
+             size reads zero — there is nothing to paint, and
+             drawing at zero size divides by a zero unit in the
+             figure shadows (0/0 = NaN, which throws in the
+             canvas gradient calls and aborts the frame) */
+          if (!W || !H) return;
           gtx.setTransform(DPR, 0, 0, DPR, 0, 0);
           gtx.clearRect(0, 0, W, H);
           /* the baked surface layer first: court and building
@@ -2699,7 +2705,14 @@
               var pyF = FAR_Y + (NEAR_Y - FAR_Y) * pt;
               var parc = Math.sin(Math.PI * Math.max(0, Math.min(1, pt)));
               var tx2 = courtX(px2, pyF), ty2 = pyF * H - parc * H * 0.10;
-              var trR = (0.011 + 0.013 * pt) * W * (1 - tr2 * 0.18);
+              /* the shrink factor must stay positive: at the
+                 sixth step the raw (1 - tr2 * 0.18) crosses zero
+                 and goes negative, and arc() throws on a negative
+                 radius — which aborted the whole frame right
+                 here, before the near player (drawn after the
+                 ball) could paint, so the player vanished for
+                 the whole flight of every ball */
+              var trR = (0.011 + 0.013 * pt) * W * Math.max(0.12, 1 - tr2 * 0.18);
               gtx.fillStyle = "rgba(216,232,76," + (0.185 - tr2 * 0.024).toFixed(3) + ")";
               gtx.beginPath(); gtx.arc(tx2, ty2, trR, 0, Math.PI * 2); gtx.fill();
             }
